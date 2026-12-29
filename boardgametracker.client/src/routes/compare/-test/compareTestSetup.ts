@@ -4,7 +4,7 @@ import type { i18n as I18n } from "i18next";
 import { vi } from "vitest";
 import type { CompareGame, CompareResult, CompareSession, Game, Player } from "@/models";
 
-export const COMPARE_LOCALES = ["base", "en-US", "nl-BE", "nl-NL", "es-ES"] as const;
+export const COMPARE_LOCALES = ["base", "en-US", "nl-BE", "nl-NL", "es-ES", "de-DE"] as const;
 
 const read = (lang: string, namespace: string) =>
 	JSON.parse(readFileSync(resolve(process.cwd(), "public/locales", lang, `${namespace}.json`), "utf8"));

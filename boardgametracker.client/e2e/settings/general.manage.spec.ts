@@ -101,6 +101,7 @@ for (const [name, language] of [
 	["Nederlands (België)", "nl-BE"],
 	["Nederlands (Nederland)", "nl-NL"],
 	["Español", "es-ES"],
+	["Deutsch", "de-DE"],
 ]) {
 	test(`switches the interface to ${name} and back`, async ({ page }) => {
 		const english = common("en-US");

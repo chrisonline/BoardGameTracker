@@ -1,0 +1,11 @@
+{
+  "label": "Erweiterungen",
+  "delete": {
+    "successfull": "Erweiterung gelöscht",
+    "failed": "Die Erweiterung konnte nicht gelöscht werden"
+  },
+  "manual": {
+    "successfull": "Erweiterung hinzugefügt",
+    "failed": "Die Erweiterung konnte nicht hinzugefügt werden"
+  }
+}

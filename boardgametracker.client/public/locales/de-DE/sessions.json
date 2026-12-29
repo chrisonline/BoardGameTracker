@@ -1,0 +1,13 @@
+{
+  "new": "Partie eintragen",
+  "title-of": "Partien: {{name}}",
+  "title": "Partien",
+  "notifications": {
+    "deleted": "Partie gelöscht",
+    "delete-failed": "Die Partie konnte nicht gelöscht werden"
+  },
+  "delete": {
+    "title": "Partie löschen",
+    "description": "Möchtest du diese Partie wirklich löschen?"
+  }
+}

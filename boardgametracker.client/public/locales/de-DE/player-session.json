@@ -1,0 +1,84 @@
+{
+  "save-new": "Partie eintragen",
+  "save-update": "Partie speichern",
+  "title-new": "Partie eintragen",
+  "title-update": "Partie bearbeiten",
+  "new": {
+    "notifications": {
+      "created": "Partie eingetragen",
+      "create-failed": "Die Partie konnte nicht eingetragen werden"
+    },
+    "player": {
+      "label": "Spieler",
+      "required": "Spieler ist erforderlich"
+    },
+    "create-player": "Neuer Spieler",
+    "players": {
+      "minimum": "Füge dieser Partie mindestens einen Spieler hinzu"
+    },
+    "duration": {
+      "label": "Dauer",
+      "required": "Dauer ist erforderlich",
+      "positive": "Die Dauer muss größer als 0 sein"
+    },
+    "game": {
+      "label": "Spiel",
+      "placeholder": "Spiel auswählen",
+      "required": "Spiel ist erforderlich"
+    },
+    "start": {
+      "label": "Beginn",
+      "required": "Startdatum ist erforderlich",
+      "placeholder": "Datum wählen",
+      "future": "Der Beginn darf nicht in der Zukunft liegen"
+    },
+    "location": {
+      "label": "Ort",
+      "placeholder": "Ort auswählen",
+      "required": "Ort ist erforderlich",
+      "none": "Kein Ort"
+    },
+    "comment": {
+      "label": "Kommentar"
+    }
+  },
+  "update": {
+    "notifications": {
+      "updated": "Partie gespeichert",
+      "update-failed": "Die Partie konnte nicht gespeichert werden"
+    }
+  },
+  "score": {
+    "required": "Punktzahl ist erforderlich"
+  },
+  "delete": {
+    "successfull": "Partie gelöscht",
+    "failed": "Die Partie konnte nicht gelöscht werden, Details stehen in den Logs."
+  },
+  "form": {
+    "game": {
+      "recent": "Zuletzt gespielt",
+      "all": "Alle Spiele"
+    },
+    "players": {
+      "label": "Spieler & Punkte",
+      "label-no-scoring": "Spieler",
+      "search": "Spieler hinzufügen…"
+    },
+    "player": {
+      "score": "Punkte von {{name}}",
+      "score-placeholder": "Punkte",
+      "won": "Gewonnen",
+      "first-play": "Erste Partie",
+      "remove": "{{name}} entfernen"
+    }
+  },
+  "coop": {
+    "played": "Kooperativ gespielt",
+    "result": "Teamergebnis",
+    "won": "Wir haben gewonnen",
+    "lost": "Wir haben verloren",
+    "team-score": "Teampunkte",
+    "result-required": "Wähle, ob das Team gewonnen oder verloren hat"
+  }
+}

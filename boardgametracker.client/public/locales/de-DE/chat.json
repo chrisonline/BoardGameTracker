@@ -1,0 +1,49 @@
+{
+  "title": "Regel-Chat",
+  "menu": "Regel-Chat",
+  "ask-button": "Anleitung befragen",
+  "ask-button-disabled": "Lade zuerst eine Anleitung hoch, um den Chat zu nutzen",
+  "select-game": "Spiel auswählen",
+  "all-manuals": "Alle Anleitungen",
+  "sources": "Quellen",
+  "untitled-manual": "Anleitung",
+  "page": "Seite {{page}}",
+  "unknown-page": "unbekannte Seite",
+  "you": "Du",
+  "assistant": "Assistent",
+  "thinking": "Denkt nach…",
+  "retry": "Erneut versuchen",
+  "response-time": "Beantwortet in {{seconds}} s",
+  "top-match": "Bester Treffer",
+  "image-unavailable": "Seitenvorschau nicht verfügbar",
+  "close": "Schließen",
+  "previous": "Vorherige Seite",
+  "next": "Nächste Seite",
+  "download-manual": "Anleitung herunterladen",
+  "click-to-enlarge": "Zum Vergrößern klicken",
+  "empty": {
+    "no-game": {
+      "title": "Wähle zuerst ein Spiel",
+      "description": "Wähle oben ein Spiel aus, um Fragen zu seiner Anleitung zu stellen."
+    },
+    "no-rulebooks": {
+      "title": "Noch keine Anleitungen",
+      "description": "Lade auf der Seite eines Spiels eine Anleitung als PDF hoch, um hier Fragen dazu zu stellen."
+    },
+    "no-manuals": {
+      "title": "Noch keine Anleitung",
+      "description": "Dieses Spiel hat keine Anleitungen. Lade zuerst auf der Spielseite eine hoch."
+    },
+    "not-indexed": {
+      "title": "Anleitung noch nicht bereit",
+      "description": "Die Anleitung wird noch indexiert. Schau gleich noch einmal vorbei."
+    },
+    "ask-something": "Stelle eine Frage zu den Regeln, um loszulegen."
+  },
+  "composer": {
+    "placeholder": "Stelle eine Frage zu den Regeln…",
+    "disabled-placeholder": "Wähle ein Spiel mit indexierter Anleitung, um eine Frage zu stellen.",
+    "send": "Senden"
+  },
+  "rate-limited": "Du hast in kurzer Zeit viele Fragen gestellt. Warte eine Minute und versuche es noch einmal."
+}

@@ -67,6 +67,7 @@ test("shows the current general settings", async ({ page, baseURL }) => {
 		"Español",
 		"Nederlands (België)",
 		"Nederlands (Nederland)",
+		"Deutsch",
 	]);
 });
 

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import baseAuth from "../../public/locales/base/auth.json";
 import baseError from "../../public/locales/base/error.json";
 import baseSettings from "../../public/locales/base/settings.json";
+import deAuth from "../../public/locales/de-DE/auth.json";
+import deError from "../../public/locales/de-DE/error.json";
+import deSettings from "../../public/locales/de-DE/settings.json";
 import enAuth from "../../public/locales/en-US/auth.json";
 import enError from "../../public/locales/en-US/error.json";
 import enSettings from "../../public/locales/en-US/settings.json";
@@ -17,6 +20,7 @@ import nlNlSettings from "../../public/locales/nl-NL/settings.json";
 
 const locales = {
 	base: { auth: baseAuth, error: baseError, settings: baseSettings },
+	"de-DE": { auth: deAuth, error: deError, settings: deSettings },
 	"en-US": { auth: enAuth, error: enError, settings: enSettings },
 	"es-ES": { auth: esAuth, error: esError, settings: esSettings },
 	"nl-BE": { auth: nlBeAuth, error: nlBeError, settings: nlBeSettings },

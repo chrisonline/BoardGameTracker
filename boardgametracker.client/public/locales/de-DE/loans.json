@@ -1,0 +1,125 @@
+{
+  "title": "Verleih",
+  "empty": {
+    "title": "Noch nichts verliehen",
+    "description": "Verleihe ein Spiel an Freunde und behalte im Blick, wann es zurückkommen soll."
+  },
+  "statistics": {
+    "returned": "Zurückgegeben",
+    "on-loan": "Verliehen",
+    "overdue": "Überfällig",
+    "due-this-week": "Diese Woche fällig"
+  },
+  "notifications": {
+    "created": "Spiel verliehen",
+    "create-failed": "Das Spiel konnte nicht verliehen werden",
+    "updated": "Verleih gespeichert",
+    "update-failed": "Der Verleih konnte nicht gespeichert werden"
+  },
+  "delete": {
+    "button": "Löschen",
+    "title": "Verleih von {{game}} löschen",
+    "description": "Damit werden der Verleih und sein Verlauf endgültig entfernt. Wenn das Spiel zurück ist, verwende stattdessen „Als zurückgegeben markieren“.",
+    "successfull": "Verleih gelöscht",
+    "failed": "Der Verleih konnte nicht gelöscht werden. Versuche es gleich noch einmal."
+  },
+  "return": {
+    "successfull": "Als zurückgegeben markiert",
+    "failed": "Das Spiel konnte nicht als zurückgegeben markiert werden. Versuche es gleich noch einmal.",
+    "title": "Rückgabe von {{game}}",
+    "description_one": "Wann wurde das Spiel zurückgegeben?",
+    "description_other": "Wann wurden die Spiele zurückgegeben?",
+    "date": "Zurückgegeben am",
+    "confirm": "Als zurückgegeben markieren",
+    "required": "Rückgabedatum ist erforderlich",
+    "before-start": "Das Rückgabedatum darf nicht vor dem Beginn des Verleihs liegen",
+    "title-all": "Rückgabe von {{count}} Spielen durch {{name}}",
+    "games": "Spiele",
+    "undo": "Rückgängig",
+    "undone": "Wieder verliehen",
+    "undo-failed": "Die Rückgabe konnte nicht rückgängig gemacht werden. Versuche es gleich noch einmal."
+  },
+  "no-active-loans": "Derzeit ist nichts verliehen.",
+  "new": {
+    "title": "Spiel verleihen",
+    "save": "Verleihen",
+    "start": {
+      "label": "Verliehen ab",
+      "required": "Beginn des Verleihs ist erforderlich"
+    },
+    "end": {
+      "label": "Rückgabe bis",
+      "before-start": "Das Rückgabedatum darf nicht vor dem Startdatum liegen"
+    },
+    "player": {
+      "label": "Verliehen an",
+      "required": "Spieler ist erforderlich",
+      "placeholder": "Person auswählen"
+    },
+    "button": "Spiel verleihen",
+    "due": {
+      "one-week": "1 Woche",
+      "two-weeks": "2 Wochen",
+      "one-month": "1 Monat",
+      "none": "Kein Rückgabedatum",
+      "custom": "Datum wählen",
+      "custom-label": "Rückgabe bis"
+    },
+    "with-borrower": "Bei {{name}} seit {{date}}"
+  },
+  "edit": {
+    "title": "Verleih bearbeiten",
+    "description": "Ändere die Daten dieses Verleihs.",
+    "save": "Speichern",
+    "button": "Bearbeiten"
+  },
+  "status": {
+    "overdue": "{{distance}} überfällig",
+    "due-today": "Heute fällig",
+    "due-in": "Noch {{distance}}",
+    "due-on": "Fällig am {{date}}",
+    "no-due-date": "Kein Rückgabedatum",
+    "returned": "Zurückgegeben am {{date}}"
+  },
+  "since": "seit {{date}}",
+  "mark-returned-button": "Als zurückgegeben markieren",
+  "history": {
+    "summary_one": "{{count}} abgeschlossener Verleih",
+    "summary_other": "{{count}} abgeschlossene Verleihe",
+    "show": "Verlauf anzeigen",
+    "hide": "Verlauf ausblenden",
+    "summary-filtered_one": "{{matched}} von {{count}} abgeschlossenen Verleih",
+    "summary-filtered_other": "{{matched}} von {{count}} abgeschlossenen Verleihen"
+  },
+  "group": {
+    "games_one": "{{count}} Spiel",
+    "games_other": "{{count}} Spiele",
+    "overdue_one": "{{count}} überfällig",
+    "overdue_other": "{{count}} überfällig"
+  },
+  "mark-all-returned-button": "Alle als zurückgegeben markieren",
+  "row": {
+    "actions": "Aktionen für {{game}}"
+  },
+  "unknown-game": "Unbekanntes Spiel",
+  "unknown-player": "Unbekannte Person",
+  "search": {
+    "placeholder": "Spiel oder Person suchen"
+  },
+  "no-matches": "Kein Verleih passt zu diesem Filter.",
+  "clear-filter": "Alle anzeigen",
+  "due": "fällig am {{date}}",
+  "filter": {
+    "showing": "Angezeigt: {{name}}",
+    "clear": "Filter löschen"
+  },
+  "no-search-matches": "Kein aktiver Verleih passt zu „{{query}}“.",
+  "chip": {
+    "on-loan_one": "{{count}} verliehen",
+    "on-loan_other": "{{count}} verliehen",
+    "overdue_one": "{{count}} überfällig",
+    "overdue_other": "{{count}} überfällig",
+    "due-this-week_one": "{{count}} diese Woche",
+    "due-this-week_other": "{{count}} diese Woche"
+  }
+}

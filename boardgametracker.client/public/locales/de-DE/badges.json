@@ -1,0 +1,174 @@
+{
+  "different-games": {
+    "green": {
+      "title": "Entdecker",
+      "description": "Spiele 3 verschiedene Spiele."
+    },
+    "blue": {
+      "title": "Abenteurer",
+      "description": "Spiele 10 verschiedene Spiele."
+    },
+    "red": {
+      "title": "Sammler",
+      "description": "Spiele 20 verschiedene Spiele."
+    },
+    "gold": {
+      "title": "Spielekenner",
+      "description": "Spiele 50 verschiedene Spiele."
+    }
+  },
+  "sessions": {
+    "green": {
+      "title": "Aller Anfang",
+      "description": "Spiele 5 Partien."
+    },
+    "blue": {
+      "title": "Stammspieler",
+      "description": "Spiele 10 Partien."
+    },
+    "red": {
+      "title": "Passionierter Spieler",
+      "description": "Spiele 50 Partien."
+    },
+    "gold": {
+      "title": "Meister der Partien",
+      "description": "Spiele 100 Partien."
+    }
+  },
+  "wins": {
+    "green": {
+      "title": "Erste Erfolge",
+      "description": "Gewinne 3 Partien."
+    },
+    "blue": {
+      "title": "Siegeshungrig",
+      "description": "Gewinne 10 Partien."
+    },
+    "red": {
+      "title": "Champion",
+      "description": "Gewinne 25 Partien."
+    },
+    "gold": {
+      "title": "Legende",
+      "description": "Gewinne 50 Partien."
+    }
+  },
+  "duration": {
+    "green": {
+      "title": "Lehrstunden",
+      "description": "Spiele insgesamt 5 Stunden."
+    },
+    "blue": {
+      "title": "Zeitinvestor",
+      "description": "Spiele insgesamt 10 Stunden."
+    },
+    "red": {
+      "title": "Veteran",
+      "description": "Spiele insgesamt 50 Stunden."
+    },
+    "gold": {
+      "title": "Herr der Zeit",
+      "description": "Spiele insgesamt 100 Stunden."
+    }
+  },
+  "win-percentage": {
+    "green": {
+      "title": "Glückssträhne",
+      "description": "Gewinne 30 % von mindestens 5 Partien."
+    },
+    "blue": {
+      "title": "Könner",
+      "description": "Gewinne 50 % von mindestens 5 Partien."
+    },
+    "red": {
+      "title": "Dominator",
+      "description": "Gewinne 65 % von mindestens 5 Partien."
+    },
+    "gold": {
+      "title": "Unaufhaltsam",
+      "description": "Gewinne 80 % von mindestens 5 Partien."
+    }
+  },
+  "solo-specialist": {
+    "green": {
+      "title": "Einsamer Wolf",
+      "description": "Spiele 5 Solopartien."
+    },
+    "blue": {
+      "title": "Solokünstler",
+      "description": "Spiele 10 Solopartien."
+    },
+    "red": {
+      "title": "Meister des Alleingangs",
+      "description": "Spiele 25 Solopartien."
+    },
+    "gold": {
+      "title": "Sololegende",
+      "description": "Spiele 50 Solopartien."
+    }
+  },
+  "winning-streak": {
+    "green": {
+      "title": "Siegesserie",
+      "description": "Gewinne 5 Partien in Folge."
+    },
+    "blue": {
+      "title": "Nicht zu bremsen",
+      "description": "Gewinne 10 Partien in Folge."
+    },
+    "red": {
+      "title": "Unantastbar",
+      "description": "Gewinne 15 Partien in Folge."
+    },
+    "gold": {
+      "title": "Perfektion",
+      "description": "Gewinne 25 Partien in Folge."
+    }
+  },
+  "social-player": {
+    "green": {
+      "title": "Freundlich",
+      "description": "Spiele mit 5 verschiedenen Spielern."
+    },
+    "blue": {
+      "title": "Gesellig",
+      "description": "Spiele mit 10 verschiedenen Spielern."
+    },
+    "red": {
+      "title": "Gemeinschaftsstifter",
+      "description": "Spiele mit 25 verschiedenen Spielern."
+    },
+    "gold": {
+      "title": "Menschenfreund",
+      "description": "Spiele mit 50 verschiedenen Spielern."
+    }
+  },
+  "close-win": {
+    "title": "Fotofinish",
+    "description": "Gewinne mit höchstens 2 Punkten Vorsprung."
+  },
+  "close-loss": {
+    "title": "Knapp daneben",
+    "description": "Verliere mit höchstens 2 Punkten Rückstand."
+  },
+  "marathon-runner": {
+    "title": "Marathonläufer",
+    "description": "Spiele eine Partie von mindestens 4 Stunden."
+  },
+  "first-try": {
+    "title": "Auf Anhieb",
+    "description": "Gewinne ein Spiel beim ersten Versuch."
+  },
+  "learning-curve": {
+    "title": "Lernkurve",
+    "description": "Verbessere deine Punktzahl in 3 aufeinanderfolgenden Partien desselben Spiels."
+  },
+  "monthly-goal": {
+    "title": "Monatsziel",
+    "description": "Spiele mehr als 20 Partien innerhalb eines Monats."
+  },
+  "consistent-schedule": {
+    "title": "Fester Termin",
+    "description": "Spiele 10 Wochen in Folge jeden Samstag mindestens eine Partie."
+  }
+}

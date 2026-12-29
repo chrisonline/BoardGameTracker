@@ -1,0 +1,160 @@
+{
+  "bgg": {
+    "id-not-found": "Das Spiel wurde auf BoardGameGeek nicht gefunden",
+    "invalid-api-key": "Ungültiger BGG-API-Schlüssel. Bitte prüfe den API-Schlüssel in den Einstellungen."
+  },
+  "image": {
+    "type-not-supported": "Bildtyp wird nicht unterstützt",
+    "error": "Fehler beim Hochladen des Bildes, prüfe die Logs",
+    "too-large": "Das Bild ist zu groß",
+    "unsupported-format": "Bildformat wird nicht unterstützt",
+    "profile-update-failed": "Dein Profilbild konnte nicht gespeichert werden, bitte versuche es noch einmal"
+  },
+  "manual": {
+    "missing": "Wähle mindestens eine PDF-Datei aus",
+    "empty": "„{{fileName}}“ ist leer",
+    "not-pdf": "„{{fileName}}“ ist keine PDF-Datei",
+    "too-large": "„{{fileName}}“ ist größer als {{maxSize}} MB"
+  },
+  "auth": {
+    "username-already-exists": "Dieser Benutzername existiert bereits",
+    "invalid-role": "Ungültige Rolle",
+    "username-required": "Benutzername ist erforderlich",
+    "cannot-change-oidc-password": "Das Passwort extern authentifizierter Konten kann nicht geändert werden",
+    "cannot-delete-self": "Du kannst dein eigenes Konto nicht löschen",
+    "cannot-delete-last-admin": "Das letzte Admin-Konto kann nicht gelöscht werden",
+    "cannot-remove-last-admin": "Dem letzten Admin-Konto kann die Admin-Rolle nicht entzogen werden",
+    "invalid-credentials": "Benutzername oder Passwort ist falsch",
+    "incorrect-password": "Falsches Passwort.",
+    "invalid-refresh-token": "Sitzung ungültig oder abgelaufen",
+    "refresh-token-superseded": "Deine Sitzung wurde in einem anderen Tab erneuert. Bitte versuche es noch einmal.",
+    "missing-session-header": "Diese Anfrage wurde blockiert, weil sie nicht von der App kam.",
+    "account-locked-out": "Zu viele fehlgeschlagene Versuche. Versuche es später noch einmal.",
+    "too-many-requests": "Zu viele Anmeldeversuche. Warte eine Minute und versuche es noch einmal.",
+    "invalid-auth-session": "Anmeldesitzung ungültig oder abgelaufen",
+    "invalid-redirect-uri": "Ungültige Redirect-URI",
+    "player-already-linked": "Dieser Spieler ist bereits mit einem anderen Konto verknüpft",
+    "player-link-update-failed": "Das verknüpfte Konto konnte nicht geändert werden. Lade die Seite neu und versuche es noch einmal.",
+    "player-create-not-allowed": "Du darfst keine Spieler anlegen",
+    "player-email-mismatch": "Dieser Spieler hat eine andere E-Mail-Adresse. Bitte einen Admin, ihn zu verknüpfen.",
+    "invalid-reset-token": "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen",
+    "not-authenticated": "Du musst angemeldet sein",
+    "insecure-authority": "Die Anbieter-URL muss https verwenden (http ist nur für lokale Adressen erlaubt)",
+    "oidc-email-exists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Melde dich mit deinem Passwort an und verknüpfe Single Sign-on unter Einstellungen → Konto.",
+    "oidc-provisioning-disabled": "Dein Konto ist hier nicht bekannt und die automatische Registrierung ist deaktiviert.",
+    "oidc-provisioning-failed": "Dein Konto konnte nicht angelegt werden.",
+    "oidc-already-linked": "Dieses Konto des Identitätsanbieters ist bereits mit einem anderen Benutzer verknüpft.",
+    "oidc-discovery-failed": "Der Identitätsanbieter ist nicht erreichbar oder hat unter dieser Adresse kein Discovery-Dokument. Prüfe die Authority-URL.",
+    "oidc-issuer-mismatch": "Der Identitätsanbieter meldet einen anderen Issuer als die konfigurierte Authority.",
+    "oidc-exchange-failed": "Der Identitätsanbieter hat den Anmeldecode abgelehnt.",
+    "oidc-userinfo-failed": "Der Identitätsanbieter hat dein Profil nicht zurückgegeben.",
+    "oidc-provider-rejected": "Der Identitätsanbieter hat die Anmeldung verweigert.",
+    "oidc-handoff-expired": "Die Anmeldung hat zu lange gedauert. Bitte versuche es noch einmal.",
+    "oidc-failed": "Die Anmeldung über den Identitätsanbieter ist fehlgeschlagen.",
+    "last-sign-in-method": "Das ist die einzige Anmeldemöglichkeit für dieses Konto. Bitte einen Admin, zuerst das Passwort zurückzusetzen, und hebe die Verknüpfung danach auf.",
+    "current-password-required": "Gib dein aktuelles Passwort ein, um deine E-Mail-Adresse zu ändern.",
+    "email-change-needs-password": "Dieses Konto meldet sich nur über Single Sign-on an. Bitte einen Admin, zuerst das Passwort zurückzusetzen, und ändere danach die E-Mail-Adresse.",
+    "oidc-provider-unavailable": "Dieser Identitätsanbieter ist nicht verfügbar. Wähle eine andere Anmeldemöglichkeit oder frage einen Admin.",
+    "oidc-id-token-invalid": "Die Anmeldung des Identitätsanbieters konnte nicht überprüft werden. Versuche es noch einmal oder frage einen Admin.",
+    "oidc-username-taken": "Ein Konto mit diesem Benutzernamen existiert bereits. Melde dich mit deinem Passwort an und verknüpfe Single Sign-on unter Einstellungen → Konto.",
+    "oidc-provider-exists": "Es wird nur ein Identitätsanbieter unterstützt. Lösche zuerst den vorhandenen.",
+    "oidc-role-not-managed": "Dieser Benutzer hat kein verknüpftes Konto beim Identitätsanbieter, daher kann der Anbieter seine Rolle nicht verwalten.",
+    "oidc-https-required": "Single Sign-on erfordert HTTPS. Betreibe BoardGameTracker hinter einem Reverse Proxy mit TLS und lege eine öffentliche https-URL fest.",
+    "account-disabled": "Dieses Konto ist deaktiviert. Bitte einen Admin, es zu aktivieren.",
+    "cannot-disable-self": "Du kannst dein eigenes Konto nicht deaktivieren.",
+    "cannot-disable-last-admin": "Du kannst den letzten aktiven Admin nicht deaktivieren.",
+    "invalid-username": "Der Benutzername darf nur Buchstaben, Ziffern und - . _ @ + enthalten",
+    "email-already-exists": "Diese E-Mail-Adresse wird bereits verwendet",
+    "invalid-email": "Diese E-Mail-Adresse ist ungültig",
+    "password-too-short": "Das Passwort muss mindestens 8 Zeichen lang sein",
+    "account-update-failed": "Das Konto konnte nicht gespeichert werden, bitte versuche es noch einmal"
+  },
+  "changedetection": {
+    "invalid-base-url": "Die changedetection.io-URL ist ungültig",
+    "not-configured": "changedetection.io ist nicht konfiguriert",
+    "watch-not-found": "Diese Watch-ID wurde auf changedetection.io nicht gefunden",
+    "create-watch-failed": "changedetection.io konnte den Watch nicht anlegen",
+    "insecure-base-url": "Verwende eine https-Adresse für changedetection.io; einfaches http funktioniert nur für lokale Adressen wie http://changedetection:5000"
+  },
+  "game": {
+    "invalid-shop-url": "Gib eine gültige http(s)-Shop-URL ein",
+    "already-exists": "Dieses Spiel ist bereits in deiner Sammlung",
+    "player-range-incomplete": "Gib sowohl die minimale als auch die maximale Spieleranzahl ein",
+    "play-time-range-incomplete": "Gib sowohl die minimale als auch die maximale Spielzeit ein",
+    "range-min-above-max": "Das Minimum darf nicht größer als das Maximum sein",
+    "expansion-already-exists": "Diese Erweiterung ist bereits mit dem Spiel verknüpft.",
+    "shop-url-not-public": "Verwende die Adresse eines öffentlichen Webshops; Adressen im lokalen Netzwerk sind nicht erlaubt",
+    "year-published-too-late": "Das Erscheinungsjahr darf nicht nach dem nächsten Jahr liegen"
+  },
+  "something-went-wrong": "Etwas ist schiefgelaufen, bitte versuche es später noch einmal.",
+  "unexpected-error": "Ein unerwarteter Fehler ist aufgetreten.",
+  "network": "Keine Verbindung zum Server. Bitte prüfe deine Verbindung.",
+  "timeout": "Die Anfrage hat zu lange gedauert. Bitte versuche es noch einmal.",
+  "server": "Ein Serverfehler ist aufgetreten. Bitte versuche es später noch einmal.",
+  "not-found": "Dieser Eintrag existiert nicht mehr.",
+  "conflict": "Jemand anderes hat das gerade geändert. Bitte versuche es noch einmal.",
+  "location": {
+    "used-by-game-nights": "Dieser Ort wird von einem oder mehreren Spieleabenden verwendet",
+    "used-by-sessions": "Dieser Ort wird von einer oder mehreren Partien verwendet",
+    "name-required": "Name des Ortes ist erforderlich",
+    "name-already-exists": "Ein Ort mit diesem Namen existiert bereits"
+  },
+  "compare": {
+    "same-player": "Wähle zwei verschiedene Spieler zum Vergleichen"
+  },
+  "player": {
+    "hosts-game-nights": "Dieser Spieler ist Gastgeber eines oder mehrerer Spieleabende",
+    "name-required": "Spielername ist erforderlich",
+    "name-already-exists": "Ein Spieler mit diesem Namen existiert bereits"
+  },
+  "session": {
+    "invalid-expansion": "Eine der ausgewählten Erweiterungen gehört nicht zu diesem Spiel",
+    "start-in-future": "Das Startdatum darf nicht in der Zukunft liegen",
+    "coop-not-supported": "Dieses Spiel kann nicht kooperativ gespielt werden",
+    "coop-result-required": "Eine Koop-Partie braucht ein Teamergebnis"
+  },
+  "email": {
+    "not-configured": "E-Mail ist auf diesem Server nicht konfiguriert",
+    "public-url-not-configured": "Lege zuerst unter Einstellungen > Allgemein die öffentliche URL fest, damit die Links in der E-Mail auf diesen Server zeigen."
+  },
+  "loan": {
+    "game-already-on-loan": "Dieses Spiel ist in diesem Zeitraum bereits verliehen",
+    "due-before-start": "Das Rückgabedatum darf nicht vor dem Beginn des Verleihs liegen.",
+    "returned-before-start": "Ein Spiel kann nicht vor Beginn des Verleihs zurückgegeben werden.",
+    "already-returned": "Dieses Spiel wurde bereits zurückgegeben.",
+    "not-returned": "Dieses Spiel wurde noch nicht zurückgegeben."
+  },
+  "settings": {
+    "invalid-public-url": "Die öffentliche URL ist ungültig"
+  },
+  "game-night": {
+    "invites-cooldown": "Einladungen für diesen Spieleabend wurden erst kürzlich verschickt, versuche es in ein paar Minuten noch einmal",
+    "host-rsvp-locked": "Der Gastgeber ist bei seinem eigenen Spieleabend immer dabei",
+    "rsvp-closed": "Dieser Spieleabend hat bereits stattgefunden",
+    "already-over": "Dieser Spieleabend hat bereits stattgefunden",
+    "suggested-game-not-owned": "Für einen Spieleabend können nur eigene Spiele vorgeschlagen werden",
+    "games-running": "Beende oder verwirf die laufenden Partien, bevor du den Abend beendest",
+    "ended": "Dieser Spieleabend ist beendet, öffne ihn wieder, um Partien hinzuzufügen",
+    "not-started": "Dieser Spieleabend hat noch nicht begonnen, Partien sind ab 12 Stunden vor Beginn möglich"
+  },
+  "maintenance": {
+    "admin-password-rejected": "ADMIN_PASSWORD erfüllt die Passwortregeln nicht (mindestens 8 Zeichen). Ändere oder entferne es vor einem Werksreset."
+  },
+  "feature": {
+    "disabled": "Diese Funktion ist in den Einstellungen deaktiviert"
+  },
+  "load-failed": "Diese Seite konnte nicht geladen werden",
+  "storage": {
+    "name-required": "Gib dem Lagerplatz einen Namen",
+    "invalid-layout": "Diese Aufteilung kann nicht angelegt werden",
+    "invalid-size": "Verwende 1 bis 20 Regalböden, Reihen oder Spalten",
+    "not-a-cabinet": "Nur bei Regalböden und Rastern lässt sich die Größe ändern",
+    "invalid-parent": "Ein Lagerplatz kann nur in einem freien Lagerplatz am selben Ort liegen, nicht in sich selbst",
+    "not-allowed-for-state": "Nur eigene Spiele und Spiele zum Tausch erhalten einen Lagerplatz"
+  },
+  "import": {
+    "csv-empty": "Die CSV-Datei ist leer.",
+    "csv-missing-objectid": "Die CSV-Datei hat keine Spalte objectid.",
+    "csv-too-many-rows": "Die CSV-Datei hat mehr als 2000 Zeilen."
+  }
+}

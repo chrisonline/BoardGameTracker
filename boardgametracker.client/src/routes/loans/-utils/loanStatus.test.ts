@@ -244,6 +244,8 @@ describe("formatDayCount", () => {
 		["nl-be", 3, "3 dagen"],
 		["es-es", 1, "1 día"],
 		["es-es", 3, "3 días"],
+		["de-de", 1, "1 Tag"],
+		["de-de", 3, "3 Tage"],
 	])("words %s for %i days", (language, days, expected) => {
 		expect(formatDayCount(days, language)).toBe(expected);
 	});

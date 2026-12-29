@@ -1,0 +1,77 @@
+{
+  "title": "Rangliste",
+  "filters": {
+    "from": "Von",
+    "to": "Bis",
+    "game": "Spiel",
+    "all-games": "Alle Spiele",
+    "category": "Kategorie",
+    "all-categories": "Alle Kategorien",
+    "min-sessions": "Min. Partien",
+    "min-sessions-value_one": "{{count}} Partie",
+    "min-sessions-value_other": "{{count}} Partien",
+    "rank-by": "Reihung nach",
+    "rank-by-wins": "Siege",
+    "rank-by-win-rate": "Siegquote",
+    "rank-by-sessions": "Partien",
+    "more": "Weitere Filter"
+  },
+  "highlights": {
+    "title": "Rekorde",
+    "most-wins": "Meiste Siege",
+    "most-sessions": "Meiste Partien",
+    "best-win-rate": "Beste Siegquote",
+    "most-time": "Meiste Spielzeit",
+    "most-points": "Meiste Punkte",
+    "highest-score": "Höchste Punktzahl",
+    "nobody-yet": "Noch niemand",
+    "min-sessions": "min. {{count}}"
+  },
+  "columns": {
+    "player": "Spieler",
+    "wins": "Siege",
+    "sessions": "Partien",
+    "win-rate": "Siegquote",
+    "podiums": "Podestplätze",
+    "podiums-hint": "Top-3-Platzierungen in Spielen mit Punktewertung und mindestens {{count}} Spielern",
+    "time": "Zeit"
+  },
+  "values": {
+    "wins-label_one": "Sieg",
+    "wins-label_other": "Siege",
+    "sessions-label_one": "Partie",
+    "sessions-label_other": "Partien",
+    "wins_one": "{{count}} Sieg",
+    "wins_other": "{{count}} Siege",
+    "sessions_one": "{{count}} Partie",
+    "sessions_other": "{{count}} Partien",
+    "podiums_one": "{{count}} Podestplatz",
+    "podiums_other": "{{count}} Podestplätze",
+    "to-rank_one": "noch {{count}} bis zur Wertung",
+    "to-rank_other": "noch {{count}} bis zur Wertung"
+  },
+  "ranking": {
+    "label": "Reihung",
+    "not-ranked-rank": "Nicht gewertet",
+    "podium": "Podest",
+    "place": "Platz",
+    "not-ranked_one": "Weniger als {{count}} Partie · nicht gewertet",
+    "not-ranked_other": "Weniger als {{count}} Partien · nicht gewertet",
+    "coop_one": "Koop-Siege und -Niederlagen zählen mit: Ein Teamsieg ist ein Sieg für alle am Tisch, eine Teamniederlage eine Niederlage ({{count}} der {{total}} Siege).",
+    "coop_other": "Koop-Siege und -Niederlagen zählen mit: Ein Teamsieg ist ein Sieg für alle am Tisch, eine Teamniederlage eine Niederlage ({{count}} der {{total}} Siege).",
+    "ties-wins": "Bei gleich vielen Siegen entscheidet die höhere Siegquote, danach die Anzahl der Partien. Bei identischen Werten wird der Rang geteilt.",
+    "ties-win-rate": "Bei gleicher Siegquote entscheiden mehr Siege, danach mehr Partien. Bei identischen Werten wird der Rang geteilt.",
+    "ties-sessions": "Bei gleich vielen Partien entscheiden mehr Siege. Bei identischen Werten wird der Rang geteilt.",
+    "how": "So funktioniert die Reihung",
+    "nobody-ranked_one": "Noch niemand hat {{count}} Partie gespielt, daher wird niemand gewertet.",
+    "nobody-ranked_other": "Noch niemand hat {{count}} Partien gespielt, daher wird niemand gewertet.",
+    "lower-minimum": "Minimum auf {{count}} senken"
+  },
+  "empty": {
+    "title": "Noch keine Partien erfasst",
+    "description": "Trage ein paar Partien ein und die Rangliste füllt sich von selbst.",
+    "filtered-title": "Keine Partien passen zu diesen Filtern",
+    "filtered-description": "Wähle einen anderen Zeitraum oder ein anderes Spiel.",
+    "reset": "Filter zurücksetzen"
+  }
+}

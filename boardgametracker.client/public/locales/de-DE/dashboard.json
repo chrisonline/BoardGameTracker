@@ -1,0 +1,94 @@
+{
+  "empty": {
+    "title": "Keine Spiele in deiner Sammlung",
+    "button": "Erstes Spiel hinzufügen"
+  },
+  "welcome": {
+    "title": "Willkommen zurück, {{name}}",
+    "linked_one": "Diesen Monat hast du bei {{played}} von {{total}} Partie der Gruppe mitgespielt und {{wins}} gewonnen.",
+    "linked_other": "Diesen Monat hast du bei {{played}} von {{total}} Partien der Gruppe mitgespielt und {{wins}} gewonnen."
+  },
+  "actions": {
+    "add-game": "Spiel hinzufügen",
+    "log-session": "Partie eintragen"
+  },
+  "night": {
+    "label": "Nächster Spieleabend",
+    "when": "Nächster Spieleabend · {{when}}",
+    "details": "{{time}} · {{location}} · Gastgeber {{host}}",
+    "coming_one": "{{count}} dabei",
+    "coming_other": "{{count}} dabei",
+    "maybe_one": "{{count}} vielleicht",
+    "maybe_other": "{{count}} vielleicht",
+    "pending_one": "{{count}} ohne Antwort",
+    "pending_other": "{{count}} ohne Antwort",
+    "declined_one": "{{count}} nicht dabei",
+    "declined_other": "{{count}} nicht dabei",
+    "suggested": "Vorgeschlagen:",
+    "open": "Abend öffnen",
+    "more_one": "{{count}} weiterer geplant",
+    "more_other": "{{count}} weitere geplant",
+    "none": "Kein Spieleabend geplant",
+    "plan": "Einen planen",
+    "live": "Heute Abend · läuft gerade",
+    "live-label": "Laufender Spieleabend"
+  },
+  "tiles": {
+    "games": "Spiele",
+    "games-expansions_one": "{{expansions}} Erweiterung",
+    "games-expansions_other": "{{expansions}} Erweiterungen",
+    "players": "Spieler",
+    "players-detail_one": "{{value}} diesen Monat aktiv",
+    "players-detail_other": "{{value}} diesen Monat aktiv",
+    "sessions": "Partien",
+    "sessions-detail_one": "{{value}} diesen Monat",
+    "sessions-detail_other": "{{value}} diesen Monat",
+    "play-time": "Spielzeit",
+    "play-time-detail": "Ø {{duration}} pro Partie"
+  },
+  "last-sessions": {
+    "title": "Letzte Partien",
+    "players_one": "{{count}} Spieler",
+    "players_other": "{{count}} Spieler",
+    "no-winner": "Kein Sieger",
+    "empty": "Noch keine Partien eingetragen"
+  },
+  "shame": {
+    "title_one": "{{value}} Spiel im Regal der Schande",
+    "title_other": "{{value}} Spiele im Regal der Schande",
+    "never-played_one": "{{value}} nie gespielt",
+    "never-played_other": "{{value}} nie gespielt",
+    "paid": "{{value}} bezahlt"
+  },
+  "top-players": {
+    "title": "Top-Spieler",
+    "leaderboard": "Rangliste",
+    "sessions_one": "{{value}} Partie",
+    "sessions_other": "{{value}} Partien",
+    "won": "{{percent}} gewonnen",
+    "wins_one": "Sieg",
+    "wins_other": "Siege",
+    "row_one": "{{name}}: {{wins}} von {{total}} Partie gewonnen",
+    "row_other": "{{name}}: {{wins}} von {{total}} Partien gewonnen",
+    "empty": "Noch keine Partien gespielt"
+  },
+  "most-played": {
+    "title": "Am häufigsten gespielt",
+    "period": "Zeitraum",
+    "times": "{{value}}×",
+    "empty": "Noch keine Partien gespielt",
+    "empty-period": "In diesem Zeitraum wurde nichts gespielt"
+  },
+  "collection": {
+    "title": "Sammlung",
+    "games": "Spiele",
+    "summary_one": "{{total}} Spiel: {{parts}}",
+    "summary_other": "{{total}} Spiele: {{parts}}",
+    "paid": "Für eigene Spiele bezahlt",
+    "priced": "{{priced}} von {{owned}} mit Preis",
+    "no-prices": "Noch keine Preise",
+    "recently-added": "Zuletzt hinzugefügt",
+    "paid-base": "Grundspiele",
+    "paid-expansions": "Erweiterungen"
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "add": "Partie eintragen",
+  "mark-owned": "Als eigenes Spiel markieren",
+  "sessions": "Partien ansehen",
+  "no-sessions": {
+    "title": "Noch nicht auf dem Tisch gewesen",
+    "description": "Trage eine Partie dieses Spiels ein, um seine Statistiken zu sehen.",
+    "not-played": "Noch nicht gespielt"
+  },
+  "notifications": {
+    "created": "Spiel hinzugefügt",
+    "create-failed": "Das Spiel konnte nicht angelegt werden",
+    "not-found": "Das Spiel wurde nicht gefunden",
+    "duplicate": "Das Spiel existiert bereits",
+    "deleted": "Spiel gelöscht",
+    "updated": "Spiel gespeichert",
+    "update-failed": "Das Spiel konnte nicht gespeichert werden",
+    "expansion-created": "Als Erweiterung von {{title}} hinzugefügt",
+    "expansion-update-failed": "Die Erweiterung konnte nicht gespeichert werden"
+  },
+  "added-date": {
+    "label": "Hinzugefügt am",
+    "required": "Datum ist erforderlich"
+  },
+  "bgg": {
+    "label": "BGG-ID",
+    "placeholder": "BoardGameGeek-ID des Spiels",
+    "required": "BGG-ID ist erforderlich",
+    "external-page": "BoardGameGeek-Website öffnen"
+  },
+  "links": {
+    "title": "Links"
+  },
+  "language": {
+    "label": "Sprache",
+    "none": "Nicht festgelegt"
+  },
+  "language-independent": "Sprachunabhängig",
+  "update": {
+    "save": "Speichern",
+    "title": "Spiel bearbeiten",
+    "rating": {
+      "label": "Bewertung (0–10)"
+    },
+    "weight": {
+      "label": "Komplexität (0–5)"
+    },
+    "sold-price": {
+      "label": "Verkaufspreis"
+    }
+  },
+  "expansions": {
+    "title": "Erweiterungen",
+    "description": "Erweiterungen für dieses Spiel hinzufügen oder entfernen.",
+    "update": "Erweiterungen speichern",
+    "none": "Diesem Spiel wurden keine Erweiterungen hinzugefügt.",
+    "no-game": "Wähle ein Spiel aus, um Erweiterungen zu sehen.",
+    "add": "Von BoardGameGeek auswählen",
+    "manual": {
+      "badge": "Manuell hinzugefügt",
+      "description": "Nicht auf BoardGameGeek? Füge die Erweiterung über ihren Namen hinzu.",
+      "placeholder": "Name der Erweiterung",
+      "add": "Hinzufügen"
+    },
+    "prices": {
+      "base": "Grundspiel",
+      "expansions": "Eigene Erweiterungen",
+      "together": "Zusammen"
+    },
+    "base-stored": "Grundspiel liegt in {{path}}"
+  },
+  "manuals": {
+    "title": "Anleitungen",
+    "description": "Anleitungen für dieses Spiel hochladen, herunterladen oder löschen.",
+    "none": "Für dieses Spiel wurden keine Anleitungen hochgeladen.",
+    "add": "Hochladen",
+    "upload-success": "Anleitungen hochgeladen",
+    "upload-failed": "Die Anleitung konnte nicht hochgeladen werden, Details stehen in den Logs.",
+    "delete-success": "Anleitung gelöscht",
+    "delete-failed": "Die Anleitung konnte nicht gelöscht werden, Details stehen in den Logs.",
+    "download-failed": "Die Anleitung konnte nicht heruntergeladen werden, Details stehen in den Logs.",
+    "status": {
+      "pending": "Ausstehend",
+      "indexing": "Wird indexiert…",
+      "indexed": "Indexiert",
+      "failed": "Fehlgeschlagen"
+    },
+    "reindex": "Neu indexieren",
+    "reindex-success": "Neuindexierung gestartet",
+    "reindex-failed": "Die Neuindexierung konnte nicht gestartet werden",
+    "download": "Herunterladen"
+  },
+  "new": {
+    "description": "Wähle, wie du ein Spiel hinzufügen möchtest.",
+    "save": "Spiel hinzufügen",
+    "title": "Spiel hinzufügen",
+    "bgg-title": "Ein Spiel von BGG hinzufügen",
+    "bgg-subtext": "Spieldaten von BoardGameGeek importieren",
+    "bgg-description": "Fülle die Pflichtfelder aus, um ein Spiel von BoardGameGeek zu importieren",
+    "manual-title": "Manuelle Eingabe",
+    "manual-subtext": "Die Details selbst eingeben",
+    "bgg-import-title": "BGG-Sammlung importieren",
+    "bgg-import-subtext": "Deine Spielesammlung von BoardGameGeek importieren",
+    "manual": {
+      "title": "Spiel hinzufügen",
+      "game-title": {
+        "required": "Spieltitel ist erforderlich",
+        "label": "Spieltitel"
+      },
+      "year": {
+        "label": "Erscheinungsjahr",
+        "required": "Erscheinungsjahr ist erforderlich"
+      },
+      "min-players": {
+        "label": "Mindestanzahl Spieler"
+      },
+      "max-players": {
+        "label": "Höchstanzahl Spieler"
+      },
+      "min-time": {
+        "label": "Minimale Spielzeit"
+      },
+      "max-time": {
+        "label": "Maximale Spielzeit"
+      },
+      "min-age": {
+        "label": "Mindestalter der Spieler"
+      },
+      "description": {
+        "label": "Spielbeschreibung"
+      }
+    },
+    "bgg-missing": {
+      "description": "Um Spiele von BoardGameGeek zu suchen und zu importieren, hinterlege unter Einstellungen → Integrationen einen BGG-API-Schlüssel oder setze die Umgebungsvariable BGG_API_KEY.",
+      "link": "Einstellungen → Integrationen öffnen"
+    }
+  },
+  "price": {
+    "label": "Preis",
+    "placeholder": "Preis des Spiels",
+    "required": "Preis ist erforderlich",
+    "refresh": "Preis aktualisieren",
+    "refresh-failed": "Der Preis konnte nicht aktualisiert werden",
+    "recheck-queued": "Neue Prüfung angefordert, der Preis wird in Kürze aktualisiert",
+    "unavailable": {
+      "misconfigured": "Die changedetection.io-Einstellungen sind ungültig",
+      "unauthorized": "changedetection.io hat den API-Schlüssel abgelehnt",
+      "watchNotFound": "Dieser Watch existiert auf changedetection.io nicht mehr",
+      "unreachable": "changedetection.io ist nicht erreichbar",
+      "parseError": "Der Preis von changedetection.io konnte nicht gelesen werden"
+    }
+  },
+  "state": {
+    "for-trade": "Zum Tausch",
+    "label": "Status des Spiels",
+    "owned": "Im Besitz",
+    "previously-owned": "Früher im Besitz",
+    "sold": "Verkauft",
+    "wanted": "Gewünscht",
+    "on-loan": "Verliehen",
+    "on-loan-to": "Verliehen an {{name}} · seit {{date}}"
+  },
+  "details": {
+    "title": "Details zu {{title}}"
+  },
+  "delete": {
+    "successfull": "Spiel gelöscht",
+    "failed": "Das Spiel konnte nicht gelöscht werden, Details stehen in den Logs."
+  },
+  "scoring": {
+    "label": "Spiel hat eine Punktewertung"
+  },
+  "charts": {
+    "player-count": "Partien nach Spieleranzahl",
+    "scoring": "Punkte pro Partie/Spieler",
+    "top-scoring": {
+      "top-score": "Höchste Punktzahl",
+      "highest-losing": "Höchste verlorene",
+      "average": "Durchschnitt",
+      "lowest-winning": "Niedrigste siegreiche",
+      "lowest": "Niedrigste"
+    },
+    "top-scoring-help": "„Höchste verlorene“ ist die beste Punktzahl, die trotzdem verloren hat. „Niedrigste siegreiche“ ist die niedrigste Punktzahl, die trotzdem gewonnen hat."
+  },
+  "top-players": {
+    "trend-up": "Hat von den letzten {{sessions}} Partien mehr gewonnen als zuvor",
+    "trend-down": "Hat von den letzten {{sessions}} Partien weniger gewonnen als zuvor"
+  },
+  "titles": {
+    "top-players": "Top-Spieler",
+    "scoring-results": "Punkteergebnisse",
+    "recent-sessions": "Letzte Partien",
+    "session-count-per-day": "Partien nach Wochentag",
+    "analytics": "Auswertungen"
+  },
+  "watch-id": {
+    "label": "changedetection.io-Watch-ID",
+    "placeholder": "z. B. e0808154-28da-4b85-9a71-24a409e694f1",
+    "invalid": "Gib eine gültige Watch-ID (GUID) ein",
+    "tracking": "Beobachtet: {{title}}",
+    "not-found": "Diese Watch-ID wurde auf changedetection.io nicht gefunden",
+    "unverified": "Diese Watch-ID konnte gerade nicht überprüft werden"
+  },
+  "track-price": {
+    "button": "Preis beobachten",
+    "title": "Preis beobachten",
+    "description": "Gib die Shopseite dieses Spiels ein. Auf changedetection.io wird ein Watch angelegt und damit verknüpft.",
+    "url-label": "Shop-URL",
+    "url-placeholder": "https://...",
+    "submit": "Beobachtung starten",
+    "success": "Preisbeobachtung gestartet",
+    "failed": "Die Preisbeobachtung konnte nicht gestartet werden"
+  },
+  "current-price": {
+    "title": "Aktueller Preis"
+  },
+  "validation": {
+    "positive-number": "Gib eine positive Zahl ein oder lass das Feld leer",
+    "range-both": "Fülle beide Werte aus oder lass beide leer",
+    "min-max": "Das Minimum darf nicht größer als das Maximum sein",
+    "rating": "Gib eine Bewertung zwischen 0 und 10 ein",
+    "weight": "Gib eine Komplexität zwischen 0 und 5 ein",
+    "year": "Gib ein Jahr zwischen -5000 und dem nächsten Jahr ein (negativ für v. Chr.)",
+    "whole-number": "Gib eine ganze Zahl ein",
+    "max-below-min": "Das Maximum darf nicht kleiner als das Minimum sein"
+  },
+  "facts": {
+    "year": "Erscheinungsjahr",
+    "min-age": "Mindestalter",
+    "about": "Über das Spiel",
+    "your-copy": "Dein Exemplar"
+  },
+  "about": {
+    "show-more": "Mehr anzeigen",
+    "show-less": "Weniger anzeigen"
+  },
+  "coop": {
+    "mode": {
+      "label": "Kann kooperativ gespielt werden"
+    },
+    "default": {
+      "label": "Neue Partien beginnen als Koop"
+    },
+    "hint": "Betrifft nur neue Partien; bereits eingetragene Partien bleiben, wie sie gespielt wurden."
+  },
+  "first-play": {
+    "action": "Partie eintragen"
+  },
+  "load-error": {
+    "not-found-description": "Es wurde vielleicht gelöscht oder der Link ist veraltet.",
+    "failed": "Dieses Spiel konnte nicht geladen werden",
+    "failed-description": "Der Server hat nicht wie erwartet geantwortet. Versuche es gleich noch einmal.",
+    "details-failed": "Die Statistiken zu diesem Spiel konnten nicht geladen werden.",
+    "back": "Zurück zu den Spielen",
+    "retry": "Erneut versuchen"
+  },
+  "play-summary": {
+    "count_one": "Einmal gespielt",
+    "count_other": "{{count}}-mal gespielt",
+    "total": "insgesamt {{duration}}",
+    "last": "zuletzt gespielt {{relative}}"
+  },
+  "storage": {
+    "only-owned": "Nur eigene Spiele und Spiele zum Tausch erhalten einen Platz",
+    "in-base-box": "Liegt in der Schachtel von {{title}}",
+    "expansions-elsewhere_one": "{{count}} Erweiterung liegt woanders",
+    "expansions-elsewhere_other": "{{count}} Erweiterungen liegen woanders"
+  }
+}

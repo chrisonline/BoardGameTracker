@@ -45,7 +45,7 @@ void i18n
 	.use(initReactI18next)
 	.init({
 		debug: false,
-		supportedLngs: ["en-US", "nl-NL", "nl-BE", "es-ES"],
+		supportedLngs: ["en-US", "nl-NL", "nl-BE", "es-ES", "de-DE"],
 		fallbackLng: "en-US",
 		ns: [...namespaces],
 		defaultNS: "common",
