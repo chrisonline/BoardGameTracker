@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BoxOrientation, type Expansion, GameState, StorageLayout } from "@/models";
+import { noDetails } from "@/routes/games/-utils/gameSources";
 import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/test-utils";
 import { ExpansionsDialog } from "./ExpansionsDialog";
 
@@ -33,6 +34,7 @@ vi.mock("@/utils/i18n", () => ({ default: { t: (key: string) => key } }));
 vi.mock("@/components/BgtStorage/StoragePicker", () => ({ StoragePicker: () => null }));
 
 const expansion = (id: number, title: string, overrides: Partial<Expansion> = {}): Expansion => ({
+	...noDetails,
 	id,
 	title,
 	bggId: 100 + id,
@@ -226,7 +228,7 @@ describe("ExpansionsDialog", () => {
 	});
 
 	describe("with the Claude lookup", () => {
-		const found = { title: "Everdell: Pearlbrook", images: ["AQID", "BAUG"] };
+		const found = { ...noDetails, yearPublished: 2019, title: "Everdell: Pearlbrook", images: ["AQID", "BAUG"] };
 
 		const search = async () => {
 			const user = userEvent.setup();
@@ -256,7 +258,10 @@ describe("ExpansionsDialog", () => {
 			await user.click(add);
 
 			await waitFor(() =>
-				expect(onAddManualExpansion).toHaveBeenCalledWith(found.title, "/images/cover/pearlbrook.webp"),
+				expect(onAddManualExpansion).toHaveBeenCalledWith(found.title, "/images/cover/pearlbrook.webp", {
+					...noDetails,
+					yearPublished: 2019,
+				}),
 			);
 			expect(mocks.upload.mock.calls[0][0].file.name).toBe("cover.png");
 			expect(await screen.findByRole("button", { name: "expansions.lookup.search" })).toBeInTheDocument();

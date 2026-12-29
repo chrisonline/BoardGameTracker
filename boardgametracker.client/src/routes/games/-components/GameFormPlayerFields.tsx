@@ -8,8 +8,9 @@ import { CreateGameSchema, type GamePrice, GameState } from "@/models";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { COMMON_LANGUAGE_CODES, getLanguageName, LANGUAGE_INDEPENDENT, LANGUAGE_NONE } from "@/utils/languageUtils";
 import { canStore } from "@/utils/storage";
-import { rangeValidator, zodValidator } from "@/utils/zodValidator";
+import { zodValidator } from "@/utils/zodValidator";
 import { gameFormOpts } from "../-utils/gameFormOpts";
+import { GameFormFactFields } from "./GameFormFactFields";
 
 export const GameFormPlayerFields = withForm({
 	...gameFormOpts,
@@ -91,26 +92,7 @@ export const GameFormPlayerFields = withForm({
 						<BgtSelect field={field} label={t("language.label")} disabled={disabled} hasSearch items={languageItems} />
 					)}
 				</form.Field>
-				<form.Field name="yearPublished" validators={zodValidator(CreateGameSchema, "yearPublished")}>
-					{(field: AnyFieldApi) => (
-						<BgtInputField field={field} label={t("new.manual.year.label")} type="number" disabled={disabled} />
-					)}
-				</form.Field>
-				<form.Field name="minAge" validators={zodValidator(CreateGameSchema, "minAge")}>
-					{(field: AnyFieldApi) => (
-						<BgtInputField field={field} label={t("new.manual.min-age.label")} type="number" disabled={disabled} />
-					)}
-				</form.Field>
-				<form.Field name="minPlayers" validators={rangeValidator(CreateGameSchema, "minPlayers", "maxPlayers", "min")}>
-					{(field: AnyFieldApi) => (
-						<BgtInputField field={field} label={t("new.manual.min-players.label")} type="number" disabled={disabled} />
-					)}
-				</form.Field>
-				<form.Field name="maxPlayers" validators={rangeValidator(CreateGameSchema, "maxPlayers", "minPlayers", "max")}>
-					{(field: AnyFieldApi) => (
-						<BgtInputField field={field} label={t("new.manual.max-players.label")} type="number" disabled={disabled} />
-					)}
-				</form.Field>
+				<GameFormFactFields form={form} disabled={disabled} />
 			</>
 		);
 	},

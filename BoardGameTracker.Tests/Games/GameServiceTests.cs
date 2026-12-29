@@ -105,7 +105,7 @@ public class GameServiceTests
     private static bool IsThing(ThingRequest request, int id) => request.RelativeUrl.ToString() == $"thing?id={id}";
 
     private static bool IsExpansions(ThingRequest request, params int[] ids) =>
-        request.RelativeUrl.ToString() == $"thing?id={string.Join("%2C", ids)}&types=boardgameexpansion";
+        request.RelativeUrl.ToString() == $"thing?id={string.Join("%2C", ids)}&types=boardgameexpansion&stats=1";
 
     private void SetupAdditionDate(DateTime date)
     {
@@ -1132,7 +1132,7 @@ public class GameServiceTests
         game.AddExpansion(linked);
         game.AddExpansion(manual);
         var added = new Expansion("CATAN: Traders & Barbarians", 27760, 1);
-        ThingResponse.Item[] items = [new() { Id = 926, Name = "CATAN: Cities & Knights", Image = "https://example.com/a.jpg" }, new() { Id = 27760, Name = "CATAN: Traders & Barbarians" }];
+        ThingResponse.Item[] items = [new() { Id = 926, Name = "CATAN: Cities & Knights", Image = "https://example.com/a.jpg", YearPublished = 1998, MinPlayers = 4, MaxPlayers = 3, MinAge = 12 }, new() { Id = 27760, Name = "CATAN: Traders & Barbarians" }];
         _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
         _gameRepositoryMock.Setup(x => x.SingleOrDefaultAsync(It.IsAny<GameWithExpansionsSpec>(), It.IsAny<CancellationToken>())).ReturnsAsync(game);
         _bggClientMock.Setup(x => x.GetThingAsync(It.IsAny<ThingRequest>())).ReturnsAsync(new ThingResponse(items));
@@ -1152,6 +1152,7 @@ public class GameServiceTests
             ("Städte & Ritter", 926, "/images/cover/926.webp"),
             ("Catan: Händler & Barbaren", 27760, null)
         });
+        (manual.YearPublished, manual.MinPlayers, manual.MaxPlayers, manual.MinAge).Should().Be((1998, 3, 4, 12));
     }
 
     [Theory]
@@ -1169,7 +1170,7 @@ public class GameServiceTests
             _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
         }
 
-        var act = () => _gameService.UpdateExpansionDetails(1, 7, new UpdateExpansionDetailsCommand { Title = " Seefahrer ", Image = "/images/cover/new.webp" });
+        var act = () => _gameService.UpdateExpansionDetails(1, 7, new UpdateExpansionDetailsCommand { Title = " Seefahrer ", Image = "/images/cover/new.webp", BggId = 325, Description = "Inseln", YearPublished = 1997, MinPlayers = 3, MaxPlayers = 4 });
 
         if (fails)
         {
@@ -1178,11 +1179,29 @@ public class GameServiceTests
         else
         {
             var result = await act();
-            (result.Title, result.Image).Should().Be(("Seefahrer", "/images/cover/new.webp"));
+            (result.Title, result.Image, result.BggId).Should().Be(("Seefahrer", "/images/cover/new.webp", 325));
+            (result.Description, result.YearPublished, result.MinPlayers, result.MaxPlayers).Should().Be(("Inseln", 1997, 3, 4));
         }
 
         _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync(fails ? "/images/cover/new.webp" : "/images/cover/old.webp"), Times.Once);
         _imageServiceMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task UpdateExpansionDetails_ShouldRefuseABggIdThatTheGameAlreadyHas()
+    {
+        var game = new Game("Catan") { Id = 1 };
+        var expansion = new Expansion("Seafarers", null, 1) { Id = 7 };
+        game.AddExpansion(expansion);
+        game.AddExpansion(new Expansion("CATAN: Seafarers", 325, 1) { Id = 8 });
+        _gameRepositoryMock.Setup(x => x.SingleOrDefaultAsync(It.IsAny<GameWithExpansionsSpec>(), It.IsAny<CancellationToken>())).ReturnsAsync(game);
+
+        var act = () => _gameService.UpdateExpansionDetails(1, 7, new UpdateExpansionDetailsCommand { Title = "Seefahrer", Image = "/images/cover/new.webp", BggId = 325 });
+
+        await act.Should().ThrowAsync<DomainException>();
+        expansion.BggId.Should().BeNull();
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync("/images/cover/new.webp"), Times.Once);
+        _unitOfWorkMock.VerifyNoOtherCalls();
     }
 
     [Theory]

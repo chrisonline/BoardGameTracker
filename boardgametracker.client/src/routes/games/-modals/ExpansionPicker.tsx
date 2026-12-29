@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Game } from "@/models";
-import { ClaudeExpansionsModal } from "./ClaudeExpansionsModal";
-import { ExpansionSelectorModal } from "./ExpansionSelectorModal";
+import { ExpansionEditModal } from "./ExpansionEditModal";
+import { type AddedExpansion, ExpansionSelectorModal } from "./ExpansionSelectorModal";
 
 interface Props {
 	game: Game;
@@ -11,11 +11,24 @@ interface Props {
 }
 
 export const ExpansionPicker = ({ game, bggEnabled, lookupEnabled, close }: Props) => {
-	const isLinked = bggEnabled && game.bggId !== null;
-	const [useClaude, setUseClaude] = useState(lookupEnabled && !isLinked);
+	const [added, setAdded] = useState<AddedExpansion[]>([]);
+	const [step, setStep] = useState(0);
+	const current = added[step];
 
-	if (useClaude) {
-		return <ClaudeExpansionsModal open close={close} game={game} isLinked={isLinked} />;
+	if (current) {
+		return (
+			<ExpansionEditModal
+				key={current.expansion.id}
+				gameId={game.id}
+				gameTitle={game.title}
+				expansion={current.expansion}
+				bggEnabled={bggEnabled}
+				claudeEnabled={lookupEnabled}
+				review={{ step: step + 1, total: added.length, claude: current.claude }}
+				onDone={() => (step + 1 < added.length ? setStep(step + 1) : close())}
+				close={close}
+			/>
+		);
 	}
 
 	return (
@@ -23,10 +36,12 @@ export const ExpansionPicker = ({ game, bggEnabled, lookupEnabled, close }: Prop
 			open
 			close={close}
 			gameId={game.id}
-			isLinked={isLinked}
 			gameTitle={game.title}
 			owned={game.expansions}
-			onUseClaude={lookupEnabled ? () => setUseClaude(true) : undefined}
+			isLinked={bggEnabled && game.bggId !== null}
+			bggEnabled={bggEnabled}
+			lookupEnabled={lookupEnabled}
+			onAdded={setAdded}
 		/>
 	);
 };

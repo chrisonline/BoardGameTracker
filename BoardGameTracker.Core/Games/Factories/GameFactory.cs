@@ -6,6 +6,7 @@ using BoardGameTracker.Common.Enums;
 using BoardGameTracker.Common.Extensions;
 using BoardGameTracker.Common.Models;
 using BoardGameTracker.Core.Games.Interfaces;
+using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Core.Images.Interfaces;
 
 namespace BoardGameTracker.Core.Games.Factories;
@@ -87,6 +88,25 @@ public class GameFactory : IGameFactory
         game.SetBggLinks(categories, mechanics, people);
     }
 
+    public static GameDetails ReadDetails(ThingResponse.Item item)
+    {
+        var players = GameLookupValues.Range(item.MinPlayers, item.MaxPlayers);
+        var playTime = GameLookupValues.Range(item.MinPlayingTime, item.MaxPlayingTime);
+        var ratings = item.Statistics?.Ratings;
+        return new GameDetails
+        {
+            Description = item.Description,
+            YearPublished = item.YearPublished is null or 0 ? null : item.YearPublished,
+            MinPlayers = players.Min,
+            MaxPlayers = players.Max,
+            MinPlayTime = playTime.Min,
+            MaxPlayTime = playTime.Max,
+            MinAge = GameLookupValues.Between(item.MinAge, 1, 120),
+            Rating = ratings?.Average is > 0 and <= 10 ? ratings.Average : null,
+            Weight = ratings?.AverageWeight is > 0 and <= 5 ? ratings.AverageWeight : null
+        };
+    }
+
     private static (int? Min, int? Max) PlayerCount(ThingResponse.Item item)
     {
         int? minPlayers = item.MinPlayers > 0 ? item.MinPlayers : null;
@@ -128,6 +148,7 @@ public class GameFactory : IGameFactory
         {
             var expansion = new Expansion(item.Name, item.Id, game);
             expansion.UpdateImage(imageUrl);
+            expansion.UpdateDetails(ReadDetails(item));
             expansion.UpdateState(state);
             expansion.UpdateBuyingPrice(price);
             if (additionDate.HasValue)

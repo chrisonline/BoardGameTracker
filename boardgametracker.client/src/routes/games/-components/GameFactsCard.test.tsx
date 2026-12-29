@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BoxOrientation, type Expansion, type Game, GameState, StorageLayout } from "@/models";
+import { noDetails } from "@/routes/games/-utils/gameSources";
 import { renderWithTheme, screen, userEvent } from "@/test/test-utils";
 import { GameFactsCard } from "./GameFactsCard";
 
@@ -41,6 +42,7 @@ vi.mock("@/hooks/useStorage", () => ({
 }));
 
 const createExpansion = (id: number, overrides: Partial<Expansion> = {}): Expansion => ({
+	...noDetails,
 	id,
 	title: `Expansion ${id}`,
 	bggId: null,

@@ -3,17 +3,18 @@ import { useTranslation } from "react-i18next";
 import BgtButton from "@/components/BgtButton/BgtButton";
 import { BgtImageSelector, BgtSimpleInputField } from "@/components/BgtForm";
 import { BgtText } from "@/components/BgtText/BgtText";
-import type { GameLookup } from "@/models/Games/GameLookup";
+import type { GameDetails, GameLookup } from "@/models/Games/GameLookup";
 import { useToasts } from "@/routes/-hooks/useToasts";
 import { apiErrorMessage } from "@/utils/errorUtils";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { toCoverFiles } from "../-utils/coverFiles";
+import { toGameDetails } from "../-utils/gameSources";
 import { CoverBackgroundSwitch } from "./CoverBackgroundSwitch";
 import { CoverPicker } from "./CoverPicker";
 
 interface Props {
 	found: GameLookup;
-	onAdd: (title: string, image: string | null) => Promise<boolean>;
+	onAdd: (title: string, image: string | null, details?: GameDetails) => Promise<boolean>;
 	onClose: () => void;
 }
 
@@ -28,7 +29,7 @@ export const ExpansionReview = ({ found, onAdd, onClose }: Props) => {
 	const add = async () => {
 		setSaving(true);
 		try {
-			if (await onAdd(title.trim(), await uploadPoster())) {
+			if (await onAdd(title.trim(), await uploadPoster(), toGameDetails(found))) {
 				onClose();
 			}
 		} catch (error) {

@@ -13,6 +13,7 @@ import type {
 	CreateSession,
 	DashboardStatistics,
 	Expansion,
+	ExpansionDetailsUpdate,
 	FinishRunningGame,
 	Game,
 	GameNight,
@@ -181,6 +182,7 @@ describe("API contract", () => {
 		coversApiKeys<Player, Schemas["CreatePlayerCommand"]>(true);
 		coversApiKeys<CreatePlayer, Omit<Schemas["CreatePlayerCommand"], "image">>(true);
 		sameKeys<CreateLocation, Schemas["CreateLocationCommand"]>(true);
+		sameKeys<ExpansionDetailsUpdate, Schemas["UpdateExpansionDetailsCommand"]>(true);
 		sameKeys<UpdateExpansion, Schemas["UpdateExpansionCommand"]>(true);
 		sameKeys<CreateStorageLocation, Schemas["CreateStorageLocationCommand"]>(true);
 		sameKeys<UpdateStorageLocation, Schemas["UpdateStorageLocationCommand"]>(true);

@@ -1,5 +1,4 @@
-import type { Game } from "@/models";
-import type { GameLookup } from "@/models/Games/GameLookup";
+import type { GameDetails, GameLookup } from "@/models/Games/GameLookup";
 
 export const gameSources = ["current", "bgg", "claude"] as const;
 export const choiceParts = ["title", "details", "description"] as const;
@@ -24,18 +23,36 @@ export interface GameSources {
 	claudePending: boolean;
 }
 
-export const toCurrentValues = (game: Game): GameLookup => ({
+export type CurrentValues = GameDetails & Pick<GameLookup, "title" | "bggId">;
+
+export const noDetails: GameDetails = {
+	description: null,
+	yearPublished: null,
+	minPlayers: null,
+	maxPlayers: null,
+	minPlayTime: null,
+	maxPlayTime: null,
+	minAge: null,
+	rating: null,
+	weight: null,
+};
+
+export const toGameDetails = (values: GameDetails): GameDetails => ({
+	description: values.description,
+	yearPublished: values.yearPublished,
+	minPlayers: values.minPlayers,
+	maxPlayers: values.maxPlayers,
+	minPlayTime: values.minPlayTime,
+	maxPlayTime: values.maxPlayTime,
+	minAge: values.minAge,
+	rating: values.rating,
+	weight: values.weight,
+});
+
+export const toCurrentValues = (game: CurrentValues): GameLookup => ({
+	...toGameDetails(game),
 	title: game.title,
-	description: game.description,
-	yearPublished: game.yearPublished,
-	minPlayers: game.minPlayers,
-	maxPlayers: game.maxPlayers,
-	minPlayTime: game.minPlayTime,
-	maxPlayTime: game.maxPlayTime,
-	minAge: game.minAge,
 	bggId: game.bggId,
-	rating: game.rating,
-	weight: game.weight,
 	images: [],
 });
 

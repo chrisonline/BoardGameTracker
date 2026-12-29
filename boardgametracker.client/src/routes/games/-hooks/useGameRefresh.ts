@@ -1,12 +1,17 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Game } from "@/models";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
-import { type GameSources, toCurrentValues } from "../-utils/gameSources";
+import type { GameLookup } from "@/models/Games/GameLookup";
+import { type CurrentValues, type GameSources, toCurrentValues } from "../-utils/gameSources";
 import { useGameLookup } from "./useGameLookup";
 import { useGameSearch } from "./useGameSearch";
 
-export const useGameRefresh = (game?: Game, baseGame?: string) => {
+interface Options {
+	baseGame?: string;
+	claude?: GameLookup;
+}
+
+export const useGameRefresh = (game?: CurrentValues, { baseGame, claude }: Options = {}) => {
 	const { i18n } = useTranslation();
 	const { search, isSearching, results, loadDetails, isLoadingDetails, details } = useGameSearch();
 	const { lookup, isPending, result } = useGameLookup();
@@ -16,7 +21,7 @@ export const useGameRefresh = (game?: Game, baseGame?: string) => {
 	const sources: GameSources = {
 		current,
 		bgg: details,
-		claude: result,
+		claude: result ?? claude,
 		claudePending: isPending,
 	};
 

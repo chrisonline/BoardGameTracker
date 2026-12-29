@@ -84,19 +84,31 @@
       "description": "Tick the expansions you have.",
       "empty": "No expansions found.",
       "owned": "already added",
-      "add": "Add {{count}}",
-      "use-claude": "Find the list with Claude",
       "not-linked": "This game is not linked to BoardGameGeek. Edit the game, pick the matching BGG game under \"Refresh data\" and choose \"BGG\" for the game facts.",
       "search": "Search the list",
       "count": "{{visible}} of {{total}} shown, {{selected}} selected",
       "no-match": "No expansion matches your search.",
       "loading-details": "Loading titles in your language and pictures…",
-      "will-link": "already added, will be linked to BGG"
+      "will-link": "already added, will be linked to BGG",
+      "source": "Where does the list come from?",
+      "source-bgg": "This list comes from BoardGameGeek.",
+      "source-claude": "Claude searches the web, for example shops and publishers. This helps when BoardGameGeek is missing an expansion and takes about a minute.",
+      "claude-search": "Search with Claude"
     },
     "edit": {
-      "title": "Change title and picture",
-      "description": "Fetch a picture from BGG or with Claude, or upload your own.",
-      "use-title": "Use title: {{title}}"
+      "title": "Edit expansion",
+      "description": "Fetch details and pictures from BGG or with Claude and choose what to use."
+    },
+    "review": {
+      "title": "Expansion {{step}} of {{total}}",
+      "description": "The expansion is already saved. Choose its cover, title, game details and description here. If you close this window, the remaining ones stay as they are.",
+      "skip": "Leave as is",
+      "apply": "Apply"
+    },
+    "facts": {
+      "players": "{{range}} players",
+      "time": "{{range}} min",
+      "age": "ages {{age}}+"
     }
   },
   "manuals": {

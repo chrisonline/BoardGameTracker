@@ -84,19 +84,31 @@
       "description": "Hake die Erweiterungen an, die du hast.",
       "empty": "Keine Erweiterungen gefunden.",
       "owned": "schon hinzugefügt",
-      "add": "{{count}} hinzufügen",
-      "use-claude": "Liste mit Claude suchen",
       "not-linked": "Dieses Spiel ist nicht mit BoardGameGeek verknüpft. Bearbeite das Spiel und wähle unter „Daten neu holen“ das passende BGG-Spiel und bei den Spieldaten „BGG“.",
       "search": "Liste durchsuchen",
       "count": "{{visible}} von {{total}} angezeigt, {{selected}} ausgewählt",
       "no-match": "Keine Erweiterung passt zu deiner Suche.",
       "loading-details": "Titel in deiner Sprache und Bilder werden geladen …",
-      "will-link": "schon hinzugefügt, wird mit BGG verknüpft"
+      "will-link": "schon hinzugefügt, wird mit BGG verknüpft",
+      "source": "Woher kommt die Liste?",
+      "source-bgg": "Diese Liste kommt von BoardGameGeek.",
+      "source-claude": "Claude sucht im Internet, zum Beispiel bei Händlern und Verlagen. Das hilft, wenn bei BoardGameGeek eine Erweiterung fehlt, und dauert etwa eine Minute.",
+      "claude-search": "Mit Claude suchen"
     },
     "edit": {
-      "title": "Titel und Bild ändern",
-      "description": "Hole ein Bild von BGG oder mit Claude oder lade ein eigenes hoch.",
-      "use-title": "Titel übernehmen: {{title}}"
+      "title": "Erweiterung bearbeiten",
+      "description": "Hole Angaben und Bilder von BGG oder mit Claude und wähle aus, was du verwenden willst."
+    },
+    "review": {
+      "title": "Erweiterung {{step}} von {{total}}",
+      "description": "Die Erweiterung ist schon gespeichert. Wähle hier Cover, Titel, Spieldaten und Beschreibung aus. Wenn du das Fenster schließt, bleiben alle übrigen so, wie sie sind.",
+      "skip": "So lassen",
+      "apply": "Übernehmen"
+    },
+    "facts": {
+      "players": "{{range}} Spieler",
+      "time": "{{range}} Min.",
+      "age": "ab {{age}} Jahren"
     }
   },
   "manuals": {

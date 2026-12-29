@@ -10,6 +10,7 @@ import {
 	StorageLayout,
 	type StorageLocation,
 } from "@/models";
+import { noDetails } from "@/routes/games/-utils/gameSources";
 import {
 	allPlaces,
 	isPlacedIn,
@@ -47,6 +48,7 @@ const nodes = [
 const locations = [{ id: 1, name: "Home" } as Location, { id: 2, name: "Trailer" } as Location];
 
 const expansion = (id: number, overrides: Partial<Expansion> = {}): Expansion => ({
+	...noDetails,
 	id,
 	title: `Expansion ${id}`,
 	bggId: null,

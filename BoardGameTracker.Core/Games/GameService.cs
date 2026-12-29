@@ -398,7 +398,12 @@ public class GameService : IGameService
             var manual = choice?.ExpansionId == null ? null : game.Expansions.FirstOrDefault(x => x.Id == choice.ExpansionId && x.BggId == null);
             if (manual != null)
             {
-                manual.LinkToBgg(item.Id);
+                manual.UpdateBggId(item.Id);
+                if (manual.Description == null && manual.YearPublished == null)
+                {
+                    manual.UpdateDetails(GameFactory.ReadDetails(item));
+                }
+
                 if (manual.Image == null)
                 {
                     manual.UpdateImage(await _imageService.DownloadImage(item.Image ?? string.Empty, item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
@@ -452,6 +457,7 @@ public class GameService : IGameService
 
         var expansion = new Expansion(command.Title.Trim(), null, game.Id);
         expansion.UpdateImage(command.Image);
+        expansion.UpdateDetails(command.ToDetails());
         if (game.Expansions.Any(x => x.Matches(expansion)))
         {
             await _imageService.DeleteImageIfUnusedAsync(command.Image);
@@ -479,7 +485,7 @@ public class GameService : IGameService
         {
             try
             {
-                var response = await _bggClient.GetThingAsync(new ThingRequest(chunk, types: ["boardgameexpansion"]));
+                var response = await _bggClient.GetThingAsync(new ThingRequest(chunk, types: ["boardgameexpansion"], stats: true));
                 if (response.Result != null)
                 {
                     items.AddRange(response.Result);
@@ -543,20 +549,24 @@ public class GameService : IGameService
             throw new EntityNotFoundException(nameof(Expansion), expansionId);
         }
 
+        if (command.BggId != null && game!.Expansions.Any(x => x.Id != expansionId && x.BggId == command.BggId))
+        {
+            await DeleteUnsavedImageAsync(command.Image, expansion.Image);
+            throw new DomainException(BoardGameTracker.Common.Constants.Errors.ExpansionAlreadyExists);
+        }
+
         var previousImage = expansion.Image;
         try
         {
+            expansion.UpdateBggId(command.BggId);
+            expansion.UpdateDetails(command.ToDetails());
             expansion.UpdateTitle(command.Title.Trim());
             expansion.UpdateImage(command.Image);
             await _unitOfWork.SaveChangesAsync();
         }
         catch (Exception)
         {
-            if (command.Image != previousImage)
-            {
-                await _imageService.DeleteImageIfUnusedAsync(command.Image);
-            }
-
+            await DeleteUnsavedImageAsync(command.Image, previousImage);
             throw;
         }
 
@@ -566,6 +576,14 @@ public class GameService : IGameService
         }
 
         return expansion;
+    }
+
+    private async Task DeleteUnsavedImageAsync(string? image, string? storedImage)
+    {
+        if (image != storedImage)
+        {
+            await _imageService.DeleteImageIfUnusedAsync(image);
+        }
     }
 
     public async Task DeleteExpansion(int gameId, int expansionId)

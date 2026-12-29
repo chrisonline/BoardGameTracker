@@ -16,6 +16,7 @@ import { useNumberFormat } from "@/hooks/useNumberFormat";
 import { type Expansion, type Game, GameState } from "@/models";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { useInlineExpansionUpdate } from "../-hooks/useInlineExpansionUpdate";
+import { ExpansionFacts } from "./ExpansionFacts";
 import { PriceInput } from "./PriceInput";
 
 interface Props {
@@ -56,7 +57,13 @@ export const ExpansionQuickView = ({ game, expansion, canWrite, currency, close 
 					<div className="aspect-square w-32 overflow-hidden rounded-lg md:w-full">
 						<BgtFallbackImage title={expansion.title} image={expansion.image} decorative />
 					</div>
-					<div className="flex flex-col gap-4">
+					<div className="flex min-w-0 flex-col gap-4">
+						<ExpansionFacts expansion={expansion} />
+						{expansion.description && (
+							<p className="max-h-40 overflow-y-auto whitespace-pre-line text-sm text-white/70">
+								{expansion.description}
+							</p>
+						)}
 						{canWrite ? (
 							<div className="grid grid-cols-2 gap-3">
 								<BgtSimpleSelect

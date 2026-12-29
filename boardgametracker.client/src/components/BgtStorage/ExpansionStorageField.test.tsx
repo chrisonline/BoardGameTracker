@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { BoxOrientation, type Expansion, GameState, StorageItemType, StorageLayout } from "@/models";
+import { noDetails } from "@/routes/games/-utils/gameSources";
 import { renderWithTheme, screen, userEvent, waitFor, within } from "@/test/test-utils";
 import type { StoragePlace } from "@/utils/storage";
 import { ExpansionStorageField } from "./ExpansionStorageField";
@@ -43,6 +44,7 @@ vi.mock("./StoragePicker", () => ({
 }));
 
 const expansion = (overrides: Partial<Expansion> = {}): Expansion => ({
+	...noDetails,
 	id: 7,
 	title: "Pearlbrook",
 	bggId: 101,

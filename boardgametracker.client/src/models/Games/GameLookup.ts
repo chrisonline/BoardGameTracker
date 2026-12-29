@@ -1,5 +1,4 @@
-export interface GameLookup {
-	title: string;
+export interface GameDetails {
 	description: string | null;
 	yearPublished: number | null;
 	minPlayers: number | null;
@@ -7,8 +6,12 @@ export interface GameLookup {
 	minPlayTime: number | null;
 	maxPlayTime: number | null;
 	minAge: number | null;
-	bggId: number | null;
 	rating: number | null;
 	weight: number | null;
+}
+
+export interface GameLookup extends GameDetails {
+	title: string;
+	bggId: number | null;
 	images: string[];
 }

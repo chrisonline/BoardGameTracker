@@ -1,7 +1,8 @@
 import type { BoxOrientation } from "../Storage/StorageLocation";
+import type { GameDetails } from "./GameLookup";
 import type { GameState } from "./GameState";
 
-export interface Expansion {
+export interface Expansion extends GameDetails {
 	id: number;
 	title: string;
 	bggId: number | null;
@@ -27,6 +28,12 @@ export interface ExpansionChoice {
 	bggId: number;
 	title: string | null;
 	expansionId: number | null;
+}
+
+export interface ExpansionDetailsUpdate extends GameDetails {
+	title: string;
+	image: string | null;
+	bggId: number | null;
 }
 
 export interface UpdateExpansion {

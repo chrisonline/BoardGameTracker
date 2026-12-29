@@ -1,8 +1,15 @@
-import type { CreateGame, Expansion, ExpansionData, ExpansionUpdate, UpdateExpansion } from "@/models/";
+import type {
+	CreateGame,
+	Expansion,
+	ExpansionData,
+	ExpansionDetailsUpdate,
+	ExpansionUpdate,
+	UpdateExpansion,
+} from "@/models/";
 import type { BggExpansion } from "@/models/Games/BggExpansion";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
 import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
-import type { GameLookup } from "@/models/Games/GameLookup";
+import type { GameDetails, GameLookup } from "@/models/Games/GameLookup";
 import type { ShameStatistics } from "@/models/Games/ShameStatistics";
 import type {
 	BggSearch,
@@ -129,11 +136,10 @@ export const describeExpansionsCall = (bggIds: number[], language: string): Prom
 export const updateExpansionDetailsCall = (
 	gameId: number,
 	id: number,
-	title: string,
-	image: string | null,
+	details: ExpansionDetailsUpdate,
 ): Promise<Expansion> => {
 	return axiosInstance
-		.put<Expansion>(`${domain}/${gameId}/expansion/${id}/details`, { title, image })
+		.put<Expansion>(`${domain}/${gameId}/expansion/${id}/details`, details)
 		.then((response) => response.data);
 };
 
@@ -167,9 +173,14 @@ export const importGamesCall = (games: ImportGame[]): Promise<boolean> => {
 		});
 };
 
-export const addManualExpansionCall = (gameId: number, title: string, image: string | null): Promise<Expansion> => {
+export const addManualExpansionCall = (
+	gameId: number,
+	title: string,
+	image: string | null,
+	details?: GameDetails,
+): Promise<Expansion> => {
 	return axiosInstance
-		.post<Expansion>(`${domain}/${gameId}/expansions/manual`, { title, image })
+		.post<Expansion>(`${domain}/${gameId}/expansions/manual`, { ...details, title, image })
 		.then((response) => response.data);
 };
 

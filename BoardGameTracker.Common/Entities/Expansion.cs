@@ -3,6 +3,7 @@ using Ardalis.GuardClauses;
 using BoardGameTracker.Common.Entities.Helpers;
 using BoardGameTracker.Common.Enums;
 using BoardGameTracker.Common.Exceptions;
+using BoardGameTracker.Common.Models;
 using BoardGameTracker.Common.ValueObjects;
 
 namespace BoardGameTracker.Common.Entities;
@@ -20,6 +21,15 @@ public class Expansion : HasId
 
     public int? BggId { get; private set; }
     public string? Image { get; private set; }
+    public string? Description { get; private set; }
+    public int? YearPublished { get; private set; }
+    public int? MinPlayers { get; private set; }
+    public int? MaxPlayers { get; private set; }
+    public int? MinPlayTime { get; private set; }
+    public int? MaxPlayTime { get; private set; }
+    public int? MinAge { get; private set; }
+    public double? Rating { get; private set; }
+    public double? Weight { get; private set; }
 
     public GameState State
     {
@@ -71,9 +81,23 @@ public class Expansion : HasId
         Title = title;
     }
 
-    public void LinkToBgg(int bggId)
+    public void UpdateBggId(int? bggId)
     {
-        BggId = Guard.Against.NegativeOrZero(bggId);
+        BggId = bggId == null ? null : Guard.Against.NegativeOrZero(bggId.Value);
+    }
+
+    public void UpdateDetails(GameDetails details)
+    {
+        Guard.Against.Null(details);
+        Description = string.IsNullOrWhiteSpace(details.Description) ? null : details.Description;
+        YearPublished = details.YearPublished;
+        MinPlayers = details.MinPlayers;
+        MaxPlayers = details.MaxPlayers;
+        MinPlayTime = details.MinPlayTime;
+        MaxPlayTime = details.MaxPlayTime;
+        MinAge = details.MinAge;
+        Rating = details.Rating;
+        Weight = details.Weight;
     }
 
     public void UpdateImage(string? image)

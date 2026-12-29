@@ -84,19 +84,31 @@
       "description": "Marca las expansiones que tienes.",
       "empty": "No se han encontrado expansiones.",
       "owned": "ya añadida",
-      "add": "Añadir {{count}}",
-      "use-claude": "Buscar la lista con Claude",
       "not-linked": "Este juego no está vinculado a BoardGameGeek. Edita el juego, elige el juego de BGG en «Actualizar datos» y selecciona «BGG» en los datos del juego.",
       "search": "Buscar en la lista",
       "count": "{{visible}} de {{total}} mostradas, {{selected}} seleccionadas",
       "no-match": "Ninguna expansión coincide con tu búsqueda.",
       "loading-details": "Cargando los títulos en tu idioma y las imágenes…",
-      "will-link": "ya añadida, se vinculará con BGG"
+      "will-link": "ya añadida, se vinculará con BGG",
+      "source": "¿De dónde viene la lista?",
+      "source-bgg": "Esta lista viene de BoardGameGeek.",
+      "source-claude": "Claude busca en internet, por ejemplo en tiendas y editoriales. Ayuda cuando falta una expansión en BoardGameGeek y tarda alrededor de un minuto.",
+      "claude-search": "Buscar con Claude"
     },
     "edit": {
-      "title": "Cambiar título e imagen",
-      "description": "Obtén una imagen de BGG o con Claude, o sube la tuya.",
-      "use-title": "Usar título: {{title}}"
+      "title": "Editar expansión",
+      "description": "Obtén datos e imágenes de BGG o con Claude y elige qué usar."
+    },
+    "review": {
+      "title": "Expansión {{step}} de {{total}}",
+      "description": "La expansión ya está guardada. Elige aquí la portada, el título, los datos y la descripción. Si cierras esta ventana, las demás se quedan como están.",
+      "skip": "Dejar así",
+      "apply": "Aplicar"
+    },
+    "facts": {
+      "players": "{{range}} jugadores",
+      "time": "{{range}} min",
+      "age": "a partir de {{age}} años"
     }
   },
   "manuals": {

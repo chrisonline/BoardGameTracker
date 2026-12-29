@@ -744,11 +744,32 @@ namespace BoardGameTracker.Core.Datastore.Migrations.Postgres
                     b.Property<int>("BoxOrientation")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
                     b.Property<int>("GameId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Image")
                         .HasColumnType("text");
+
+                    b.Property<int?>("MaxPlayTime")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxPlayers")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinAge")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinPlayTime")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinPlayers")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("Rating")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("State")
                         .HasColumnType("integer");
@@ -765,6 +786,12 @@ namespace BoardGameTracker.Core.Datastore.Migrations.Postgres
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("YearPublished")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 

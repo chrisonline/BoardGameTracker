@@ -20,10 +20,12 @@ import { BgtText } from "@/components/BgtText/BgtText";
 import { useNumberFormat } from "@/hooks/useNumberFormat";
 import { useStorageData } from "@/hooks/useStorage";
 import { type Expansion, GameState } from "@/models";
+import type { GameDetails } from "@/models/Games/GameLookup";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { placeLabel, type StoragePlace } from "@/utils/storage";
 import { useGameLookup } from "../-hooks/useGameLookup";
 import { ExpansionEditModal } from "../-modals/ExpansionEditModal";
+import { ExpansionFacts } from "./ExpansionFacts";
 import { ExpansionReview } from "./ExpansionReview";
 import { PriceInput } from "./PriceInput";
 
@@ -40,7 +42,7 @@ interface Props {
 	lookupEnabled: boolean;
 	currency?: string;
 	onAddExpansion: () => void;
-	onAddManualExpansion: (title: string, image: string | null) => Promise<boolean>;
+	onAddManualExpansion: (title: string, image: string | null, details?: GameDetails) => Promise<boolean>;
 	onDeleteExpansion: (expansionId: number) => void;
 	onUpdateExpansion: (expansion: Expansion) => void;
 }
@@ -126,6 +128,7 @@ export const ExpansionsDialog = (props: Props) => {
 										<BgtText color="white" className="truncate">
 											{expansion.title}
 										</BgtText>
+										<ExpansionFacts expansion={expansion} />
 										{expansion.bggId === null && (
 											<BgtText size="1" color="gray">
 												{t("expansions.manual.badge")}

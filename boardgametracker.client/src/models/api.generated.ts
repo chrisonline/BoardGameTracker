@@ -6067,17 +6067,8 @@ export interface components {
             lost: number;
         };
         CreateExpansionCommand: {
-            title: string;
-            image?: string | null;
-        };
-        CreateGameCommand: {
-            title: string;
             /** Format: int32 */
             yearPublished?: number | null;
-            image?: string | null;
-            shopUrl?: string | null;
-            changeDetectionWatchId?: string | null;
-            language?: string | null;
             description?: string | null;
             /** Format: int32 */
             minPlayers?: number | null;
@@ -6089,6 +6080,36 @@ export interface components {
             maxPlayTime?: number | null;
             /** Format: int32 */
             minAge?: number | null;
+            /** Format: double */
+            rating?: number | null;
+            /** Format: double */
+            weight?: number | null;
+            title: string;
+            image?: string | null;
+        };
+        CreateGameCommand: {
+            /** Format: int32 */
+            yearPublished?: number | null;
+            description?: string | null;
+            /** Format: int32 */
+            minPlayers?: number | null;
+            /** Format: int32 */
+            maxPlayers?: number | null;
+            /** Format: int32 */
+            minPlayTime?: number | null;
+            /** Format: int32 */
+            maxPlayTime?: number | null;
+            /** Format: int32 */
+            minAge?: number | null;
+            /** Format: double */
+            rating?: number | null;
+            /** Format: double */
+            weight?: number | null;
+            title: string;
+            image?: string | null;
+            shopUrl?: string | null;
+            changeDetectionWatchId?: string | null;
+            language?: string | null;
             /** Format: int32 */
             bggId?: number | null;
             importBggDetails?: boolean;
@@ -6098,10 +6119,6 @@ export interface components {
             coopByDefault?: boolean;
             /** Format: double */
             buyingPrice?: number | null;
-            /** Format: double */
-            rating?: number | null;
-            /** Format: double */
-            weight?: number | null;
             /** Format: double */
             soldPrice?: number | null;
             /** Format: date-time */
@@ -6349,6 +6366,23 @@ export interface components {
             /** Format: int32 */
             gameId: number | null;
             image: string | null;
+            description: string | null;
+            /** Format: int32 */
+            yearPublished: number | null;
+            /** Format: int32 */
+            minPlayers: number | null;
+            /** Format: int32 */
+            maxPlayers: number | null;
+            /** Format: int32 */
+            minPlayTime: number | null;
+            /** Format: int32 */
+            maxPlayTime: number | null;
+            /** Format: int32 */
+            minAge: number | null;
+            /** Format: double */
+            rating: number | null;
+            /** Format: double */
+            weight: number | null;
             state: components["schemas"]["GameState"];
             /** Format: double */
             buyingPrice: number | null;
@@ -7441,17 +7475,8 @@ export interface components {
             additionDate: string | null;
         };
         UpdateExpansionDetailsCommand: {
-            title: string;
-            image?: string | null;
-        };
-        UpdateGameCommand: {
-            title: string;
             /** Format: int32 */
             yearPublished?: number | null;
-            image?: string | null;
-            shopUrl?: string | null;
-            changeDetectionWatchId?: string | null;
-            language?: string | null;
             description?: string | null;
             /** Format: int32 */
             minPlayers?: number | null;
@@ -7463,6 +7488,38 @@ export interface components {
             maxPlayTime?: number | null;
             /** Format: int32 */
             minAge?: number | null;
+            /** Format: double */
+            rating?: number | null;
+            /** Format: double */
+            weight?: number | null;
+            title: string;
+            image?: string | null;
+            /** Format: int32 */
+            bggId?: number | null;
+        };
+        UpdateGameCommand: {
+            /** Format: int32 */
+            yearPublished?: number | null;
+            description?: string | null;
+            /** Format: int32 */
+            minPlayers?: number | null;
+            /** Format: int32 */
+            maxPlayers?: number | null;
+            /** Format: int32 */
+            minPlayTime?: number | null;
+            /** Format: int32 */
+            maxPlayTime?: number | null;
+            /** Format: int32 */
+            minAge?: number | null;
+            /** Format: double */
+            rating?: number | null;
+            /** Format: double */
+            weight?: number | null;
+            title: string;
+            image?: string | null;
+            shopUrl?: string | null;
+            changeDetectionWatchId?: string | null;
+            language?: string | null;
             /** Format: int32 */
             bggId?: number | null;
             importBggDetails?: boolean;
@@ -7472,10 +7529,6 @@ export interface components {
             coopByDefault?: boolean;
             /** Format: double */
             buyingPrice?: number | null;
-            /** Format: double */
-            rating?: number | null;
-            /** Format: double */
-            weight?: number | null;
             /** Format: double */
             soldPrice?: number | null;
             /** Format: date-time */

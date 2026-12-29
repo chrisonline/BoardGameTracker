@@ -84,19 +84,31 @@
       "description": "Vink de uitbreidingen aan die je hebt.",
       "empty": "Geen uitbreidingen gevonden.",
       "owned": "al toegevoegd",
-      "add": "{{count}} toevoegen",
-      "use-claude": "Lijst zoeken met Claude",
       "not-linked": "Dit spel is niet gekoppeld aan BoardGameGeek. Bewerk het spel, kies bij 'Gegevens opnieuw ophalen' het juiste BGG-spel en kies 'BGG' bij de spelgegevens.",
       "search": "Lijst doorzoeken",
       "count": "{{visible}} van {{total}} getoond, {{selected}} geselecteerd",
       "no-match": "Geen uitbreiding komt overeen met je zoekopdracht.",
       "loading-details": "Titels in jouw taal en afbeeldingen worden geladen…",
-      "will-link": "al toegevoegd, wordt aan BGG gekoppeld"
+      "will-link": "al toegevoegd, wordt aan BGG gekoppeld",
+      "source": "Waar komt de lijst vandaan?",
+      "source-bgg": "Deze lijst komt van BoardGameGeek.",
+      "source-claude": "Claude zoekt op internet, bijvoorbeeld bij winkels en uitgevers. Dat helpt als er bij BoardGameGeek een uitbreiding ontbreekt en duurt ongeveer een minuut.",
+      "claude-search": "Zoeken met Claude"
     },
     "edit": {
-      "title": "Titel en afbeelding wijzigen",
-      "description": "Haal een afbeelding op van BGG of met Claude, of upload er zelf een.",
-      "use-title": "Titel gebruiken: {{title}}"
+      "title": "Uitbreiding bewerken",
+      "description": "Haal gegevens en afbeeldingen op van BGG of met Claude en kies wat je wilt gebruiken."
+    },
+    "review": {
+      "title": "Uitbreiding {{step}} van {{total}}",
+      "description": "De uitbreiding is al opgeslagen. Kies hier de cover, titel, spelgegevens en beschrijving. Als je dit venster sluit, blijven de overige zoals ze zijn.",
+      "skip": "Zo laten",
+      "apply": "Toepassen"
+    },
+    "facts": {
+      "players": "{{range}} spelers",
+      "time": "{{range}} min",
+      "age": "vanaf {{age}} jaar"
     }
   },
   "manuals": {

@@ -28,12 +28,14 @@ vi.mock("../-hooks/useExpansionSelectorModal", () => ({
 	}),
 }));
 
+vi.mock("@/utils/i18n", () => ({ default: { t: (key: string) => key } }));
+
 import { ExpansionSelectorModal } from "./ExpansionSelectorModal";
 
 describe("ExpansionSelectorModal", () => {
 	beforeEach(() => {
 		mocks.extra = [];
-		mocks.saveExpansions.mockReset().mockResolvedValue(undefined);
+		mocks.saveExpansions.mockReset().mockResolvedValue([]);
 	});
 
 	it("shows each tick and saves every selected expansion, not only the last click", async () => {

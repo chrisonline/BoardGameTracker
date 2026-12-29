@@ -2,6 +2,7 @@ import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/rea
 import { useQueryInvalidator } from "@/hooks/useQueryInvalidator";
 import { useTimeouts } from "@/hooks/useTimeouts";
 import { isApiError, QUERY_KEYS } from "@/models";
+import type { GameDetails } from "@/models/Games/GameLookup";
 import { isPriceError, isPriceSettingsError, priceErrorKey } from "@/models/Games/GamePrice";
 import { useIntegrationSettings } from "@/routes/-hooks/useIntegrationSettings";
 import { useToasts } from "@/routes/-hooks/useToasts";
@@ -127,9 +128,9 @@ export const useGameData = (props: UseGameDataProps) => {
 		}
 	};
 
-	const addManualExpansion = async (title: string, image: string | null) => {
+	const addManualExpansion = async (title: string, image: string | null, details?: GameDetails) => {
 		try {
-			await addManualExpansionCall(gameId, title, image);
+			await addManualExpansionCall(gameId, title, image, details);
 			await invalidator.invalidateGame(gameId);
 			successToast("expansions:manual.successfull");
 			return true;
