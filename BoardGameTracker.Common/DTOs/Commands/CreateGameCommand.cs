@@ -43,6 +43,8 @@ public class CreateGameCommand : IValidatableObject
     [Range(1, int.MaxValue)]
     public int? BggId { get; set; }
 
+    public bool ImportBggDetails { get; set; }
+
     public GameState State { get; set; }
     public bool HasScoring { get; set; }
     public bool HasCoopMode { get; set; }

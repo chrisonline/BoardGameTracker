@@ -23,7 +23,7 @@ vi.mock("@/services/queries/settings", () => ({
 	getSettings: () => ({ queryKey: ["settings"], queryFn: () => Promise.resolve({ currency: "€" }) }),
 }));
 
-import { useBggGameModal } from "./useBggGameModal";
+import { useBggExpansionImport } from "./useBggExpansionImport";
 
 const wrapper = ({ children }: { children: ReactNode }) => (
 	<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -39,14 +39,14 @@ const search: BggSearch = {
 	hasScoring: false,
 };
 
-describe("useBggGameModal", () => {
+describe("useBggExpansionImport", () => {
 	beforeEach(() => vi.clearAllMocks());
 
 	it("says the game was added when BGG returned the game itself", async () => {
 		const game = { id: 4, title: "Catan: Seafarers", bggId: 325 } as Game;
 		mocks.addGameWithBggCall.mockResolvedValue(game);
 		const onSuccess = vi.fn();
-		const { result } = renderHook(() => useBggGameModal({ onSuccess }), { wrapper });
+		const { result } = renderHook(() => useBggExpansionImport({ onSuccess }), { wrapper });
 
 		await act(() => result.current.save(search));
 
@@ -58,7 +58,7 @@ describe("useBggGameModal", () => {
 		const catan = { id: 1, title: "Catan", bggId: 13 } as Game;
 		mocks.addGameWithBggCall.mockResolvedValue(catan);
 		const onSuccess = vi.fn();
-		const { result } = renderHook(() => useBggGameModal({ onSuccess }), { wrapper });
+		const { result } = renderHook(() => useBggExpansionImport({ onSuccess }), { wrapper });
 
 		await act(() => result.current.save(search));
 

@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using BoardGameTracker.Core.Configuration.Interfaces;
 using BoardGameTracker.Core.Games.Lookup.Interfaces;
 using Microsoft.Extensions.Logging;
 
@@ -15,12 +14,10 @@ public sealed class ClaudeCli : IClaudeCli, IDisposable
     private const int MaxLoggedCharacters = 300;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly IEnvironmentProvider _environmentProvider;
     private readonly ILogger<ClaudeCli> _logger;
 
-    public ClaudeCli(IEnvironmentProvider environmentProvider, ILogger<ClaudeCli> logger)
+    public ClaudeCli(ILogger<ClaudeCli> logger)
     {
-        _environmentProvider = environmentProvider;
         _logger = logger;
     }
 
@@ -33,7 +30,7 @@ public sealed class ClaudeCli : IClaudeCli, IDisposable
             timeout.CancelAfter(Timeout);
             var workingDirectory = Path.Combine(Path.GetTempPath(), "bgt-claude");
             Directory.CreateDirectory(workingDirectory);
-            var startInfo = CreateStartInfo(request, _environmentProvider.ClaudeCodeToken ?? string.Empty, _environmentProvider.GameLookupModel, workingDirectory);
+            var startInfo = CreateStartInfo(request, workingDirectory);
             var output = await ExecuteAsync(startInfo, request.Input, timeout.Token);
             var result = ParseOutput(output);
             if (result.Status != ClaudeCliStatus.Ok)
@@ -64,7 +61,7 @@ public sealed class ClaudeCli : IClaudeCli, IDisposable
         _gate.Dispose();
     }
 
-    public static ProcessStartInfo CreateStartInfo(ClaudeCliRequest request, string token, string model, string workingDirectory)
+    public static ProcessStartInfo CreateStartInfo(ClaudeCliRequest request, string workingDirectory)
     {
         var startInfo = new ProcessStartInfo(ExecutableName)
         {
@@ -81,7 +78,7 @@ public sealed class ClaudeCli : IClaudeCli, IDisposable
         string[] arguments =
         [
             "-p",
-            "--model", model,
+            "--model", request.Model,
             "--restricted",
             "--strict-mcp-config",
             "--disable-slash-commands",
@@ -102,7 +99,7 @@ public sealed class ClaudeCli : IClaudeCli, IDisposable
         startInfo.Environment.Clear();
         startInfo.Environment["PATH"] = path;
         startInfo.Environment["HOME"] = workingDirectory;
-        startInfo.Environment["CLAUDE_CODE_OAUTH_TOKEN"] = token;
+        startInfo.Environment["CLAUDE_CODE_OAUTH_TOKEN"] = request.Token;
         startInfo.Environment["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] = "1";
         startInfo.Environment["DISABLE_AUTOUPDATER"] = "1";
         return startInfo;

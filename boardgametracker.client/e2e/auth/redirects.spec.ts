@@ -7,7 +7,7 @@ const protectedPages = [
 	"/games",
 	"/games/add",
 	"/games/new",
-	"/games/bgg",
+	"/games/lookup",
 	"/games/pick",
 	"/games/import/start",
 	"/games/1",

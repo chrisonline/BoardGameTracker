@@ -143,7 +143,7 @@
     },
     "bgg": {
       "title": "Integrations",
-      "description": "BoardGameGeek & price watch"
+      "description": "BoardGameGeek, Claude & price watch"
     },
     "account": {
       "title": "Account",
@@ -464,7 +464,8 @@
   "integrations": {
     "name": {
       "bgg": "BoardGameGeek",
-      "changeDetection": "changedetection.io"
+      "changeDetection": "changedetection.io",
+      "claude": "Claude"
     },
     "status": {
       "ok": "Connected",
@@ -490,6 +491,25 @@
       "unexpected-response": "The service sent an unexpected response"
     },
     "test-hint": "Save an API key to test the connection",
-    "test-hint-change-detection": "Save the base URL and an API key to test the connection"
+    "test-hint-change-detection": "Save the base URL and an API key to test the connection",
+    "test-hint-claude": "Save a Claude token to test the connection"
+  },
+  "claude": {
+    "title": "Claude",
+    "description": "Claude searches the web for details, descriptions and covers with your Claude subscription.",
+    "token": {
+      "label": "Claude token",
+      "placeholder": "Enter Claude token",
+      "placeholder-saved": "Token saved, enter a new one to replace it",
+      "clear": "Remove token",
+      "read-only": "The token is read-only.",
+      "read-only-description": "The token is managed by the environment variable CLAUDE_CODE_OAUTH_TOKEN and cannot be changed here.",
+      "help": "Run claude setup-token on a computer with Claude Code and paste the token here. It is valid for one year. The connection test uses a little of your usage limit."
+    },
+    "model": {
+      "label": "Claude model",
+      "help": "Model name or alias, such as sonnet or opus. Empty means sonnet.",
+      "invalid": "Not a valid model name"
+    }
   }
 }

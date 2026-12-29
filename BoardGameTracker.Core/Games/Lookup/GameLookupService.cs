@@ -4,8 +4,8 @@ using BoardGameTracker.Common.DTOs;
 using BoardGameTracker.Common.DTOs.Commands;
 using BoardGameTracker.Common.Exceptions;
 using BoardGameTracker.Core.Common;
-using BoardGameTracker.Core.Configuration.Interfaces;
 using BoardGameTracker.Core.Games.Lookup.Interfaces;
+using BoardGameTracker.Core.Settings.Interfaces;
 using Microsoft.Extensions.Logging;
 
 namespace BoardGameTracker.Core.Games.Lookup;
@@ -16,7 +16,6 @@ public class GameLookupService : IGameLookupService
     private const string DefaultLanguage = "en-us";
     private const int MaxTitleLength = 500;
     private const int MaxDescriptionLength = 4000;
-    private const int MaxCount = 10000;
 
     private const string SystemPrompt =
         """
@@ -27,9 +26,12 @@ public class GameLookupService : IGameLookupService
         Prefer publisher and shop pages for the edition sold in that language.
         Use null for every value the results do not confirm; never guess. Play times are minutes.
         "title" is the title of that edition as printed on the box, without shop notes such as "expansion" or the language.
+        If "game" is an older name of a game that is sold under a new name today, look up the edition that carries the name in "game" and keep that name as the title.
         "yearPublished" is the year the game was first published.
         "description" is two to four sentences in your own words, written in the requested language.
-        "pageUrls" lists up to 8 product pages for exactly this game from the search results, publisher first, then shops, from different sites, without boardgamegeek.com.
+        "pageUrls" lists 10 to 16 pages from the search results that show a picture of the box of exactly this game and edition, each from a different site, without boardgamegeek.com.
+        Many large shops refuse to be loaded by a program, so search more than once and include small board game shops, review sites and second-hand shops besides the publisher.
+        Pages for another edition of the same game come last. List fewer pages when the results do not have enough.
         Set "found" to false if the results show no such board game.
         """;
 
@@ -42,27 +44,28 @@ public class GameLookupService : IGameLookupService
 
     private readonly IClaudeCli _claudeCli;
     private readonly IProductImageFinder _imageFinder;
-    private readonly IEnvironmentProvider _environmentProvider;
+    private readonly ISettingsService _settingsService;
     private readonly IDateTimeProvider _dateTimeProvider;
     private readonly ILogger<GameLookupService> _logger;
 
     public GameLookupService(
         IClaudeCli claudeCli,
         IProductImageFinder imageFinder,
-        IEnvironmentProvider environmentProvider,
+        ISettingsService settingsService,
         IDateTimeProvider dateTimeProvider,
         ILogger<GameLookupService> logger)
     {
         _claudeCli = claudeCli;
         _imageFinder = imageFinder;
-        _environmentProvider = environmentProvider;
+        _settingsService = settingsService;
         _dateTimeProvider = dateTimeProvider;
         _logger = logger;
     }
 
     public async Task<GameLookupDto> LookupAsync(LookupGameCommand command, CancellationToken cancellationToken)
     {
-        if (!_environmentProvider.GameLookupEnabled)
+        var (token, model) = await _settingsService.GetClaudeSettingsAsync();
+        if (token == null)
         {
             throw new FeatureDisabledException(FeatureName);
         }
@@ -71,7 +74,7 @@ public class GameLookupService : IGameLookupService
         var baseGame = string.IsNullOrWhiteSpace(command.BaseGame) ? null : command.BaseGame.Trim();
         var input = JsonSerializer.Serialize(new { game = command.Title.Trim(), baseGame, language });
         _logger.LogDebug("Looking up game {Title}", command.Title);
-        var result = await _claudeCli.RunAsync(new ClaudeCliRequest(SystemPrompt, input, Schema), cancellationToken);
+        var result = await _claudeCli.RunAsync(new ClaudeCliRequest(SystemPrompt, input, Schema, token, model), cancellationToken);
         var answer = ReadAnswer(result);
         if (!answer.Found || string.IsNullOrWhiteSpace(answer.Title))
         {
@@ -79,18 +82,18 @@ public class GameLookupService : IGameLookupService
         }
 
         var images = await _imageFinder.FindAsync(answer.PageUrls ?? [], cancellationToken);
-        var (minPlayers, maxPlayers) = Range(answer.MinPlayers, answer.MaxPlayers);
-        var (minPlayTime, maxPlayTime) = Range(answer.MinPlayTime, answer.MaxPlayTime);
+        var (minPlayers, maxPlayers) = GameLookupValues.Range(answer.MinPlayers, answer.MaxPlayers);
+        var (minPlayTime, maxPlayTime) = GameLookupValues.Range(answer.MinPlayTime, answer.MaxPlayTime);
         return new GameLookupDto
         {
             Title = Limit(answer.Title.Trim(), MaxTitleLength),
             Description = string.IsNullOrWhiteSpace(answer.Description) ? null : Limit(answer.Description.Trim(), MaxDescriptionLength),
-            YearPublished = Between(answer.YearPublished, -5000, _dateTimeProvider.UtcNow.Year + 1),
+            YearPublished = GameLookupValues.Between(answer.YearPublished, -5000, _dateTimeProvider.UtcNow.Year + 1),
             MinPlayers = minPlayers,
             MaxPlayers = maxPlayers,
             MinPlayTime = minPlayTime,
             MaxPlayTime = maxPlayTime,
-            MinAge = Between(answer.MinAge, 1, 120),
+            MinAge = GameLookupValues.Between(answer.MinAge, 1, 120),
             Images = images.Select(Convert.ToBase64String).ToList()
         };
     }
@@ -116,18 +119,6 @@ public class GameLookupService : IGameLookupService
         {
             throw new ValidationException(error);
         }
-    }
-
-    private static (int? Min, int? Max) Range(int? min, int? max)
-    {
-        var low = Between(min, 1, MaxCount) ?? Between(max, 1, MaxCount);
-        var high = Between(max, 1, MaxCount) ?? low;
-        return low > high ? (high, low) : (low, high);
-    }
-
-    private static int? Between(int? value, int min, int max)
-    {
-        return value >= min && value <= max ? value : null;
     }
 
     private static string Limit(string value, int length)

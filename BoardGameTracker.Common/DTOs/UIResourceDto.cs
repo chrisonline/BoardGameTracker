@@ -25,6 +25,9 @@ public class UIResourceDto
     public bool EmailEnabled { get; set; }
     public bool RagEnabled { get; set; }
     public bool GameLookupEnabled { get; set; }
+    public string GameLookupModel { get; set; } = string.Empty;
+    public BggConfigStatusDto ClaudeStatus { get; set; } = new();
+    public string? ClaudeToken { get; set; } = string.Empty;
     public BggConfigStatusDto BggStatus { get; set; } = new();
     public string? BggApiKey { get; set; } = string.Empty;
     public ChangeDetectionConfigStatusDto ChangeDetectionStatus { get; set; } = new();

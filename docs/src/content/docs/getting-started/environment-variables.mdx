@@ -53,11 +53,13 @@ BoardGameTracker can send game-night invites and password-reset emails. The `SMT
 
 ## Game lookup with Claude
 
-Adds a "Find details with Claude" option when you add a game. Claude Code, which is part of the image, searches the web for the year, players, play time, age, description and cover pictures. You check the result before it is saved. It runs on your own Claude Pro, Max, Ultra or Team subscription and counts towards its usage limits. Every user with write access can use it.
+Lets the game search use Claude, alone or together with BoardGameGeek. Claude Code, which is part of the image, searches the web for the year, players, play time, age, description and cover pictures. With a BGG API key as well, you choose for the title, the facts, the description and the cover whether they come from BoardGameGeek or from Claude. You check the result before it is saved. It runs on your own Claude Pro, Max, Ultra or Team subscription and counts towards its usage limits. Every user with write access can use it.
+
+You can enter the token and the model in **Settings → Integrations**, where the token is stored encrypted. The variables below take precedence over the saved values and lock the fields on that page.
 
 | Configuration | Variable | Default | Info |
 | --- | --- | --- | --- |
-| Claude sign-in | `CLAUDE_CODE_OAUTH_TOKEN` | - | Token from `claude setup-token`, run on a computer with Claude Code. It is valid for one year. The option stays hidden without it. Treat it like a password. |
+| Claude sign-in | `CLAUDE_CODE_OAUTH_TOKEN` | - | Token from `claude setup-token`, run on a computer with Claude Code. It is valid for one year. Treat it like a password. |
 | Model | `GAME_LOOKUP_MODEL` | `sonnet` | Claude Code model name or alias, such as `sonnet` or `opus`. |
 
 ## Rules assistant (RAG)

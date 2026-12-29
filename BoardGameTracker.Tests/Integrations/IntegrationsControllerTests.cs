@@ -58,6 +58,7 @@ public class IntegrationsControllerTests
     [InlineData("bgg", IntegrationKind.Bgg)]
     [InlineData("BGG", IntegrationKind.Bgg)]
     [InlineData("changedetection", IntegrationKind.ChangeDetection)]
+    [InlineData("claude", IntegrationKind.Claude)]
     [InlineData("changeDetection", IntegrationKind.ChangeDetection)]
     public async Task Test_ShouldTestTheRequestedIntegration(string integration, IntegrationKind expected)
     {

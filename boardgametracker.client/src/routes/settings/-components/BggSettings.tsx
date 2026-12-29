@@ -9,6 +9,7 @@ import { type BggConfigStatus, type ChangeDetectionConfigStatus, SettingsSchema 
 import { zodValidator } from "@/utils/zodValidator";
 import { useIntegrationStatus } from "../-hooks/useIntegrationStatus";
 import { settingsFormOpts } from "../-utils/settingsFormOpts";
+import { EnvOverrideHint } from "./EnvOverrideHint";
 import { IntegrationStatusRow } from "./IntegrationStatusRow";
 import { SettingsSection } from "./SettingsSection";
 
@@ -29,8 +30,14 @@ export const BggSettings = withForm({
 			isReadOnly: false,
 			source: "db",
 		} as ChangeDetectionConfigStatus,
+		claudeStatus: {
+			isConfigured: false,
+			isReadOnly: false,
+			source: "db",
+		} as BggConfigStatus,
+		overrides: {} as Record<string, string>,
 	},
-	render: function Render({ form, disabled, timeFormat, bggStatus, changeDetectionStatus }) {
+	render: function Render({ form, disabled, timeFormat, bggStatus, changeDetectionStatus, claudeStatus, overrides }) {
 		const { t } = useTranslation("settings");
 		const { statusFor, isChecking, testIntegration, testingIntegration } = useIntegrationStatus();
 
@@ -183,6 +190,89 @@ export const BggSettings = withForm({
 						</form.Subscribe>
 						<BgtText size="1" color="white" opacity={50}>
 							{t("changedetection.help-description")}
+						</BgtText>
+					</div>
+				</SettingsSection>
+
+				<SettingsSection
+					title={t("claude.title")}
+					description={t("claude.description")}
+					aside={
+						<IntegrationStatusRow
+							integration="claude"
+							status={statusFor("claude")}
+							isChecking={false}
+							isTesting={testingIntegration === "claude"}
+							canTest={claudeStatus.isConfigured}
+							timeFormat={timeFormat}
+							onTest={testIntegration}
+						/>
+					}
+				>
+					{claudeStatus.isReadOnly ? (
+						<BgtStatus
+							variant="info"
+							title={t("claude.token.read-only")}
+							description={t("claude.token.read-only-description")}
+						/>
+					) : (
+						<div className="flex flex-1 flex-col gap-1">
+							<div className="flex flex-col gap-2 @sm:flex-row @sm:items-end">
+								<div className="min-w-0 flex-1">
+									<form.Field name="claudeToken">
+										{(field: AnyFieldApi) => (
+											<BgtInputField
+												field={field}
+												disabled={disabled}
+												type="password"
+												label={t("claude.token.label")}
+												placeholder={t(
+													claudeStatus.isConfigured ? "claude.token.placeholder-saved" : "claude.token.placeholder",
+												)}
+											/>
+										)}
+									</form.Field>
+								</div>
+								{claudeStatus.isConfigured && (
+									<BgtButton
+										variant="error"
+										type="button"
+										className={REMOVE_BUTTON_CLASS}
+										onClick={() => form.setFieldValue("claudeToken", null)}
+									>
+										{t("claude.token.clear")}
+									</BgtButton>
+								)}
+							</div>
+							<form.Subscribe selector={(state) => state.values.claudeToken}>
+								{(claudeToken) =>
+									claudeStatus.isConfigured && claudeToken === null ? (
+										<BgtText size="1" color="white" opacity={50}>
+											{t("bgg.api-key.clear-hint")}
+										</BgtText>
+									) : null
+								}
+							</form.Subscribe>
+							<BgtText size="1" color="white" opacity={50}>
+								{t("claude.token.help")}
+							</BgtText>
+						</div>
+					)}
+					<div className="flex flex-1 flex-col gap-1">
+						<form.Field name="gameLookupModel" validators={zodValidator(SettingsSchema, "gameLookupModel")}>
+							{(field: AnyFieldApi) => (
+								<BgtInputField
+									field={field}
+									disabled={disabled || !!overrides.gameLookupModel}
+									type="text"
+									label={t("claude.model.label")}
+									placeholder="sonnet"
+								/>
+							)}
+						</form.Field>
+						<EnvOverrideHint variable={overrides.gameLookupModel} />
+						<BgtText size="1" color="white" opacity={50}>
+							{t("claude.model.help")}
 						</BgtText>
 					</div>
 				</SettingsSection>

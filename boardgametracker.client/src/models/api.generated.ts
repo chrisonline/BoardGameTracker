@@ -859,6 +859,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/game/bgg/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    name: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BggSearchResultDto"][];
+                        "application/json": components["schemas"]["BggSearchResultDto"][];
+                        "text/json": components["schemas"]["BggSearchResultDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BggSearch"];
+                    "text/json": components["schemas"]["BggSearch"];
+                    "application/*+json": components["schemas"]["BggSearch"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GameDto"];
+                        "application/json": components["schemas"]["GameDto"];
+                        "text/json": components["schemas"]["GameDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/game/bgg/{bggId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    language?: string;
+                };
+                header?: never;
+                path: {
+                    bggId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GameLookupDto"];
+                        "application/json": components["schemas"]["GameLookupDto"];
+                        "text/json": components["schemas"]["GameLookupDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/changedetection/watch/{watchId}": {
         parameters: {
             query?: never;
@@ -1211,49 +1329,6 @@ export interface paths {
                 };
             };
         };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/game/bgg/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["BggSearch"];
-                    "text/json": components["schemas"]["BggSearch"];
-                    "application/*+json": components["schemas"]["BggSearch"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["GameDto"];
-                        "application/json": components["schemas"]["GameDto"];
-                        "text/json": components["schemas"]["GameDto"];
-                    };
-                };
-            };
-        };
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5723,6 +5798,16 @@ export interface components {
             hasScoring: boolean;
             shopUrl: string | null;
         };
+        BggSearchResultDto: {
+            /** Format: int32 */
+            bggId: number;
+            title: string;
+            matchedTitle: string | null;
+            /** Format: int32 */
+            yearPublished: number | null;
+            image: string | null;
+            isExpansion: boolean;
+        };
         /** @enum {string} */
         BoxOrientation: "front" | "side" | "flat";
         ChangeDetectionConfigStatusDto: {
@@ -5865,6 +5950,7 @@ export interface components {
             minAge?: number | null;
             /** Format: int32 */
             bggId?: number | null;
+            importBggDetails?: boolean;
             state?: components["schemas"]["GameState"];
             hasScoring?: boolean;
             hasCoopMode?: boolean;
@@ -6235,6 +6321,12 @@ export interface components {
             maxPlayTime: number | null;
             /** Format: int32 */
             minAge: number | null;
+            /** Format: int32 */
+            bggId: number | null;
+            /** Format: double */
+            rating: number | null;
+            /** Format: double */
+            weight: number | null;
             images: string[];
         };
         GameNightDetailDto: {
@@ -6478,7 +6570,7 @@ export interface components {
         /** @enum {string} */
         IntegrationConnectionStatus: "ok" | "notConfigured" | "unauthorized" | "unreachable" | "rateLimited";
         /** @enum {string} */
-        IntegrationKind: "bgg" | "changeDetection";
+        IntegrationKind: "bgg" | "changeDetection" | "claude";
         IntegrationStatusDto: {
             integration: components["schemas"]["IntegrationKind"];
             status: components["schemas"]["IntegrationConnectionStatus"];
@@ -7158,6 +7250,9 @@ export interface components {
             emailEnabled?: boolean;
             ragEnabled?: boolean;
             gameLookupEnabled?: boolean;
+            gameLookupModel?: string;
+            claudeStatus?: components["schemas"]["BggConfigStatusDto"];
+            claudeToken?: string | null;
             bggStatus?: components["schemas"]["BggConfigStatusDto"];
             bggApiKey?: string | null;
             changeDetectionStatus?: components["schemas"]["ChangeDetectionConfigStatusDto"];
@@ -7204,6 +7299,7 @@ export interface components {
             minAge?: number | null;
             /** Format: int32 */
             bggId?: number | null;
+            importBggDetails?: boolean;
             state?: components["schemas"]["GameState"];
             hasScoring?: boolean;
             hasCoopMode?: boolean;

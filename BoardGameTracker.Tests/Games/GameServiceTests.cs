@@ -1109,6 +1109,34 @@ public class GameServiceTests
     }
 
     [Fact]
+    public async Task CreateGameFromCommand_ShouldAddTheBggLinks_WhenAsked()
+    {
+        var links = new List<ThingResponse.Link> { new() { Type = "boardgamecategory", Value = "Economic" } };
+        _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
+        _bggClientMock.Setup(x => x.GetThingAsync(It.IsAny<ThingRequest>()))
+            .ReturnsAsync(new ThingResponse([new ThingResponse.Item { Id = 13, Links = links }]));
+
+        var game = await _gameService.CreateGameFromCommand(new CreateGameCommand { Title = "Catan", BggId = 13, ImportBggDetails = true });
+
+        game.BggId.Should().Be(13);
+        _gameFactoryMock.Verify(x => x.AddBggLinksAsync(game, links), Times.Once);
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateGameFromCommand_ShouldRejectABggGameThatExists_AndRemoveTheUploadedImage()
+    {
+        _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
+        _gameRepositoryMock.Setup(x => x.GetGameByBggId(13)).ReturnsAsync(new Game("Catan"));
+
+        var act = () => _gameService.CreateGameFromCommand(new CreateGameCommand { Title = "Catan", Image = "/images/cover/a.webp", BggId = 13, ImportBggDetails = true });
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Message.Should().Be(Constants.Errors.GameAlreadyExists);
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync("/images/cover/a.webp"), Times.Once);
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task CreateGameFromCommand_ShouldRemoveTheUploadedImage_WhenSavingFails()
     {
         var command = new CreateGameCommand

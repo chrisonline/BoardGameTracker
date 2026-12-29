@@ -87,6 +87,8 @@ function SettingsPageContent({ settings, languages, isSaving, saveSettings }: Re
 			publicUrl: settings.publicUrl,
 			gameNightsEnabled: settings.gameNightsEnabled,
 			rsvpAuthenticationEnabled: settings.rsvpAuthenticationEnabled,
+			gameLookupModel: settings.gameLookupModel,
+			claudeToken: settings.claudeToken,
 			bggApiKey: settings.bggApiKey,
 			changeDetectionBaseUrl: settings.changeDetectionBaseUrl,
 			changeDetectionApiKey: settings.changeDetectionApiKey,
@@ -100,6 +102,7 @@ function SettingsPageContent({ settings, languages, isSaving, saveSettings }: Re
 				emailEnabled: settings.emailEnabled,
 				ragEnabled: settings.ragEnabled,
 				gameLookupEnabled: settings.gameLookupEnabled,
+				claudeStatus: settings.claudeStatus,
 				environmentOverrides: settings.environmentOverrides,
 			});
 			if (activeCategory === "integrations") {
@@ -138,6 +141,8 @@ function SettingsPageContent({ settings, languages, isSaving, saveSettings }: Re
 						timeFormat={settings.timeFormat}
 						bggStatus={settings.bggStatus}
 						changeDetectionStatus={settings.changeDetectionStatus}
+						claudeStatus={settings.claudeStatus}
+						overrides={overrides}
 					/>
 				);
 			case "advanced":

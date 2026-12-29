@@ -134,7 +134,7 @@ for (const { path, ready, controls } of surfaces) {
 const readerRedirects = [
 	["/games/add", "/"],
 	["/games/new", "/"],
-	["/games/bgg", "/"],
+	["/games/lookup", "/"],
 	["/games/1/update", "/"],
 	["/players/new", "/"],
 	["/sessions/new", "/"],
@@ -196,7 +196,7 @@ for (const { path, ready } of writePages) {
 }
 
 test("a user cannot reach the BoardGameGeek pages without an API key", async ({ writerPage: page }) => {
-	await page.goto("/games/bgg");
+	await page.goto("/games/lookup");
 	await expect(page).toHaveURL("/games/add");
 
 	await page.goto("/games/import/start");

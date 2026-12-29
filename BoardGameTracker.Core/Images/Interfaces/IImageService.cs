@@ -8,7 +8,7 @@ public interface IImageService
     Task<string> DownloadImage(string imageUrl, string imageFileName);
     Task<string> SaveImage(IFormFile? file, UploadFileType type);
     Task<string> SaveProfileImage(byte[] content);
-    byte[]? EncodeCover(byte[] content);
+    EncodedCover? EncodeCover(byte[] content);
     Task<byte[]?> CutOutAsync(IFormFile? file);
     Task<string?> CopyProfileImage(string image);
     void DeleteImage(string? image);

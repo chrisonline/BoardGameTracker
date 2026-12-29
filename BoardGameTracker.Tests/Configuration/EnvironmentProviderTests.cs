@@ -16,8 +16,7 @@ public class EnvironmentProviderTests : IDisposable
     [
         "ASPNETCORE_ENVIRONMENT", "ENVIRONMENT", "RAG_ENABLED", "ADMIN_PASSWORD", "TRUSTED_PROXIES", "CORS_ORIGINS",
         "SWAGGER_ENABLED", "SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_USE_SSL",
-        "SMTP_FROM_ADDRESS", "SMTP_FROM_NAME", "EF_SENSITIVE_LOGGING", "DATA_PROTECTION_KEY",
-        "CLAUDE_CODE_OAUTH_TOKEN", "GAME_LOOKUP_MODEL"
+        "SMTP_FROM_ADDRESS", "SMTP_FROM_NAME", "EF_SENSITIVE_LOGGING", "DATA_PROTECTION_KEY"
     ];
 
     public EnvironmentProviderTests()
@@ -183,28 +182,6 @@ public class EnvironmentProviderTests : IDisposable
         Environment.SetEnvironmentVariable("RAG_ENABLED", value);
 
         _environmentProvider.RagEnabled.Should().Be(expected);
-    }
-
-    [Theory]
-    [InlineData(null, null, false)]
-    [InlineData("  ", null, false)]
-    [InlineData(" token ", "token", true)]
-    public void GameLookup_ShouldOnlyBeEnabled_WithAClaudeToken(string? value, string? expectedToken, bool expectedEnabled)
-    {
-        Environment.SetEnvironmentVariable("CLAUDE_CODE_OAUTH_TOKEN", value);
-
-        _environmentProvider.ClaudeCodeToken.Should().Be(expectedToken);
-        _environmentProvider.GameLookupEnabled.Should().Be(expectedEnabled);
-    }
-
-    [Theory]
-    [InlineData(null, "sonnet")]
-    [InlineData(" opus ", "opus")]
-    public void GameLookupModel_ShouldFallBackToSonnet(string? value, string expected)
-    {
-        Environment.SetEnvironmentVariable("GAME_LOOKUP_MODEL", value);
-
-        _environmentProvider.GameLookupModel.Should().Be(expected);
     }
 
     [Fact]

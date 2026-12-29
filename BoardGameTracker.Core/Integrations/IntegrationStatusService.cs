@@ -34,7 +34,7 @@ public class IntegrationStatusService : IIntegrationStatusService
             {
                 statuses.Add(cached);
             }
-            else
+            else if (tester.Integration != IntegrationKind.Claude)
             {
                 statuses.Add(await RunAsync(tester, cancellationToken));
             }

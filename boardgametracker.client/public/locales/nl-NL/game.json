@@ -23,10 +23,8 @@
     "required": "Datum is verplicht"
   },
   "bgg": {
-    "label": "BGG-id",
     "placeholder": "Spel-id op BoardGameGeek",
-    "required": "BGG-id is verplicht",
-    "external-page": "BoardGameGeek-website openen"
+    "required": "BGG-id is verplicht"
   },
   "links": {
     "title": "Koppelingen"
@@ -99,9 +97,6 @@
     "description": "Kies hoe je een spel wilt toevoegen.",
     "save": "Spel toevoegen",
     "title": "Spel toevoegen",
-    "bgg-title": "Eén spel toevoegen via BGG",
-    "bgg-subtext": "Spelgegevens importeren van BoardGameGeek",
-    "bgg-description": "Vul de verplichte velden in om een spel te importeren van BoardGameGeek",
     "manual-title": "Handmatige invoer",
     "manual-subtext": "Vul de gegevens zelf in",
     "bgg-import-title": "BGG-collectie importeren",
@@ -136,15 +131,12 @@
       }
     },
     "bgg-missing": {
-      "description": "Om spellen te zoeken en te importeren van BoardGameGeek, voeg je een BGG-API-sleutel toe via Instellingen → Integraties of stel je de omgevingsvariabele BGG_API_KEY in.",
+      "description": "Voeg een BGG-API-sleutel of een Claude-token toe via Instellingen → Integraties om spellen te zoeken.",
       "link": "Open Instellingen → Integraties"
     },
     "lookup": {
-      "title": "Gegevens zoeken met Claude",
-      "subtext": "Claude zoekt de gegevens en een afbeelding op internet",
       "description": "Vul de titel in. De uitgever of editie helpt om de juiste versie te vinden.",
       "placeholder": "bijv. Cascadia, Kosmos",
-      "search": "Gegevens zoeken",
       "searching": "Claude zoekt op internet. Dit duurt meestal hoogstens een minuut.",
       "check-title": "Gegevens controleren",
       "check": "Claude heeft deze gegevens op internet gevonden. Controleer ze voordat je het spel toevoegt.",
@@ -156,6 +148,35 @@
       "pending": "Achtergrond wordt verwijderd…",
       "unchanged": "Geen witte achtergrond gevonden, de afbeelding blijft zoals ze is.",
       "failed": "De achtergrond kon niet worden verwijderd, de afbeelding blijft zoals ze is."
+    },
+    "search": {
+      "title": "Spel zoeken",
+      "subtext-bgg": "Gegevens en covers van BoardGameGeek",
+      "subtext-claude": "Claude zoekt gegevens en covers op internet",
+      "subtext-both": "Gegevens en covers van BoardGameGeek en Claude, vrij te combineren",
+      "not-configured": "Spel zoeken is niet geconfigureerd",
+      "only-claude": "Staat het er niet bij? Alleen met Claude zoeken",
+      "expansion-hint": "De uitbreiding wordt aan het basisspel toegevoegd. Ontbreekt het basisspel, dan wordt het ook toegevoegd.",
+      "description": "Zoek op naam en kies het spel uit de lijst. Een BGG-id of een link naar BoardGameGeek kan ook.",
+      "placeholder": "bijv. Catan",
+      "button": "Zoeken",
+      "searching": "Zoeken op BoardGameGeek…",
+      "empty": "Niets gevonden op BoardGameGeek. Probeer de Engelse titel.",
+      "results": "Zoekresultaten",
+      "expansion": "Uitbreiding",
+      "failed": "Zoeken op BoardGameGeek is mislukt"
+    },
+    "sources": {
+      "bgg": "BGG",
+      "claude": "Claude",
+      "pending": "Claude zoekt nog naar meer covers en teksten. Je kunt al verdergaan.",
+      "check": "Controleer de gegevens voordat je het spel toevoegt.",
+      "covers-bgg": "Covers van BoardGameGeek",
+      "covers-claude": "Covers van Claude",
+      "details": "Spelgegevens",
+      "description": "Beschrijving",
+      "heading": "Waar moeten de gegevens vandaan komen?",
+      "title": "Titel"
     }
   },
   "price": {

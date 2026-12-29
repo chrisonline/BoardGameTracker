@@ -14,12 +14,6 @@ public class EnvironmentProvider : IEnvironmentProvider
     public bool RagEnabled =>
         bool.TryParse(Environment.GetEnvironmentVariable("RAG_ENABLED"), out var ragEnabled) && ragEnabled;
 
-    public bool GameLookupEnabled => ClaudeCodeToken != null;
-
-    public string? ClaudeCodeToken => ReadTrimmed("CLAUDE_CODE_OAUTH_TOKEN");
-
-    public string GameLookupModel => ReadTrimmed("GAME_LOOKUP_MODEL") ?? "sonnet";
-
     public LogEventLevel LogLevel => LogLevelExtensions.GetEnvironmentLogLevel();
     public bool IsDevelopment => EnvironmentName.Equals("development", StringComparison.OrdinalIgnoreCase);
 
@@ -59,12 +53,6 @@ public class EnvironmentProvider : IEnvironmentProvider
         bool.TryParse(Environment.GetEnvironmentVariable("SWAGGER_ENABLED"), out var swaggerEnabled)
             ? swaggerEnabled
             : IsDevelopment;
-
-    private static string? ReadTrimmed(string variable)
-    {
-        var value = Environment.GetEnvironmentVariable(variable);
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-    }
 
     private static string[] SplitList(string? value) =>
         string.IsNullOrWhiteSpace(value)

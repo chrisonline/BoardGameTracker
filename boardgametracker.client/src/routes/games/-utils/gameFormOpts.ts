@@ -7,6 +7,7 @@ export const gameFormOpts = formOptions({
 	defaultValues: {
 		id: undefined as number | undefined,
 		title: "",
+		importBggDetails: false,
 		hasScoring: true,
 		hasCoopMode: false,
 		coopByDefault: false,

@@ -143,7 +143,7 @@
     },
     "bgg": {
       "title": "Integraties",
-      "description": "BoardGameGeek & prijswatch"
+      "description": "BoardGameGeek, Claude & prijswatch"
     },
     "account": {
       "title": "Account",
@@ -464,7 +464,8 @@
   "integrations": {
     "name": {
       "bgg": "BoardGameGeek",
-      "changeDetection": "changedetection.io"
+      "changeDetection": "changedetection.io",
+      "claude": "Claude"
     },
     "status": {
       "ok": "Verbonden",
@@ -490,6 +491,25 @@
       "unexpected-response": "De dienst gaf een onverwacht antwoord"
     },
     "test-hint": "Sla een API-sleutel op om de verbinding te testen",
-    "test-hint-change-detection": "Sla de basis-URL en een API-sleutel op om de verbinding te testen"
+    "test-hint-change-detection": "Sla de basis-URL en een API-sleutel op om de verbinding te testen",
+    "test-hint-claude": "Sla een Claude-token op om de verbinding te testen"
+  },
+  "claude": {
+    "title": "Claude",
+    "description": "Claude zoekt gegevens, beschrijvingen en covers op internet met je Claude-abonnement.",
+    "token": {
+      "label": "Claude-token",
+      "placeholder": "Voer het Claude-token in",
+      "placeholder-saved": "Token opgeslagen, voer een nieuw in om het te vervangen",
+      "clear": "Token verwijderen",
+      "read-only": "Het token is alleen-lezen.",
+      "read-only-description": "Het token wordt beheerd via de omgevingsvariabele CLAUDE_CODE_OAUTH_TOKEN en kan hier niet worden gewijzigd.",
+      "help": "Voer claude setup-token uit op een computer met Claude Code en plak het token hier. Het is een jaar geldig. De verbindingstest verbruikt een klein deel van je gebruikslimiet."
+    },
+    "model": {
+      "label": "Claude-model",
+      "help": "Modelnaam of alias, zoals sonnet of opus. Leeg betekent sonnet.",
+      "invalid": "Geen geldige modelnaam"
+    }
   }
 }

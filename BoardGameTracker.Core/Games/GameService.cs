@@ -190,9 +190,14 @@ public class GameService : IGameService
             game.UpdateAdditionDate(command.AdditionDate);
         }
 
-        await _gameRepository.CreateAsync(game);
         try
         {
+            if (command.ImportBggDetails && command.BggId.HasValue)
+            {
+                await AddBggDetailsAsync(game, command.BggId.Value);
+            }
+
+            await _gameRepository.CreateAsync(game);
             await _unitOfWork.SaveChangesAsync();
         }
         catch (Exception)
@@ -203,6 +208,31 @@ public class GameService : IGameService
 
         _logger.LogInformation("Game {GameId} ({Title}) created", game.Id, game.Title);
         return game;
+    }
+
+    private async Task AddBggDetailsAsync(Game game, int bggId)
+    {
+        await EnsureBggConfiguredAsync();
+        if (await _gameRepository.GetGameByBggId(bggId) != null)
+        {
+            throw new DomainException(Constants.Errors.GameAlreadyExists);
+        }
+
+        try
+        {
+            var response = await _bggClient.GetThingAsync(new ThingRequest([bggId]));
+            await _gameFactory.AddBggLinksAsync(game, response.Result?.FirstOrDefault()?.Links ?? []);
+        }
+        catch (BoardGameGeekHttpException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            _logger.LogWarning(ex, "BGG API key is invalid or expired");
+            throw new ValidationException("Invalid BGG API key. Please check your API key in settings.");
+        }
+        catch (BoardGameGeekHttpException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            _logger.LogWarning(ex, "BGG rate-limited the request for game {BggId}", bggId);
+            throw new BggRateLimitException();
+        }
     }
 
     private bool IsToday(DateTime date)

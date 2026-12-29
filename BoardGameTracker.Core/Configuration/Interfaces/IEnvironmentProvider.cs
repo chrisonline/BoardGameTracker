@@ -7,9 +7,6 @@ public interface IEnvironmentProvider
     string EnvironmentName { get;  }
     bool StatisticsEnabled { get; }
     bool RagEnabled { get; }
-    bool GameLookupEnabled { get; }
-    string? ClaudeCodeToken { get; }
-    string GameLookupModel { get; }
     LogEventLevel LogLevel { get; }
     bool IsDevelopment { get; }
     bool AuthEnabled { get; }

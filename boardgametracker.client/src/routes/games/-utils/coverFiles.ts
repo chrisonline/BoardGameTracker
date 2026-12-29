@@ -3,5 +3,5 @@ export const toCoverFile = (image: string, name: string, type: string): File => 
 	return new File([bytes], name, { type });
 };
 
-export const toCoverFiles = (images: string[]): File[] =>
-	images.map((image, index) => toCoverFile(image, `cover-${index + 1}.webp`, "image/webp"));
+export const toCoverFiles = (images: string[], name = "cover"): File[] =>
+	images.map((image, index) => toCoverFile(image, `${name}-${index + 1}.webp`, "image/webp"));

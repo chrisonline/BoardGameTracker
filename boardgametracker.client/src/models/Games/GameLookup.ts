@@ -7,5 +7,8 @@ export interface GameLookup {
 	minPlayTime: number | null;
 	maxPlayTime: number | null;
 	minAge: number | null;
+	bggId: number | null;
+	rating: number | null;
+	weight: number | null;
 	images: string[];
 }

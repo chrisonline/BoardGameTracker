@@ -39,6 +39,7 @@ public class IntegrationsController : ControllerBase
         {
             "bgg" => IntegrationKind.Bgg,
             "changedetection" => IntegrationKind.ChangeDetection,
+            "claude" => IntegrationKind.Claude,
             _ => null
         };
 

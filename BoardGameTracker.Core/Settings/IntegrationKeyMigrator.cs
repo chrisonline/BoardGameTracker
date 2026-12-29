@@ -10,7 +10,8 @@ public class IntegrationKeyMigrator : IIntegrationKeyMigrator
     public static readonly IReadOnlyList<string> ProtectedSettings =
     [
         Constants.BggConfig.ApiKey,
-        Constants.ChangeDetectionConfig.ApiKey
+        Constants.ChangeDetectionConfig.ApiKey,
+        Constants.ClaudeConfig.Token
     ];
 
     private readonly IConfigRepository _configRepository;

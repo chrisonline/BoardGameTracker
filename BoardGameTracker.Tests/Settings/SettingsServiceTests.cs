@@ -28,7 +28,7 @@ public class SettingsServiceTests : IDisposable
         Constants.AppConfig.UiLanguage, Constants.AppConfig.ShelfOfShameEnabled, Constants.AppConfig.ShelfOfShameMonths,
         Constants.AppConfig.GameNightsEnabled, Constants.AppConfig.PublicUrl, Constants.AppConfig.RsvpAuthenticationEnabled,
         Constants.UpdateConfig.CheckEnabled, Constants.UpdateConfig.Track, Constants.ChangeDetectionConfig.BaseUrl,
-        Constants.BggConfig.EnvApiKeyName
+        Constants.BggConfig.EnvApiKeyName, Constants.ClaudeConfig.Token, Constants.ClaudeConfig.Model
     ];
 
     private readonly Dictionary<string, string?> _originalEnvironmentVariables = [];
@@ -116,6 +116,7 @@ public class SettingsServiceTests : IDisposable
         VerifySaved(Constants.AppConfig.RsvpAuthenticationEnabled, model.RsvpAuthenticationEnabled, forcedKeys);
         VerifySaved(Constants.UpdateConfig.CheckEnabled, model.UpdateCheckEnabled, forcedKeys);
         VerifySaved(Constants.UpdateConfig.Track, model.VersionTrack, forcedKeys);
+        VerifySaved(Constants.ClaudeConfig.Model, model.GameLookupModel.Length == 0 ? "sonnet" : model.GameLookupModel, forcedKeys);
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ChangeDetectionConfig.BaseUrl, model.ChangeDetectionBaseUrl.Trim()), Times.Once);
         _configRepositoryMock.Verify(x => x.GetAllConfigsAsync(), Times.Once);
         VerifyTransactionCommitted();
@@ -133,7 +134,6 @@ public class SettingsServiceTests : IDisposable
         _environmentProviderMock.VerifyGet(x => x.StatisticsEnabled, Times.Once);
         _environmentProviderMock.VerifyGet(x => x.EmailEnabled, Times.Once);
         _environmentProviderMock.VerifyGet(x => x.RagEnabled, Times.Once);
-        _environmentProviderMock.VerifyGet(x => x.GameLookupEnabled, Times.Once);
     }
 
     public void Dispose()
@@ -151,6 +151,61 @@ public class SettingsServiceTests : IDisposable
         Environment.SetEnvironmentVariable(name, value);
         return action();
     }
+
+    #region Claude Tests
+
+    [Fact]
+    public async Task Claude_ShouldBeSavedEncrypted_AndNeverReturned()
+    {
+        string? stored = null;
+        _configRepositoryMock.Setup(x => x.SetConfigValueAsync(Constants.ClaudeConfig.Token, It.IsAny<string>()))
+            .Callback((string _, string value) => stored = value);
+        _configRepositoryMock.Setup(x => x.GetAllConfigsAsync())
+            .ReturnsAsync(() => new Dictionary<string, string> { [Constants.ClaudeConfig.Token] = stored!, [Constants.ClaudeConfig.Model] = "opus" });
+        _configRepositoryMock.Setup(x => x.GetConfigValueAsync<string>(Constants.ClaudeConfig.Token)).ReturnsAsync(() => stored!);
+        _configRepositoryMock.Setup(x => x.GetConfigValueAsync<string>(Constants.ClaudeConfig.Model)).ReturnsAsync("opus");
+
+        var result = await _settingsService.UpdateSettingsAsync(new UIResourceDto { ClaudeToken = " my-token ", GameLookupModel = " opus " });
+
+        _keyProtector.IsProtected(stored!).Should().BeTrue();
+        result.GameLookupEnabled.Should().BeTrue();
+        result.ClaudeStatus.Should().BeEquivalentTo(new { IsConfigured = true, Source = "db", IsReadOnly = false });
+        result.ClaudeToken.Should().BeEmpty();
+        result.GameLookupModel.Should().Be("opus");
+        (await _settingsService.GetClaudeSettingsAsync()).Should().Be(("my-token", "opus"));
+        _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ClaudeConfig.Model, "opus"), Times.Once);
+    }
+
+    [Fact]
+    public async Task Claude_ShouldPreferTheEnvironment_AndNotOverwriteIt()
+    {
+        _configRepositoryMock.Setup(x => x.GetAllConfigsAsync()).ReturnsAsync([]);
+        _originalEnvironmentVariables.TryAdd("CLAUDE_CODE_OAUTH_TOKEN", null);
+        _originalEnvironmentVariables.TryAdd("GAME_LOOKUP_MODEL", null);
+        Environment.SetEnvironmentVariable("CLAUDE_CODE_OAUTH_TOKEN", " env-token ");
+        Environment.SetEnvironmentVariable("GAME_LOOKUP_MODEL", "haiku");
+
+        var result = await _settingsService.UpdateSettingsAsync(new UIResourceDto { ClaudeToken = "other", GameLookupModel = "opus" });
+
+        result.ClaudeStatus.Should().BeEquivalentTo(new { IsConfigured = true, Source = "env", IsReadOnly = true });
+        result.EnvironmentOverrides.Should().Contain("gameLookupModel", "GAME_LOOKUP_MODEL");
+        (await _settingsService.GetClaudeSettingsAsync()).Should().Be(("env-token", "haiku"));
+        _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ClaudeConfig.Token, It.IsAny<string>()), Times.Never);
+        _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ClaudeConfig.Model, It.IsAny<string>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData("--dangerous")]
+    [InlineData("two words")]
+    public async Task UpdateSettingsAsync_ShouldRejectAnInvalidModelName(string model)
+    {
+        var act = () => _settingsService.UpdateSettingsAsync(new UIResourceDto { GameLookupModel = model });
+
+        (await act.Should().ThrowAsync<ValidationException>()).Which.Message.Should().Be(Constants.Errors.GameLookupInvalidModel);
+        VerifyNothingWritten();
+    }
+
+    #endregion
 
     #region GetSettingsAsync Tests
 
@@ -194,7 +249,6 @@ public class SettingsServiceTests : IDisposable
         _environmentProviderMock.Setup(x => x.StatisticsEnabled).Returns(statistics);
         _environmentProviderMock.Setup(x => x.EmailEnabled).Returns(true);
         _environmentProviderMock.Setup(x => x.RagEnabled).Returns(false);
-        _environmentProviderMock.Setup(x => x.GameLookupEnabled).Returns(true);
 
         var result = await _settingsService.GetSettingsAsync();
 
@@ -213,7 +267,9 @@ public class SettingsServiceTests : IDisposable
         result.RsvpAuthenticationEnabled.Should().Be(rsvpAuthenticationEnabled);
         result.EmailEnabled.Should().BeTrue();
         result.RagEnabled.Should().BeFalse();
-        result.GameLookupEnabled.Should().BeTrue();
+        result.GameLookupEnabled.Should().BeFalse();
+        result.GameLookupModel.Should().Be("sonnet");
+        result.ClaudeToken.Should().BeEmpty();
         result.BggApiKey.Should().BeEmpty();
 
         _configRepositoryMock.Verify(x => x.GetAllConfigsAsync(), Times.Once);
@@ -437,6 +493,7 @@ public class SettingsServiceTests : IDisposable
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.AppConfig.RsvpAuthenticationEnabled, rsvpAuthenticationEnabled), Times.Once);
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.UpdateConfig.CheckEnabled, updateCheckEnabled), Times.Once);
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.UpdateConfig.Track, track), Times.Once);
+        _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ClaudeConfig.Model, "sonnet"), Times.Once);
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.BggConfig.ApiKey, StoredAs(expectedStoredApiKey)), Times.Once);
         _configRepositoryMock.Verify(x => x.SetConfigValueAsync(Constants.ChangeDetectionConfig.BaseUrl, string.Empty), Times.Once);
         _configRepositoryMock.Verify(x => x.GetAllConfigsAsync(), Times.Once);

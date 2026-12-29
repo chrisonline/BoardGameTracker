@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using BoardGameTracker.Common;
 using BoardGameTracker.Common.DTOs;
 using BoardGameTracker.Common.Enums;
@@ -11,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace BoardGameTracker.Core.Settings;
 
-public class SettingsService : ISettingsService
+public partial class SettingsService : ISettingsService
 {
     private readonly IConfigRepository _configRepository;
     private readonly IEnvironmentProvider _environmentProvider;
@@ -50,6 +51,7 @@ public class SettingsService : ISettingsService
             return value;
         }
 
+        var claudeStatus = GetKeyStatus(configs, Constants.ClaudeConfig.Token, Constants.ClaudeConfig.EnvTokenName);
         return new UIResourceDto
         {
             TimeFormat = Resolve<string>(nameof(UIResourceDto.TimeFormat), Constants.AppConfig.TimeFormat),
@@ -66,8 +68,11 @@ public class SettingsService : ISettingsService
             RsvpAuthenticationEnabled = Resolve<bool>(nameof(UIResourceDto.RsvpAuthenticationEnabled), Constants.AppConfig.RsvpAuthenticationEnabled),
             EmailEnabled = _environmentProvider.EmailEnabled,
             RagEnabled = _environmentProvider.RagEnabled,
-            GameLookupEnabled = _environmentProvider.GameLookupEnabled,
-            BggStatus = GetBggConfigStatus(configs),
+            GameLookupEnabled = claudeStatus.IsConfigured,
+            GameLookupModel = ModelOrDefault(Resolve<string>(nameof(UIResourceDto.GameLookupModel), Constants.ClaudeConfig.Model)),
+            ClaudeStatus = claudeStatus,
+            ClaudeToken = string.Empty, //Never return token to UI
+            BggStatus = GetKeyStatus(configs, Constants.BggConfig.ApiKey, Constants.BggConfig.EnvApiKeyName),
             BggApiKey = string.Empty, //Never return key to UI
             ChangeDetectionBaseUrl = configs.GetValueOrDefault(
                 Constants.ChangeDetectionConfig.BaseUrl.ToLowerInvariant(), string.Empty), //DB value only, never the env override
@@ -93,6 +98,12 @@ public class SettingsService : ISettingsService
             throw new ValidationException(Constants.Errors.ChangeDetectionInsecureBaseUrl);
         }
 
+        var gameLookupModel = ModelOrDefault(model.GameLookupModel);
+        if (!ModelPattern().IsMatch(gameLookupModel))
+        {
+            throw new ValidationException(Constants.Errors.GameLookupInvalidModel);
+        }
+
         await using var transaction = await _unitOfWork.BeginTransactionAsync();
         await SetUnlessOverriddenAsync(Constants.AppConfig.Currency, model.Currency);
         await SetUnlessOverriddenAsync(Constants.AppConfig.TimeFormat, model.TimeFormat);
@@ -110,6 +121,12 @@ public class SettingsService : ISettingsService
         if (!IsOverriddenByEnvironment(Constants.BggConfig.EnvApiKeyName))
         {
             await StoreSecretAsync(Constants.BggConfig.ApiKey, model.BggApiKey);
+        }
+
+        await SetUnlessOverriddenAsync(Constants.ClaudeConfig.Model, gameLookupModel);
+        if (!IsOverriddenByEnvironment(Constants.ClaudeConfig.EnvTokenName))
+        {
+            await StoreSecretAsync(Constants.ClaudeConfig.Token, model.ClaudeToken);
         }
 
         await StoreSecretAsync(Constants.ChangeDetectionConfig.ApiKey, model.ChangeDetectionApiKey);
@@ -182,16 +199,35 @@ public class SettingsService : ISettingsService
 
     private static string ToCamelCase(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
-    public async Task<string?> GetBggApiKeyAsync()
+    public Task<string?> GetBggApiKeyAsync() => GetSecretAsync(Constants.BggConfig.ApiKey, Constants.BggConfig.EnvApiKeyName);
+
+    public async Task<(string? Token, string Model)> GetClaudeSettingsAsync()
     {
-        var envValue = Environment.GetEnvironmentVariable(Constants.BggConfig.EnvApiKeyName);
+        var token = await GetSecretAsync(Constants.ClaudeConfig.Token, Constants.ClaudeConfig.EnvTokenName);
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return (null, Constants.ClaudeConfig.DefaultModel);
+        }
+
+        var model = TryReadEnvironment<string>(EnvironmentVariableFor(Constants.ClaudeConfig.Model), out var forced)
+            ? forced
+            : await _configRepository.GetConfigValueAsync<string>(Constants.ClaudeConfig.Model);
+        return (token, ModelOrDefault(model));
+    }
+
+    private static string ModelOrDefault(string? model) =>
+        string.IsNullOrWhiteSpace(model) ? Constants.ClaudeConfig.DefaultModel : model.Trim();
+
+    private async Task<string?> GetSecretAsync(string key, string variable)
+    {
+        var envValue = Environment.GetEnvironmentVariable(variable);
         if (!string.IsNullOrWhiteSpace(envValue))
         {
             return envValue.Trim();
         }
 
-        var stored = await _configRepository.GetConfigValueAsync<string>(Constants.BggConfig.ApiKey);
-        return _keyProtector.Reveal(Constants.BggConfig.ApiKey, stored);
+        var stored = await _configRepository.GetConfigValueAsync<string>(key);
+        return _keyProtector.Reveal(key, stored);
     }
 
     public async Task<bool> IsBggEnabled()
@@ -208,9 +244,9 @@ public class SettingsService : ISettingsService
                 configs.GetValueOrDefault(Constants.ChangeDetectionConfig.ApiKey)));
     }
 
-    private BggConfigStatusDto GetBggConfigStatus(Dictionary<string, string> configs)
+    private BggConfigStatusDto GetKeyStatus(Dictionary<string, string> configs, string key, string variable)
     {
-        var envValue = Environment.GetEnvironmentVariable(Constants.BggConfig.EnvApiKeyName);
+        var envValue = Environment.GetEnvironmentVariable(variable);
         if (!string.IsNullOrWhiteSpace(envValue))
         {
             return new BggConfigStatusDto
@@ -221,8 +257,7 @@ public class SettingsService : ISettingsService
             };
         }
 
-        var dbValue = _keyProtector.Reveal(Constants.BggConfig.ApiKey,
-            configs.GetValueOrDefault(Constants.BggConfig.ApiKey));
+        var dbValue = _keyProtector.Reveal(key, configs.GetValueOrDefault(key));
         if (!string.IsNullOrWhiteSpace(dbValue))
         {
             return new BggConfigStatusDto
@@ -256,6 +291,9 @@ public class SettingsService : ISettingsService
             IsReadOnly = false
         };
     }
+
+    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._:\[\]-]{0,99}\z", RegexOptions.None, 1000)]
+    private static partial Regex ModelPattern();
 
     private static T ResolveValue<T>(Dictionary<string, string> configs, string key, T fallback, out bool fromEnvironment)
     {

@@ -544,7 +544,7 @@ public class GameFactoryTests
 
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("year");
         _imageServiceMock.Verify(x => x.DeleteImage(StoredImage), Times.Once);
-        VerifyCalls(item);
+        _imageServiceMock.Verify(x => x.DownloadImage(item.Image!, BggId), Times.Once);
         VerifyNoOtherCalls();
     }
 

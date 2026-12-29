@@ -75,6 +75,21 @@ public class IntegrationStatusServiceTests
     }
 
     [Fact]
+    public async Task GetAllAsync_ShouldOnlyShowClaude_AfterARequestedTest()
+    {
+        var claude = new Mock<IIntegrationTester>();
+        claude.SetupGet(x => x.Integration).Returns(IntegrationKind.Claude);
+        claude.Setup(x => x.TestAsync(_token)).ReturnsAsync(IntegrationTestResult.Ok);
+        var service = new IntegrationStatusService([claude.Object], new MemoryCache(new MemoryCacheOptions()), _dateTimeProviderMock.Object);
+
+        (await service.GetAllAsync(_token)).Should().BeEmpty();
+        await service.TestAsync(IntegrationKind.Claude, _token);
+        (await service.GetAllAsync(_token)).Should().ContainSingle();
+
+        claude.Verify(x => x.TestAsync(_token), Times.Once);
+    }
+
+    [Fact]
     public async Task GetAllAsync_ShouldServeTheCachedStatus_OnTheSecondCall()
     {
         var first = await _service.GetAllAsync(_token);

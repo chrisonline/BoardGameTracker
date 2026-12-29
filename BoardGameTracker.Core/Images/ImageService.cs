@@ -169,7 +169,7 @@ public class ImageService : IImageService
         return $"/{path.Replace("\\", "/")}";
     }
 
-    public byte[]? EncodeCover(byte[] content)
+    public EncodedCover? EncodeCover(byte[] content)
     {
         using var data = SKData.CreateCopy(content);
         using var codec = SKCodec.Create(data);
@@ -183,7 +183,7 @@ public class ImageService : IImageService
             using var cover = DecodeWhole(codec);
             using var image = SKImage.FromBitmap(cover);
             using var encoded = image.Encode(SKEncodedImageFormat.Webp, CoverQuality);
-            return encoded.ToArray();
+            return new EncodedCover(encoded.ToArray(), cover.Width, cover.Height);
         }
         catch (ValidationException)
         {

@@ -40,6 +40,8 @@ interface HarnessProps {
 	initialApiKey?: string | null;
 	changeDetectionStatus?: ChangeDetectionConfigStatus;
 	initialChangeDetectionApiKey?: string | null;
+	claudeStatus?: BggConfigStatus;
+	overrides?: Record<string, string>;
 }
 
 const Harness = ({
@@ -48,6 +50,8 @@ const Harness = ({
 	initialApiKey = null,
 	changeDetectionStatus = readOnlyChangeDetectionStatus,
 	initialChangeDetectionApiKey = null,
+	claudeStatus = { isConfigured: true, isReadOnly: true, source: "env" },
+	overrides = {},
 }: HarnessProps) => {
 	const form = useAppForm({
 		...settingsFormOpts,
@@ -64,11 +68,16 @@ const Harness = ({
 				form={form}
 				bggStatus={bggStatus}
 				changeDetectionStatus={changeDetectionStatus}
+				claudeStatus={claudeStatus}
+				overrides={overrides}
 				disabled={disabled}
 				timeFormat="HH:mm"
 			/>
 			<form.Subscribe selector={(state) => state.values.bggApiKey}>
 				{(value) => <span data-testid="bggApiKey-value">{value === null ? "null" : String(value)}</span>}
+			</form.Subscribe>
+			<form.Subscribe selector={(state) => state.values.claudeToken}>
+				{(value) => <span data-testid="claudeToken-value">{value === null ? "null" : String(value)}</span>}
 			</form.Subscribe>
 			<form.Subscribe selector={(state) => state.values.changeDetectionApiKey}>
 				{(value) => <span data-testid="cdApiKey-value">{value === null ? "null" : String(value)}</span>}
@@ -83,6 +92,43 @@ const cdNotConfigured: ChangeDetectionConfigStatus = { isConfigured: false, isRe
 describe("BggSettings", () => {
 	beforeEach(() => {
 		getStatusesCall.mockResolvedValue([]);
+	});
+
+	describe("Claude", () => {
+		const configured = createBggStatus({ isConfigured: true });
+
+		it("takes a token and a model", async () => {
+			const user = userEvent.setup();
+			renderWithProviders(<Harness bggStatus={createBggStatus()} claudeStatus={createBggStatus()} />);
+
+			const token = screen.getByPlaceholderText("claude.token.placeholder");
+			expect(token).toHaveAttribute("type", "password");
+			await user.type(token, "abc");
+			expect(screen.getByTestId("claudeToken-value")).toHaveTextContent("abc");
+			await user.type(screen.getByLabelText("claude.model.label"), "opus");
+			expect(screen.getByDisplayValue("opus")).toBeInTheDocument();
+			expect(screen.queryByText("claude.token.clear")).not.toBeInTheDocument();
+		});
+
+		it("removes a saved token", async () => {
+			const user = userEvent.setup();
+			renderWithProviders(<Harness bggStatus={createBggStatus()} claudeStatus={configured} />);
+
+			await user.type(screen.getByPlaceholderText("claude.token.placeholder-saved"), "x");
+			await user.click(screen.getByText("claude.token.clear"));
+
+			expect(screen.getByTestId("claudeToken-value")).toHaveTextContent("null");
+			expect(screen.getByText("bgg.api-key.clear-hint")).toBeInTheDocument();
+		});
+
+		it("locks what the environment sets", () => {
+			renderWithProviders(
+				<Harness bggStatus={createBggStatus()} overrides={{ gameLookupModel: "GAME_LOOKUP_MODEL" }} />,
+			);
+
+			expect(screen.getByText("claude.token.read-only")).toBeInTheDocument();
+			expect(screen.getByLabelText("claude.model.label")).toBeDisabled();
+		});
 	});
 
 	describe("Section", () => {
@@ -319,7 +365,13 @@ describe("BggSettings", () => {
 		});
 
 		it("should not allow a test before a key is saved", async () => {
-			renderWithProviders(<Harness bggStatus={createBggStatus()} changeDetectionStatus={cdNotConfigured} />);
+			renderWithProviders(
+				<Harness
+					bggStatus={createBggStatus()}
+					changeDetectionStatus={cdNotConfigured}
+					claudeStatus={createBggStatus()}
+				/>,
+			);
 			await screen.findByText("integrations.status.ok");
 
 			const buttons = screen.getAllByRole("button", { name: "integrations.test" });
@@ -327,6 +379,7 @@ describe("BggSettings", () => {
 			expect(buttons.map((button) => button.getAttribute("title"))).toEqual([
 				"integrations.test-hint",
 				"integrations.test-hint-change-detection",
+				"integrations.test-hint-claude",
 			]);
 			for (const button of buttons) {
 				expect(button).toBeDisabled();

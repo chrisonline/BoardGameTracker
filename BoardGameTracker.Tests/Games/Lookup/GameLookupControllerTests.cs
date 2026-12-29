@@ -25,4 +25,19 @@ public class GameLookupControllerTests
         serviceMock.Verify(x => x.LookupAsync(command, It.IsAny<CancellationToken>()), Times.Once);
         serviceMock.VerifyNoOtherCalls();
     }
+
+    [Fact]
+    public async Task BggLookup_ShouldForwardTheSearchAndTheDetails()
+    {
+        var serviceMock = new Mock<IBggLookupService>();
+        IReadOnlyList<BggSearchResultDto> results = [new BggSearchResultDto { BggId = 13, Title = "CATAN" }];
+        var details = new GameLookupDto { Title = "CATAN" };
+        serviceMock.Setup(x => x.SearchAsync("Catan", It.IsAny<CancellationToken>())).ReturnsAsync(results);
+        serviceMock.Setup(x => x.GetDetailsAsync(13, "de-de", It.IsAny<CancellationToken>())).ReturnsAsync(details);
+        var controller = new BggLookupController(serviceMock.Object);
+
+        (await controller.Search(" Catan ", TestContext.Current.CancellationToken)).Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(results);
+        (await controller.GetDetails(13, "de-de", TestContext.Current.CancellationToken)).Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(details);
+        (await controller.GetDetails(14, null, TestContext.Current.CancellationToken)).Should().BeOfType<NotFoundResult>();
+    }
 }

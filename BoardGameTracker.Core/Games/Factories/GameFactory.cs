@@ -32,28 +32,12 @@ public class GameFactory : IGameFactory
         var (minPlayers, maxPlayers) = PlayerCount(item);
         var (minPlayTime, maxPlayTime) = PlayTime(item);
 
-        var links = item.Links ?? [];
-
         var imageUrl = await _imageService.DownloadImage(
             item.Image ?? string.Empty,
             item.Id.ToString(CultureInfo.InvariantCulture));
 
         try
         {
-            var namedLinks = links.Where(l => !string.IsNullOrWhiteSpace(l.Value)).ToList();
-
-            var categories = await _gameRepository.GetOrCreateCategoriesAsync(namedLinks
-                .Where(l => l.Type == Constants.Bgg.Category)
-                .Select(l => l.Value));
-
-            var mechanics = await _gameRepository.GetOrCreateMechanicsAsync(namedLinks
-                .Where(l => l.Type == Constants.Bgg.Mechanic)
-                .Select(l => l.Value));
-
-            var people = await _gameRepository.GetOrCreatePeopleAsync(namedLinks
-                .Where(l => l.Type is Constants.Bgg.Artist or Constants.Bgg.Designer or Constants.Bgg.Publisher)
-                .Select(l => new PersonKey(l.Value, l.Type.ToPersonTypeEnum())));
-
             var game = new Game(name, hasScoring, state);
             game.UpdateImage(string.IsNullOrEmpty(imageUrl) ? null : imageUrl);
             game.UpdateDescription(item.Description ?? string.Empty);
@@ -68,20 +52,7 @@ public class GameFactory : IGameFactory
             game.UpdateBuyingPrice(price);
             game.UpdateShopUrl(shopUrl);
 
-            foreach (var category in categories)
-            {
-                game.AddCategory(category);
-            }
-
-            foreach (var mechanic in mechanics)
-            {
-                game.AddMechanic(mechanic);
-            }
-
-            foreach (var person in people)
-            {
-                game.AddPerson(person);
-            }
+            await AddBggLinksAsync(game, item.Links ?? []);
 
             if (additionDate.HasValue)
             {
@@ -94,6 +65,38 @@ public class GameFactory : IGameFactory
         {
             _imageService.DeleteImage(imageUrl);
             throw;
+        }
+    }
+
+    public async Task AddBggLinksAsync(Game game, IEnumerable<ThingResponse.Link> links)
+    {
+        var namedLinks = links.Where(l => !string.IsNullOrWhiteSpace(l.Value)).ToList();
+
+        var categories = await _gameRepository.GetOrCreateCategoriesAsync(namedLinks
+            .Where(l => l.Type == Constants.Bgg.Category)
+            .Select(l => l.Value));
+
+        var mechanics = await _gameRepository.GetOrCreateMechanicsAsync(namedLinks
+            .Where(l => l.Type == Constants.Bgg.Mechanic)
+            .Select(l => l.Value));
+
+        var people = await _gameRepository.GetOrCreatePeopleAsync(namedLinks
+            .Where(l => l.Type is Constants.Bgg.Artist or Constants.Bgg.Designer or Constants.Bgg.Publisher)
+            .Select(l => new PersonKey(l.Value, l.Type.ToPersonTypeEnum())));
+
+        foreach (var category in categories)
+        {
+            game.AddCategory(category);
+        }
+
+        foreach (var mechanic in mechanics)
+        {
+            game.AddMechanic(mechanic);
+        }
+
+        foreach (var person in people)
+        {
+            game.AddPerson(person);
         }
     }
 

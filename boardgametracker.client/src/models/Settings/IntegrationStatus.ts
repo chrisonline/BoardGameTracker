@@ -1,4 +1,4 @@
-export type IntegrationKind = "bgg" | "changeDetection";
+export type IntegrationKind = "bgg" | "changeDetection" | "claude";
 
 export type IntegrationConnectionStatus = "ok" | "notConfigured" | "unauthorized" | "unreachable" | "rateLimited";
 

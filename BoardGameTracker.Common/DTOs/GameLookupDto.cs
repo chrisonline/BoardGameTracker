@@ -10,5 +10,8 @@ public class GameLookupDto
     public int? MinPlayTime { get; set; }
     public int? MaxPlayTime { get; set; }
     public int? MinAge { get; set; }
+    public int? BggId { get; set; }
+    public double? Rating { get; set; }
+    public double? Weight { get; set; }
     public List<string> Images { get; set; } = [];
 }

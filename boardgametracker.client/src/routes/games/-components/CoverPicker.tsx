@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 interface Props {
+	label?: string;
 	covers: File[];
 	selected: File | null | undefined;
 	onSelect: (cover: File) => void;
 	disabled: boolean;
 }
 
-export const CoverPicker = ({ covers, selected, onSelect, disabled }: Props) => {
+export const CoverPicker = ({ label, covers, selected, onSelect, disabled }: Props) => {
 	const { t } = useTranslation("game");
 	const [urls, setUrls] = useState<string[]>([]);
 
@@ -23,9 +24,11 @@ export const CoverPicker = ({ covers, selected, onSelect, disabled }: Props) => 
 		};
 	}, [covers]);
 
+	if (covers.length === 0) return null;
+
 	return (
 		<fieldset className="flex flex-col gap-2">
-			<legend className="mb-2 text-sm font-medium">{t("new.lookup.covers")}</legend>
+			<legend className="mb-2 text-sm font-medium">{label ?? t("new.lookup.covers")}</legend>
 			<div className="flex flex-row flex-wrap gap-2">
 				{urls.map((url, index) => (
 					<button
@@ -40,7 +43,7 @@ export const CoverPicker = ({ covers, selected, onSelect, disabled }: Props) => 
 							covers[index] === selected ? "border-primary" : "border-transparent hover:border-gray-400",
 						)}
 					>
-						<img src={url} alt="" className="size-full object-cover" />
+						<img src={url} alt="" className="size-full object-contain" />
 					</button>
 				))}
 			</div>

@@ -161,6 +161,7 @@
     "not-found": "Claude heeft geen bordspel met deze titel gevonden. Voeg de uitgever of editie toe.",
     "sign-in-rejected": "Claude heeft de aanmelding geweigerd. Maak een nieuw token met claude setup-token.",
     "limit-reached": "Je gebruikslimiet voor Claude is bereikt. Probeer het later opnieuw.",
-    "failed": "Het zoeken met Claude is mislukt. Probeer het opnieuw of vul de gegevens zelf in."
+    "failed": "Het zoeken met Claude is mislukt. Probeer het opnieuw of vul de gegevens zelf in.",
+    "invalid-model": "Geen geldige naam voor een Claude-model."
   }
 }

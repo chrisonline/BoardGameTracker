@@ -10,7 +10,7 @@ interface Props {
 	onSuccess?: (game: Game) => void;
 }
 
-export const useBggGameModal = ({ onSuccess }: Props) => {
+export const useBggExpansionImport = ({ onSuccess }: Props) => {
 	const invalidator = useQueryInvalidator();
 	const { successToast, errorToast } = useToasts();
 

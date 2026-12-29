@@ -23,7 +23,6 @@ import { Route as GameNightsGameNightIdRouteImport } from './routes/game-nights/
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesGameIdRouteImport } from './routes/games/$gameId'
 import { Route as GamesAddRouteImport } from './routes/games/add'
-import { Route as GamesBggRouteImport } from './routes/games/bgg'
 import { Route as GamesLookupRouteImport } from './routes/games/lookup'
 import { Route as GamesNewRouteImport } from './routes/games/new'
 import { Route as GamesPickRouteImport } from './routes/games/pick'
@@ -114,11 +113,6 @@ const GamesGameIdRoute = GamesGameIdRouteImport.update({
 const GamesAddRoute = GamesAddRouteImport.update({
   id: '/games/add',
   path: '/games/add',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesBggRoute = GamesBggRouteImport.update({
-  id: '/games/bgg',
-  path: '/games/bgg',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesLookupRoute = GamesLookupRouteImport.update({
@@ -242,7 +236,6 @@ export interface FileRoutesByFullPath {
   '/game-nights/$gameNightId': typeof GameNightsGameNightIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/games/add': typeof GamesAddRoute
-  '/games/bgg': typeof GamesBggRoute
   '/games/lookup': typeof GamesLookupRoute
   '/games/new': typeof GamesNewRoute
   '/games/pick': typeof GamesPickRoute
@@ -280,7 +273,6 @@ export interface FileRoutesByTo {
   '/game-nights/$gameNightId': typeof GameNightsGameNightIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/games/add': typeof GamesAddRoute
-  '/games/bgg': typeof GamesBggRoute
   '/games/lookup': typeof GamesLookupRoute
   '/games/new': typeof GamesNewRoute
   '/games/pick': typeof GamesPickRoute
@@ -320,7 +312,6 @@ export interface FileRoutesById {
   '/game-nights/$gameNightId': typeof GameNightsGameNightIdRoute
   '/games/$gameId': typeof GamesGameIdRoute
   '/games/add': typeof GamesAddRoute
-  '/games/bgg': typeof GamesBggRoute
   '/games/lookup': typeof GamesLookupRoute
   '/games/new': typeof GamesNewRoute
   '/games/pick': typeof GamesPickRoute
@@ -360,7 +351,6 @@ export interface FileRouteTypes {
     | '/game-nights/$gameNightId'
     | '/games/$gameId'
     | '/games/add'
-    | '/games/bgg'
     | '/games/lookup'
     | '/games/new'
     | '/games/pick'
@@ -398,7 +388,6 @@ export interface FileRouteTypes {
     | '/game-nights/$gameNightId'
     | '/games/$gameId'
     | '/games/add'
-    | '/games/bgg'
     | '/games/lookup'
     | '/games/new'
     | '/games/pick'
@@ -437,7 +426,6 @@ export interface FileRouteTypes {
     | '/game-nights/$gameNightId'
     | '/games/$gameId'
     | '/games/add'
-    | '/games/bgg'
     | '/games/lookup'
     | '/games/new'
     | '/games/pick'
@@ -472,7 +460,6 @@ export interface RootRouteChildren {
   GameNightsGameNightIdRoute: typeof GameNightsGameNightIdRoute
   GamesGameIdRoute: typeof GamesGameIdRoute
   GamesAddRoute: typeof GamesAddRoute
-  GamesBggRoute: typeof GamesBggRoute
   GamesLookupRoute: typeof GamesLookupRoute
   GamesNewRoute: typeof GamesNewRoute
   GamesPickRoute: typeof GamesPickRoute
@@ -599,13 +586,6 @@ declare module '@tanstack/react-router' {
       path: '/games/add'
       fullPath: '/games/add'
       preLoaderRoute: typeof GamesAddRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games/bgg': {
-      id: '/games/bgg'
-      path: '/games/bgg'
-      fullPath: '/games/bgg'
-      preLoaderRoute: typeof GamesBggRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/lookup': {
@@ -789,7 +769,6 @@ const rootRouteChildren: RootRouteChildren = {
   GameNightsGameNightIdRoute: GameNightsGameNightIdRoute,
   GamesGameIdRoute: GamesGameIdRoute,
   GamesAddRoute: GamesAddRoute,
-  GamesBggRoute: GamesBggRoute,
   GamesLookupRoute: GamesLookupRoute,
   GamesNewRoute: GamesNewRoute,
   GamesPickRoute: GamesPickRoute,

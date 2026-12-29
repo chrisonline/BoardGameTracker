@@ -143,7 +143,7 @@
     },
     "bgg": {
       "title": "Integraciones",
-      "description": "BoardGameGeek y seguimiento de precios"
+      "description": "BoardGameGeek, Claude y seguimiento de precios"
     },
     "account": {
       "title": "Cuenta",
@@ -464,7 +464,8 @@
   "integrations": {
     "name": {
       "bgg": "BoardGameGeek",
-      "changeDetection": "changedetection.io"
+      "changeDetection": "changedetection.io",
+      "claude": "Claude"
     },
     "status": {
       "ok": "Conectada",
@@ -490,6 +491,25 @@
       "unexpected-response": "El servicio envió una respuesta inesperada"
     },
     "test-hint": "Guarda una clave API para probar la conexión",
-    "test-hint-change-detection": "Guarda la URL base y una clave API para probar la conexión"
+    "test-hint-change-detection": "Guarda la URL base y una clave API para probar la conexión",
+    "test-hint-claude": "Guarda un token de Claude para probar la conexión"
+  },
+  "claude": {
+    "title": "Claude",
+    "description": "Claude busca datos, descripciones y portadas en internet con tu suscripción a Claude.",
+    "token": {
+      "label": "Token de Claude",
+      "placeholder": "Introduce el token de Claude",
+      "placeholder-saved": "Token guardado, introduce uno nuevo para sustituirlo",
+      "clear": "Quitar token",
+      "read-only": "El token es de solo lectura.",
+      "read-only-description": "El token se gestiona con la variable de entorno CLAUDE_CODE_OAUTH_TOKEN y no se puede cambiar aquí.",
+      "help": "Ejecuta claude setup-token en un ordenador con Claude Code y pega aquí el token. Es válido durante un año. La prueba de conexión consume un poco de tu límite de uso."
+    },
+    "model": {
+      "label": "Modelo de Claude",
+      "help": "Nombre o alias del modelo, como sonnet u opus. Vacío significa sonnet.",
+      "invalid": "No es un nombre de modelo válido"
+    }
   }
 }

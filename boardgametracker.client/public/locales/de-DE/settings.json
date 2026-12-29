@@ -143,7 +143,7 @@
     },
     "bgg": {
       "title": "Integrationen",
-      "description": "BoardGameGeek & Preisbeobachtung"
+      "description": "BoardGameGeek, Claude & Preisbeobachtung"
     },
     "account": {
       "title": "Konto",
@@ -464,7 +464,8 @@
   "integrations": {
     "name": {
       "bgg": "BoardGameGeek",
-      "changeDetection": "changedetection.io"
+      "changeDetection": "changedetection.io",
+      "claude": "Claude"
     },
     "status": {
       "ok": "Verbunden",
@@ -490,6 +491,25 @@
       "unexpected-response": "Der Dienst hat eine unerwartete Antwort gesendet"
     },
     "test-hint": "Speichere einen API-Schlüssel, um die Verbindung zu testen",
-    "test-hint-change-detection": "Speichere die Basis-URL und einen API-Schlüssel, um die Verbindung zu testen"
+    "test-hint-change-detection": "Speichere die Basis-URL und einen API-Schlüssel, um die Verbindung zu testen",
+    "test-hint-claude": "Speichere ein Claude-Token, um die Verbindung zu testen"
+  },
+  "claude": {
+    "title": "Claude",
+    "description": "Claude sucht Angaben, Beschreibung und Cover im Internet und nutzt dafür dein Claude-Abo.",
+    "token": {
+      "label": "Claude-Token",
+      "placeholder": "Claude-Token eingeben",
+      "placeholder-saved": "Token gespeichert, zum Ersetzen neues eingeben",
+      "clear": "Token entfernen",
+      "read-only": "Das Token ist schreibgeschützt.",
+      "read-only-description": "Das Token wird über die Umgebungsvariable CLAUDE_CODE_OAUTH_TOKEN verwaltet und kann hier nicht geändert werden.",
+      "help": "Führe auf einem Computer mit Claude Code den Befehl claude setup-token aus und füge das Token hier ein. Es gilt ein Jahr. Der Verbindungstest verbraucht ein wenig von deinem Nutzungslimit."
+    },
+    "model": {
+      "label": "Claude-Modell",
+      "help": "Modell oder Kurzname, zum Beispiel sonnet oder opus. Leer bedeutet sonnet.",
+      "invalid": "Kein gültiger Modellname"
+    }
   }
 }

@@ -867,6 +867,169 @@
         }
       }
     },
+    "/api/game/bgg/search": {
+      "get": {
+        "tags": [
+          "BggLookup"
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "maxLength": 300,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BggSearchResultDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BggSearchResultDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BggSearchResultDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Game"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BggSearch"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BggSearch"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BggSearch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game/bgg/{bggId}": {
+      "get": {
+        "tags": [
+          "BggLookup"
+        ],
+        "parameters": [
+          {
+            "name": "bggId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/changedetection/watch/{watchId}": {
       "get": {
         "tags": [
@@ -1241,54 +1404,6 @@
             }
           }
         ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/GameDto"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GameDto"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GameDto"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/game/bgg/search": {
-      "post": {
-        "tags": [
-          "Game"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BggSearch"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BggSearch"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/BggSearch"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "OK",
@@ -6729,6 +6844,35 @@
         },
         "additionalProperties": false
       },
+      "BggSearchResultDto": {
+        "type": "object",
+        "properties": {
+          "bggId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          },
+          "matchedTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "yearPublished": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "isExpansion": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "BoxOrientation": {
         "enum": [
           "front",
@@ -7149,6 +7293,9 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "importBggDetails": {
+            "type": "boolean"
           },
           "state": {
             "$ref": "#/components/schemas/GameState"
@@ -8271,6 +8418,21 @@
             "format": "int32",
             "nullable": true
           },
+          "bggId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "rating": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "weight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "images": {
             "type": "array",
             "items": {
@@ -8997,7 +9159,8 @@
       "IntegrationKind": {
         "enum": [
           "bgg",
-          "changeDetection"
+          "changeDetection",
+          "claude"
         ],
         "type": "string"
       },
@@ -10892,6 +11055,16 @@
           "gameLookupEnabled": {
             "type": "boolean"
           },
+          "gameLookupModel": {
+            "type": "string"
+          },
+          "claudeStatus": {
+            "$ref": "#/components/schemas/BggConfigStatusDto"
+          },
+          "claudeToken": {
+            "type": "string",
+            "nullable": true
+          },
           "bggStatus": {
             "$ref": "#/components/schemas/BggConfigStatusDto"
           },
@@ -11060,6 +11233,9 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "importBggDetails": {
+            "type": "boolean"
           },
           "state": {
             "$ref": "#/components/schemas/GameState"
@@ -11670,6 +11846,12 @@
       "name": "Badge"
     },
     {
+      "name": "BggLookup"
+    },
+    {
+      "name": "Game"
+    },
+    {
       "name": "ChangeDetection"
     },
     {
@@ -11680,9 +11862,6 @@
     },
     {
       "name": "Dashboard"
-    },
-    {
-      "name": "Game"
     },
     {
       "name": "GameLookup"

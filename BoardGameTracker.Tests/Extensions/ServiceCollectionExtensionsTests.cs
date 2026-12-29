@@ -106,7 +106,7 @@ public class ServiceCollectionExtensionsTests : IDisposable
 
         services.Count(x => x.ServiceType == typeof(IBadgeEvaluator)).Should().Be(15);
         services.Where(x => x.ServiceType == typeof(IBadgeEvaluator)).Select(x => x.ImplementationType).Should().OnlyHaveUniqueItems();
-        services.Count(x => x.ServiceType == typeof(IIntegrationTester)).Should().Be(2);
+        services.Count(x => x.ServiceType == typeof(IIntegrationTester)).Should().Be(3);
         VerifyNoOtherCalls();
     }
 

@@ -4,6 +4,12 @@ import BgtButton from "@/components/BgtButton/BgtButton";
 import type { IntegrationKind, IntegrationStatus } from "@/models/Settings/IntegrationStatus";
 import { IntegrationStatusBadge } from "./IntegrationStatusBadge";
 
+const testHints: Record<IntegrationKind, string> = {
+	bgg: "integrations.test-hint",
+	changeDetection: "integrations.test-hint-change-detection",
+	claude: "integrations.test-hint-claude",
+};
+
 interface Props {
 	integration: IntegrationKind;
 	status: IntegrationStatus | undefined;
@@ -24,9 +30,7 @@ export const IntegrationStatusRow = ({
 	onTest,
 }: Props) => {
 	const { t } = useTranslation("settings");
-	const hint = t(
-		integration === "changeDetection" ? "integrations.test-hint-change-detection" : "integrations.test-hint",
-	);
+	const hint = t(testHints[integration]);
 
 	return (
 		<div className="flex flex-row flex-wrap items-center gap-3 @2xl:flex-nowrap @2xl:justify-end">

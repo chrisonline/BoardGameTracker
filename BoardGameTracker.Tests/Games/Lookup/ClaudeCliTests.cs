@@ -1,9 +1,7 @@
-using BoardGameTracker.Core.Configuration.Interfaces;
 using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Tests.Support;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 using Xunit;
 
 namespace BoardGameTracker.Tests.Games.Lookup;
@@ -11,16 +9,9 @@ namespace BoardGameTracker.Tests.Games.Lookup;
 [Collection(EnvironmentVariablesCollection.Name)]
 public sealed class ClaudeCliTests : IDisposable
 {
-    private static readonly ClaudeCliRequest Request = new("system", "{\"game\":\"Überzwerge\"}", "{}");
+    private static readonly ClaudeCliRequest Request = new("system", "{\"game\":\"Überzwerge\"}", "{}", "token-value", "sonnet");
     private readonly string? _originalPath = Environment.GetEnvironmentVariable("PATH");
     private readonly string _folder = Directory.CreateTempSubdirectory("claude-cli-tests").FullName;
-    private readonly Mock<IEnvironmentProvider> _environmentProviderMock = new();
-
-    public ClaudeCliTests()
-    {
-        _environmentProviderMock.Setup(x => x.ClaudeCodeToken).Returns("token-value");
-        _environmentProviderMock.Setup(x => x.GameLookupModel).Returns("sonnet");
-    }
 
     public void Dispose()
     {
@@ -31,7 +22,7 @@ public sealed class ClaudeCliTests : IDisposable
     [Fact]
     public void CreateStartInfo_ShouldOnlyAllowWebSearch_AndHideTheServerEnvironment()
     {
-        var startInfo = ClaudeCli.CreateStartInfo(Request, "token-value", "sonnet", _folder);
+        var startInfo = ClaudeCli.CreateStartInfo(Request, _folder);
 
         startInfo.FileName.Should().Be("claude");
         startInfo.ArgumentList.Should().ContainInConsecutiveOrder("--tools", "WebSearch", "--allowedTools", "WebSearch", "--permission-mode", "dontAsk");
@@ -95,7 +86,7 @@ public sealed class ClaudeCliTests : IDisposable
         await action.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    private ClaudeCli CreateCli() => new(_environmentProviderMock.Object, NullLogger<ClaudeCli>.Instance);
+    private static ClaudeCli CreateCli() => new(NullLogger<ClaudeCli>.Instance);
 
     private void InstallFakeClaude(string script)
     {

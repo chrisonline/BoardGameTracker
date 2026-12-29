@@ -161,6 +161,7 @@
     "not-found": "Claude hat kein Brettspiel mit diesem Titel gefunden. Ergänze den Verlag oder die Ausgabe.",
     "sign-in-rejected": "Claude hat die Anmeldung abgelehnt. Erstelle mit claude setup-token ein neues Token.",
     "limit-reached": "Dein Claude-Nutzungslimit ist erreicht. Versuche es später noch einmal.",
-    "failed": "Die Suche mit Claude ist fehlgeschlagen. Versuche es noch einmal oder gib die Angaben selbst ein."
+    "failed": "Die Suche mit Claude ist fehlgeschlagen. Versuche es noch einmal oder gib die Angaben selbst ein.",
+    "invalid-model": "Kein gültiger Name für ein Claude-Modell."
   }
 }

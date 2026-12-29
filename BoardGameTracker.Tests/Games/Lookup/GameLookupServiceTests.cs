@@ -3,9 +3,9 @@ using BoardGameTracker.Common;
 using BoardGameTracker.Common.DTOs.Commands;
 using BoardGameTracker.Common.Exceptions;
 using BoardGameTracker.Core.Common;
-using BoardGameTracker.Core.Configuration.Interfaces;
 using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Core.Games.Lookup.Interfaces;
+using BoardGameTracker.Core.Settings.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -17,16 +17,16 @@ public class GameLookupServiceTests
 {
     private readonly Mock<IClaudeCli> _claudeCliMock = new();
     private readonly Mock<IProductImageFinder> _imageFinderMock = new();
-    private readonly Mock<IEnvironmentProvider> _environmentProviderMock = new();
+    private readonly Mock<ISettingsService> _settingsServiceMock = new();
     private readonly Mock<IDateTimeProvider> _dateTimeProviderMock = new();
     private readonly GameLookupService _service;
 
     public GameLookupServiceTests()
     {
-        _environmentProviderMock.Setup(x => x.GameLookupEnabled).Returns(true);
+        _settingsServiceMock.Setup(x => x.GetClaudeSettingsAsync()).ReturnsAsync(("token-value", "opus"));
         _dateTimeProviderMock.Setup(x => x.UtcNow).Returns(new DateTime(2026, 12, 29, 0, 0, 0, DateTimeKind.Utc));
         _imageFinderMock.Setup(x => x.FindAsync(It.IsAny<IReadOnlyCollection<string>>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        _service = new GameLookupService(_claudeCliMock.Object, _imageFinderMock.Object, _environmentProviderMock.Object, _dateTimeProviderMock.Object, NullLogger<GameLookupService>.Instance);
+        _service = new GameLookupService(_claudeCliMock.Object, _imageFinderMock.Object, _settingsServiceMock.Object, _dateTimeProviderMock.Object, NullLogger<GameLookupService>.Instance);
     }
 
     [Fact]
@@ -56,6 +56,7 @@ public class GameLookupServiceTests
         input.RootElement.GetProperty("game").GetString().Should().Be("Cascadia \"Kosmos\"");
         input.RootElement.GetProperty("language").GetString().Should().Be("de-de");
         input.RootElement.GetProperty("baseGame").ValueKind.Should().Be(JsonValueKind.Null);
+        (request.Token, request.Model).Should().Be(("token-value", "opus"));
         using var schema = JsonDocument.Parse(request.JsonSchema);
         schema.RootElement.GetProperty("type").GetString().Should().Be("object");
     }
@@ -120,7 +121,7 @@ public class GameLookupServiceTests
     [Fact]
     public async Task LookupAsync_ShouldNotRunClaude_WhenTheFeatureIsOff()
     {
-        _environmentProviderMock.Setup(x => x.GameLookupEnabled).Returns(false);
+        _settingsServiceMock.Setup(x => x.GetClaudeSettingsAsync()).ReturnsAsync(((string?)null, "sonnet"));
 
         await FluentActions.Awaiting(() => Lookup("X")).Should().ThrowAsync<FeatureDisabledException>();
         _claudeCliMock.VerifyNoOtherCalls();

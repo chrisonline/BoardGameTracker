@@ -64,7 +64,7 @@ describe("Add game page", () => {
 	it("points to Settings → Integrations when the BGG key is missing", () => {
 		renderPage();
 
-		expect(screen.getByText("settings:bgg.status.not-configured")).toBeInTheDocument();
+		expect(screen.getByText("game:new.search.not-configured")).toBeInTheDocument();
 		expect(screen.getByText(/game:new.bgg-missing.description/)).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "game:new.bgg-missing.link" })).toHaveAttribute(
 			"href",
@@ -77,14 +77,14 @@ describe("Add game page", () => {
 		mocks.settings = { bggStatus: { isConfigured: true } };
 		renderPage();
 
-		expect(screen.queryByText("settings:bgg.status.not-configured")).not.toBeInTheDocument();
+		expect(screen.queryByText("game:new.search.not-configured")).not.toBeInTheDocument();
 	});
 
 	it("hides the banner while the settings load", () => {
 		mocks.settings = undefined;
 		renderPage();
 
-		expect(screen.queryByText("settings:bgg.status.not-configured")).not.toBeInTheDocument();
+		expect(screen.queryByText("game:new.search.not-configured")).not.toBeInTheDocument();
 	});
 
 	it("warns admins before a sync when BGG rejects the saved key", async () => {
@@ -102,20 +102,23 @@ describe("Add game page", () => {
 		);
 	});
 
-	it("offers the lookup only when it is set up", async () => {
+	it("offers the search with a Claude token alone", async () => {
 		const user = userEvent.setup();
 		mocks.settings = { bggStatus: { isConfigured: false }, gameLookupEnabled: true };
 		renderPage();
 
-		await user.click(screen.getByText("game:new.lookup.title"));
+		expect(screen.getByText("game:new.search.subtext-claude")).toBeInTheDocument();
+		expect(screen.queryByText("game:new.search.not-configured")).not.toBeInTheDocument();
+		await user.click(screen.getByText("game:new.search.title"));
 
 		expect(mocks.navigate).toHaveBeenCalledWith({ to: "/games/lookup" });
 	});
 
-	it("hides the lookup when it is not set up", () => {
+	it("names both sources when both are set up", () => {
+		mocks.settings = { bggStatus: { isConfigured: true }, gameLookupEnabled: true };
 		renderPage();
 
-		expect(screen.queryByText("game:new.lookup.title")).not.toBeInTheDocument();
+		expect(screen.getByText("game:new.search.subtext-both")).toBeInTheDocument();
 	});
 
 	it("stays quiet when the BGG connection works", async () => {

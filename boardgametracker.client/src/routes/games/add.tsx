@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import Database from "@/assets/icons/database.svg?react";
 import Keyboard from "@/assets/icons/keyboard.svg?react";
 import MagnifyingGlass from "@/assets/icons/magnifying-glass.svg?react";
-import Sparkles from "@/assets/icons/sparkles.svg?react";
 import BgtBigButton from "@/components/BgtButton/BgtBigButton";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
 import { BgtPage } from "@/components/BgtLayout/BgtPage";
@@ -31,6 +30,10 @@ function RouteComponent() {
 	const { canManageSettings } = usePermissions();
 
 	const bggEnabled = settings?.bggStatus?.isConfigured ?? false;
+	const claudeEnabled = settings?.gameLookupEnabled ?? false;
+	const searchEnabled = bggEnabled || claudeEnabled;
+	const singleSource = claudeEnabled ? "claude" : "bgg";
+	const searchSource = bggEnabled && claudeEnabled ? "both" : singleSource;
 	const { data: integrationStatuses } = useQuery({
 		...getIntegrationStatuses(),
 		enabled: bggEnabled && canManageSettings,
@@ -44,10 +47,10 @@ function RouteComponent() {
 				<BgtCard className="w-full max-w-xl">
 					<p className="text-cancel mb-4">{t("game:new.description")}</p>
 					<div className="flex flex-col gap-4">
-						{settings && !bggEnabled && (
+						{settings && !searchEnabled && (
 							<BgtStatus
 								variant="warning"
-								title={t("settings:bgg.status.not-configured")}
+								title={t("game:new.search.not-configured")}
 								description={
 									<>
 										{t("game:new.bgg-missing.description")}{" "}
@@ -83,20 +86,12 @@ function RouteComponent() {
 						)}
 
 						<BgtBigButton
-							title={t("game:new.bgg-title")}
-							subText={t("game:new.bgg-subtext")}
+							title={t("game:new.search.title")}
+							subText={t(`game:new.search.subtext-${searchSource}`)}
 							icon={MagnifyingGlass}
-							onClick={() => navigate({ to: "/games/bgg" })}
-							disabled={!bggEnabled}
+							onClick={() => navigate({ to: "/games/lookup" })}
+							disabled={!searchEnabled}
 						/>
-						{settings?.gameLookupEnabled && (
-							<BgtBigButton
-								title={t("game:new.lookup.title")}
-								subText={t("game:new.lookup.subtext")}
-								icon={Sparkles}
-								onClick={() => navigate({ to: "/games/lookup" })}
-							/>
-						)}
 						<BgtBigButton
 							title={t("game:new.manual-title")}
 							subText={t("game:new.manual-subtext")}

@@ -1,6 +1,7 @@
 using System.Text;
 using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Core.Games.Lookup.Interfaces;
+using BoardGameTracker.Core.Images;
 using BoardGameTracker.Core.Images.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -28,8 +29,8 @@ public class ProductImageFinderTests
         Page("https://c.example.com/", "https://cdn.example.com/a.jpg");
         Image("https://cdn.example.com/a.jpg", [1]);
         Image("https://cdn.example.com/b.jpg", [2]);
-        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 1 })).Returns([9]);
-        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 2 })).Returns((byte[]?)null);
+        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 1 })).Returns(new EncodedCover([9], 600, 600));
+        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 2 })).Returns((EncodedCover?)null);
 
         var result = await _finder.FindAsync(["https://a.example.com/", "https://b.example.com/", "https://c.example.com/", "https://down.example.com/"], TestContext.Current.CancellationToken);
 
@@ -40,19 +41,50 @@ public class ProductImageFinderTests
     [Fact]
     public async Task FindAsync_ShouldLimitThePagesAndImages()
     {
-        var pages = Enumerable.Range(1, 12).Select(i => $"https://s{i}.example.com/").ToList();
+        var pages = Enumerable.Range(1, 20).Select(i => $"https://s{i}.example.com/").ToList();
         foreach (var page in pages)
         {
             Page(page, $"{page}cover.jpg");
             Image($"{page}cover.jpg", [1]);
         }
 
-        _imageServiceMock.Setup(x => x.EncodeCover(It.IsAny<byte[]>())).Returns([9]);
+        _imageServiceMock.Setup(x => x.EncodeCover(It.IsAny<byte[]>())).Returns(new EncodedCover([9], 600, 600));
 
         var result = await _finder.FindAsync(pages, TestContext.Current.CancellationToken);
 
         result.Should().HaveCount(ProductImageFinder.MaxImages);
         _webClientMock.Verify(x => x.GetAsync(It.IsAny<string>(), "text/", ProductImageFinder.MaxPageBytes, It.IsAny<CancellationToken>()), Times.Exactly(ProductImageFinder.MaxPages));
+    }
+
+    [Fact]
+    public async Task FindAsync_ShouldPutPicturesShapedLikeABoxFirst()
+    {
+        (int Width, int Height)[] sizes = [(1024, 683), (100, 100), (600, 600), (1024, 400), (498, 600)];
+        var pages = sizes.Select((_, i) => $"https://s{i}.example.com/").ToList();
+        for (var i = 0; i < sizes.Length; i++)
+        {
+            var content = new[] { (byte)i };
+            Page(pages[i], $"{pages[i]}cover.jpg");
+            Image($"{pages[i]}cover.jpg", content);
+            _imageServiceMock.Setup(x => x.EncodeCover(content)).Returns(new EncodedCover(content, sizes[i].Width, sizes[i].Height));
+        }
+
+        var result = await _finder.FindAsync(pages, TestContext.Current.CancellationToken);
+
+        result.Select(cover => cover[0]).Should().Equal(2, 4, 0, 1, 3);
+    }
+
+    [Fact]
+    public async Task LoadAsync_ShouldKeepTheOrder_AndSkipPicturesThatFail()
+    {
+        Image("https://cdn.example.com/a.jpg", [1]);
+        Image("https://cdn.example.com/b.jpg", [2]);
+        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 1 })).Returns(new EncodedCover([8], 1000, 200));
+        _imageServiceMock.Setup(x => x.EncodeCover(new byte[] { 2 })).Returns(new EncodedCover([9], 600, 600));
+
+        var result = await _finder.LoadAsync(["https://cdn.example.com/a.jpg", "https://cdn.example.com/x.jpg", "https://cdn.example.com/b.jpg"], TestContext.Current.CancellationToken);
+
+        result.Select(cover => cover[0]).Should().Equal(8, 9);
     }
 
     private void Page(string url, string image) =>

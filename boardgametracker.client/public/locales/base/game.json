@@ -23,10 +23,8 @@
     "required": "Date is required"
   },
   "bgg": {
-    "label": "BGG id",
     "placeholder": "BoardGameGeek game id",
-    "required": "BGG id is required",
-    "external-page": "Open BoardGameGeek website"
+    "required": "BGG id is required"
   },
   "links": {
     "title": "Links"
@@ -99,9 +97,6 @@
     "description": "Choose how to add a game.",
     "save": "Add game",
     "title": "Add game",
-    "bgg-title": "Add one game from BGG",
-    "bgg-subtext": "Import game data from BoardGameGeek",
-    "bgg-description": "Enter required fields to import a game from BoardGameGeek",
     "manual-title": "Manual input",
     "manual-subtext": "Type in the details yourself",
     "bgg-import-title": "Import BGG collection",
@@ -136,15 +131,12 @@
       }
     },
     "bgg-missing": {
-      "description": "To search and import games from BoardGameGeek, add a BGG API key in Settings → Integrations or set the BGG_API_KEY environment variable.",
+      "description": "Add a BGG API key or a Claude token in Settings → Integrations to search for games.",
       "link": "Open Settings → Integrations"
     },
     "lookup": {
-      "title": "Find details with Claude",
-      "subtext": "Claude searches the web for the facts and a picture",
       "description": "Enter the title. Adding the publisher or edition helps to find the right version.",
       "placeholder": "e.g. Cascadia, Kosmos",
-      "search": "Find details",
       "searching": "Claude is searching the web. This usually takes up to a minute.",
       "check-title": "Check the details",
       "check": "Claude found these details on the web. Check them before you add the game.",
@@ -156,6 +148,35 @@
       "pending": "Removing the background…",
       "unchanged": "No white background found, the picture stays as it is.",
       "failed": "The background could not be removed, the picture stays as it is."
+    },
+    "search": {
+      "title": "Search for a game",
+      "subtext-bgg": "Details and covers from BoardGameGeek",
+      "subtext-claude": "Claude searches the web for details and covers",
+      "subtext-both": "Details and covers from BoardGameGeek and Claude, mixed as you like",
+      "not-configured": "Game search not configured",
+      "only-claude": "Not in the list? Search with Claude only",
+      "expansion-hint": "The expansion is added to its base game. If the base game is missing, it is added too.",
+      "description": "Search by name and pick the game from the list. A BGG id or a link to BoardGameGeek works too.",
+      "placeholder": "e.g. Catan",
+      "button": "Search",
+      "searching": "Searching BoardGameGeek…",
+      "empty": "Nothing found on BoardGameGeek. Check the spelling or try another title.",
+      "results": "Search results",
+      "expansion": "Expansion",
+      "failed": "The BoardGameGeek search failed"
+    },
+    "sources": {
+      "bgg": "BGG",
+      "claude": "Claude",
+      "pending": "Claude is still looking for more covers and texts. You can carry on already.",
+      "check": "Check the details before you add the game.",
+      "covers-bgg": "Covers from BoardGameGeek",
+      "covers-claude": "Covers from Claude",
+      "details": "Game facts",
+      "description": "Description",
+      "heading": "Where should the information come from?",
+      "title": "Title"
     }
   },
   "price": {

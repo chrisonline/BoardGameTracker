@@ -1,5 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { noop } from "@tanstack/react-query";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import BgtButton from "@/components/BgtButton/BgtButton";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
@@ -11,7 +12,6 @@ import { useAppForm } from "@/hooks/form";
 import { useStorageActions } from "@/hooks/useStorage";
 import { type Game, type GamePrice, StorageItemType } from "@/models";
 import { type CreateGame, CreateGameSchema } from "@/models/Games/CreateGame";
-import type { GameLookup } from "@/models/Games/GameLookup";
 import { GameState } from "@/models/Games/GameState";
 import { toInputDate } from "@/utils/dateUtils";
 import { handleFormSubmit } from "@/utils/formUtils";
@@ -21,7 +21,9 @@ import { zodValidator } from "@/utils/zodValidator";
 import { useBack } from "../../-hooks/useBack";
 import { useGameForm } from "../-hooks/useGameForm";
 import { useImageUpload } from "../-hooks/useImageUpload";
+import { toCoverFiles } from "../-utils/coverFiles";
 import { gameFormOpts } from "../-utils/gameFormOpts";
+import type { GameSources } from "../-utils/gameSources";
 import { CoverBackgroundSwitch } from "./CoverBackgroundSwitch";
 import { CoverPicker } from "./CoverPicker";
 import { GameFormBasicFields } from "./GameFormBasicFields";
@@ -30,14 +32,14 @@ import { GameFormLinkFields } from "./GameFormLinkFields";
 import { GameFormPlayerFields } from "./GameFormPlayerFields";
 import { GameFormTimeFields } from "./GameFormTimeFields";
 import { GameFormUpdateFields } from "./GameFormUpdateFields";
+import { GameSourcePicker } from "./GameSourcePicker";
 
 interface Props {
 	onClick: (data: CreateGame) => Promise<Game>;
 	buttonText: string;
 	disabled: boolean;
 	game?: Game;
-	prefill?: GameLookup;
-	covers?: File[];
+	sources?: GameSources;
 	hint?: string;
 	livePrice?: GamePrice;
 	title: string;
@@ -45,12 +47,27 @@ interface Props {
 }
 
 export const GameForm = (props: Props) => {
-	const { onClick, buttonText, disabled, game, prefill, covers = [], hint, livePrice, title, backTo } = props;
+	const { onClick, buttonText, disabled, game, sources, hint, livePrice, title, backTo } = props;
 	const { settings } = useGameForm();
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
-	const { original, poster, setPoster, uploadPoster, background } = useImageUpload(game?.image, covers[0]);
+	const bgg = sources?.bgg;
+	const claude = sources?.claude;
+	const bggCovers = useMemo(() => toCoverFiles(bgg?.images ?? [], "bgg"), [bgg]);
+	const claudeCovers = useMemo(() => toCoverFiles(claude?.images ?? [], "claude"), [claude]);
+	const { original, poster, setPoster, uploadPoster, background } = useImageUpload(
+		game?.image,
+		bggCovers[0] ?? claudeCovers[0],
+	);
+	const prefill = bgg ?? claude;
 	const details = game ?? prefill;
+
+	useEffect(() => {
+		if (bggCovers.length === 0 && claudeCovers.length > 0) {
+			setPoster(claudeCovers[0]);
+		}
+	}, [bggCovers, claudeCovers, setPoster]);
+
 	const { assignStorage } = useStorageActions();
 	const currentPlace = game ? placeOf(game) : null;
 	const keyOf = (place: StoragePlace | null) => (place ? placeKey(place) : "");
@@ -60,6 +77,7 @@ export const GameForm = (props: Props) => {
 		defaultValues: {
 			id: game?.id ?? undefined,
 			title: details?.title ?? "",
+			importBggDetails: false,
 			hasScoring: game?.hasScoring ?? true,
 			hasCoopMode: game?.hasCoopMode ?? false,
 			coopByDefault: game?.coopByDefault ?? false,
@@ -71,14 +89,14 @@ export const GameForm = (props: Props) => {
 			maxPlayTime: details?.maxPlayTime ?? undefined,
 			minPlayTime: details?.minPlayTime ?? undefined,
 			minAge: details?.minAge ?? undefined,
-			bggId: game?.bggId ?? undefined,
+			bggId: details?.bggId ?? undefined,
 			buyingPrice: game?.buyingPrice ?? undefined,
 			additionDate: toInputDate(game?.additionDate ?? undefined, true),
 			image: game?.image ?? null,
 			changeDetectionWatchId: game?.changeDetectionWatchId ?? "",
 			language: game?.language ?? LANGUAGE_NONE,
-			rating: game?.rating ?? undefined,
-			weight: game?.weight ?? undefined,
+			rating: details?.rating ?? undefined,
+			weight: details?.weight ?? undefined,
 			soldPrice: game?.soldPrice ?? undefined,
 			storage: currentPlace,
 		},
@@ -86,6 +104,7 @@ export const GameForm = (props: Props) => {
 			const validatedData = CreateGameSchema.parse({
 				...value,
 				coopByDefault: value.hasCoopMode && value.coopByDefault,
+				importBggDetails: !!bgg && value.bggId === bgg.bggId,
 			});
 			validatedData.image = await uploadPoster();
 			const saved = await onClick(validatedData);
@@ -121,10 +140,27 @@ export const GameForm = (props: Props) => {
 								</div>
 							</div>
 
-							{covers.length > 1 && (
-								<CoverPicker covers={covers} selected={original} onSelect={setPoster} disabled={disabled} />
+							{bggCovers.length + claudeCovers.length > 1 && (
+								<>
+									<CoverPicker
+										label={t("new.sources.covers-bgg")}
+										covers={bggCovers}
+										selected={original}
+										onSelect={setPoster}
+										disabled={disabled}
+									/>
+									<CoverPicker
+										label={t("new.sources.covers-claude")}
+										covers={claudeCovers}
+										selected={original}
+										onSelect={setPoster}
+										disabled={disabled}
+									/>
+								</>
 							)}
 							{background && <CoverBackgroundSwitch background={background} disabled={disabled} />}
+
+							{sources && <GameSourcePicker form={form} disabled={disabled} sources={sources} />}
 
 							<div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-3">
 								<GameFormPlayerFields

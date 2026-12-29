@@ -563,8 +563,10 @@ public class ImageServiceTests : IDisposable
     [Fact]
     public void EncodeCover_ShouldKeepTheWholePicture_WithoutSaving()
     {
-        using var cover = SKBitmap.Decode(_imageService.EncodeCover(CreateBitmapBytes(3000, 1500)));
+        var encoded = _imageService.EncodeCover(CreateBitmapBytes(3000, 1500))!;
 
+        using var cover = SKBitmap.Decode(encoded.Content);
+        (encoded.Width, encoded.Height).Should().Be((1024, 512));
         (cover.Width, cover.Height).Should().Be((1024, 512));
         VerifyNoOtherCalls();
     }

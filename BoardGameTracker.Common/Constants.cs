@@ -164,6 +164,7 @@ public static class Constants
         public const string GameLookupSignInRejected = "error.game-lookup.sign-in-rejected";
         public const string GameLookupLimitReached = "error.game-lookup.limit-reached";
         public const string GameLookupFailed = "error.game-lookup.failed";
+        public const string GameLookupInvalidModel = "error.game-lookup.invalid-model";
         public const string SettingsInvalidPublicUrl = "error.settings.invalid-public-url";
         public const string AdminPasswordRejected = "error.maintenance.admin-password-rejected";
     }
@@ -172,6 +173,14 @@ public static class Constants
     {
         public const string ApiKey = "bgg_api_key";
         public const string EnvApiKeyName = "BGG_API_KEY";
+    }
+
+    public static class ClaudeConfig
+    {
+        public const string Token = "claude_code_oauth_token";
+        public const string EnvTokenName = "CLAUDE_CODE_OAUTH_TOKEN";
+        public const string Model = "game_lookup_model";
+        public const string DefaultModel = "sonnet";
     }
 
     public static class ChangeDetectionConfig

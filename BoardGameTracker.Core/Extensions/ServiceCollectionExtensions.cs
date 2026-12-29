@@ -78,12 +78,14 @@ public static class ServiceCollectionExtensions
         serviceCollection.AddScoped<IChangeDetectionClient, ChangeDetectionClient>();
         serviceCollection.AddScoped<IIntegrationTester, BggConnectionTester>();
         serviceCollection.AddScoped<IIntegrationTester, ChangeDetectionConnectionTester>();
+        serviceCollection.AddScoped<IIntegrationTester, ClaudeConnectionTester>();
         serviceCollection.AddScoped<IIntegrationStatusService, IntegrationStatusService>();
         serviceCollection.AddScoped<IBggImportService, BggImportService>();
         serviceCollection.AddSingleton<IClaudeCli, ClaudeCli>();
         serviceCollection.AddScoped<IPublicWebClient, PublicWebClient>();
         serviceCollection.AddScoped<IProductImageFinder, ProductImageFinder>();
         serviceCollection.AddScoped<IGameLookupService, GameLookupService>();
+        serviceCollection.AddScoped<IBggLookupService, BggLookupService>();
         serviceCollection.AddScoped<IGameChartService, GameChartService>();
         serviceCollection.AddScoped<IShameService, ShameService>();
         serviceCollection.AddScoped<IImageService, ImageService>();

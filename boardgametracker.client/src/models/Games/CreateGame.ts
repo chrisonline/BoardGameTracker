@@ -62,6 +62,7 @@ export const CreateGameSchema = z.object({
 		.string()
 		.optional()
 		.transform((value) => (!value || value === LANGUAGE_NONE ? null : value)),
+	importBggDetails: z.boolean().optional(),
 	hasScoring: z.boolean(),
 	hasCoopMode: z.boolean(),
 	coopByDefault: z.boolean(),

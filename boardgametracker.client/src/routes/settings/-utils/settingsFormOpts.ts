@@ -14,6 +14,8 @@ export const settingsFormOpts = formOptions({
 		publicUrl: "",
 		gameNightsEnabled: false,
 		rsvpAuthenticationEnabled: false,
+		gameLookupModel: "",
+		claudeToken: null as string | null,
 		bggApiKey: null as string | null,
 		changeDetectionBaseUrl: "",
 		changeDetectionApiKey: null as string | null,

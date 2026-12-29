@@ -21,6 +21,9 @@ export interface Settings {
 	emailEnabled: boolean;
 	ragEnabled: boolean;
 	gameLookupEnabled: boolean;
+	gameLookupModel: string;
+	claudeStatus: BggConfigStatus;
+	claudeToken: string | null;
 	bggStatus: BggConfigStatus;
 	bggApiKey: string | null;
 	changeDetectionStatus: ChangeDetectionConfigStatus;
@@ -79,6 +82,13 @@ export const SettingsSchema = z.object({
 		}),
 	gameNightsEnabled: z.boolean(),
 	rsvpAuthenticationEnabled: z.boolean(),
+	gameLookupModel: z
+		.string()
+		.trim()
+		.refine((value) => value === "" || /^[A-Za-z0-9][A-Za-z0-9._:[\]-]{0,99}$/.test(value), {
+			message: "settings:claude.model.invalid",
+		}),
+	claudeToken: z.string().nullable(),
 	bggApiKey: z.string().nullable(),
 	changeDetectionBaseUrl: z
 		.string()

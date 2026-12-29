@@ -36,7 +36,7 @@ services:
       # - TRUSTED_PROXIES=
       - TZ=${TZ:-UTC}
       - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN:-}
-      - GAME_LOOKUP_MODEL=${GAME_LOOKUP_MODEL:-sonnet}
+      - GAME_LOOKUP_MODEL=${GAME_LOOKUP_MODEL:-}
       - RAG_ENABLED=${RAG_ENABLED:-false}
       - AI_BASE_URL=${AI_BASE_URL:-http://ollama:11434}
       - AI_CHAT_MODEL=${AI_CHAT_MODEL:-qwen3:4b}
