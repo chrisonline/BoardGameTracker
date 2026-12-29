@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
-import { pick } from "../support/gamesPage";
+import { openFilters, pick } from "../support/gamesPage";
 import { phone, settled, smallPhone } from "../support/phone";
 import { expected, games, players } from "../support/seedData";
 
@@ -165,24 +165,16 @@ test("log session refuses a session without a game", async ({ page }) => {
 	await expect(page).toHaveURL("/sessions/new");
 });
 
-test("the games filters fold open and closed", async ({ page }) => {
+test("the games filters open as a sheet", async ({ page }) => {
 	await page.goto("/games");
 	await settled(page);
-	const panel = page.locator("#games-filters");
-	const height = async () => (await panel.boundingBox())?.height ?? 0;
 
-	await expect(panel).toHaveAttribute("inert");
-	await expect.poll(height).toBe(0);
-
-	await page.getByRole("button", { name: "Filters" }).click();
-	await expect(panel).not.toHaveAttribute("inert");
-	await expect.poll(height).toBeGreaterThan(100);
+	const panel = await openFilters(page);
 	await pick(page, "State", "Wanted");
-	await expect(page.getByText(`${expected.wantedCount} games`)).toBeVisible();
+	await panel.getByRole("button", { name: `Show ${expected.wantedCount} games` }).click();
 
-	await page.getByRole("button", { name: "Hide filters" }).click();
-	await expect(panel).toHaveAttribute("inert");
-	await expect.poll(height).toBe(0);
+	await expect(panel).toBeHidden();
+	await expect(page.getByText(`${expected.wantedCount} games`)).toBeVisible();
 	await expect(page.getByRole("button", { name: "Filters · 1" })).toBeVisible();
 });
 

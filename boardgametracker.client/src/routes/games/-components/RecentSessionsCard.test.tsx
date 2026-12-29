@@ -18,12 +18,17 @@ vi.mock("@/routes/-hooks/usePlayerById", () => ({
 	}),
 }));
 
-const session = (id: number, playerSessions: { playerId: number; won: boolean; score: number | null }[]) =>
+const session = (
+	id: number,
+	playerSessions: { playerId: number; won: boolean; score: number | null }[],
+	expansions: string[] = [],
+) =>
 	({
 		id,
 		start: new Date(2026, 9, 5, 20, 0),
 		minutes: 80,
 		playerSessions,
+		expansions: expansions.map((title, index) => ({ id: index + 1, title })),
 	}) as unknown as Session;
 
 describe("RecentSessionsCard", () => {
@@ -47,6 +52,18 @@ describe("RecentSessionsCard", () => {
 		expect(row).toHaveTextContent("20");
 		expect(row).not.toHaveTextContent("Mikhaël");
 		expect(row).toHaveTextContent("common:player · short-duration.hours-minutes");
+	});
+
+	it("shows that a session was played with expansions", () => {
+		renderWithTheme(
+			<RecentSessionsCard
+				gameId={3}
+				dateFormat="yy-MM-dd"
+				sessions={[session(1, [], ["Seafarers"]), session(2, [])]}
+			/>,
+		);
+
+		expect(screen.getAllByText("common:with-expansions")).toHaveLength(1);
 	});
 
 	it("leaves out the score for a game without scoring", () => {

@@ -1,5 +1,5 @@
 import { expect, test } from "../support/fixtures";
-import { expectGames, gameLinks, inTitleOrder, openGames, pick } from "../support/gamesPage";
+import { expectGames, gameLinks, inTitleOrder, openGames, pick, pickFilter } from "../support/gamesPage";
 import { games, sessions } from "../support/seedData";
 
 type Game = (typeof games)[number];
@@ -48,7 +48,7 @@ test.describe("filters", () => {
 		{ combobox: "Age", option: "13+", titles: titlesOf(({ minAge }) => minAge !== null && minAge >= 13) },
 	]) {
 		test(`filters on ${combobox} ${option}`, async ({ page }) => {
-			await pick(page, combobox, option);
+			await pickFilter(page, combobox, option);
 
 			await expectGames(page, titles);
 			await expect(page.getByRole("button", { name: `Remove filter ${combobox}: ${option}` })).toBeVisible();
@@ -59,8 +59,8 @@ test.describe("filters", () => {
 		const mediumAndShort = titlesOf((game) => game.weight >= 2 && game.weight <= 3 && game.maxPlayTime <= 60);
 		const short = titlesOf((game) => game.maxPlayTime <= 60);
 
-		await pick(page, "Weight", "Medium (2 - 3)");
-		await pick(page, "Play time", "≤ 60 min");
+		await pickFilter(page, "Weight", "Medium (2 - 3)");
+		await pickFilter(page, "Play time", "≤ 60 min");
 		await expectGames(page, mediumAndShort);
 
 		await page.getByRole("button", { name: "Remove filter Weight: Medium (2 - 3)" }).click();
@@ -84,7 +84,7 @@ test.describe("filters", () => {
 	});
 
 	test("keeps a filter in the address so a reload still applies it", async ({ page }) => {
-		await pick(page, "State", "Wanted");
+		await pickFilter(page, "State", "Wanted");
 		await expect(page).toHaveURL(/state=wanted/);
 
 		await page.reload();

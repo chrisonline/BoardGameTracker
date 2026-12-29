@@ -1,11 +1,11 @@
-import { cx } from "class-variance-authority";
-import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "@/assets/icons/x.svg?react";
 import { BgtSimpleSelect } from "@/components/BgtForm/BgtSimpleSelect";
+import { useCategories } from "@/hooks/useCategories";
 import { type BgtSelectItem, type Game, GameState } from "@/models";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { COMMON_LANGUAGE_CODES, getLanguageName, LANGUAGE_INDEPENDENT, LANGUAGE_NONE } from "@/utils/languageUtils";
+import { FilterChoice } from "./FilterChoice";
 
 export type WeightBucket = "light" | "medium" | "heavy";
 export type AgeBucket = "0-6" | "7-9" | "10-12" | "13plus";
@@ -92,8 +92,7 @@ export type ActiveFilterKey =
 	| "state"
 	| "language"
 	| "inStock"
-	| "storage"
-	| "type";
+	| "storage";
 
 const languageLabel = (t: (key: string) => string, language: string, uiLanguage: string) => {
 	if (language === LANGUAGE_NONE) return t("game:language.none");
@@ -109,9 +108,10 @@ interface ActiveFilterChipsProps {
 
 export const ActiveFilterChips = ({ search, storageName, onRemove }: ActiveFilterChipsProps) => {
 	const { t, i18n } = useTranslation(["games", "game"]);
+	const { categoryName } = useCategories();
 
 	const chips: { key: ActiveFilterKey; name?: string; value?: string }[] = [
-		{ key: "category", name: t("games:filters.category"), value: search.category },
+		{ key: "category", name: t("games:filters.category"), value: search.category && categoryName(search.category) },
 		{ key: "designer", name: t("games:filters.designer"), value: search.designer },
 		{ key: "publisher", name: t("games:filters.publisher"), value: search.publisher },
 		{
@@ -142,7 +142,6 @@ export const ActiveFilterChips = ({ search, storageName, onRemove }: ActiveFilte
 		},
 		{ key: "inStock", value: search.inStock ? t("games:filters.in-stock-only") : undefined },
 		{ key: "storage", name: t("games:filters.storage.label"), value: search.storage && storageName },
-		{ key: "type", name: t("games:filters.type.label"), value: search.type && t(`games:filters.type.${search.type}`) },
 	];
 
 	return (
@@ -169,144 +168,94 @@ export const ActiveFilterChips = ({ search, storageName, onRemove }: ActiveFilte
 };
 
 interface Props {
-	categories: string[];
+	categoryItems: BgtSelectItem[];
 	designers: string[];
 	publishers: string[];
 	storageItems: BgtSelectItem[];
-	showType: boolean;
 	search: GamesFilterSearch;
 	onChange: (partial: Partial<GamesFilterSearch>) => void;
 }
 
+const nameItems = (names: string[]) => names.map((name) => ({ value: name, label: name }));
+
 export const GamesFilters = (props: Props) => {
-	const { categories, designers, publishers, storageItems, showType, search, onChange } = props;
+	const { categoryItems, designers, publishers, storageItems, search, onChange } = props;
 	const { t, i18n } = useTranslation(["games", "game"]);
 
-	const withAny = (items: BgtSelectItem[]): BgtSelectItem[] => [
-		{ value: ANY, label: t("games:filters.any") },
-		...items,
-	];
-
-	const categoryItems = withAny(categories.map((name) => ({ value: name, label: name })));
-	const playerItems = withAny(
-		PLAYER_COUNTS.map((c) => ({ value: c, label: t("games:filters.player-count-value", { count: c }) })),
-	);
-	const playTimeItems = withAny(
-		PLAY_TIMES.map((m) => ({ value: m, label: t("games:filters.play-time-value", { count: m }) })),
-	);
-	const weightItems = withAny(WEIGHTS.map((w) => ({ value: w, label: t(`games:filters.weight-${w}`) })));
-	const ageItems = withAny(AGES.map((a) => ({ value: a, label: t(`games:filters.age-${a}`) })));
-	const stateItems = withAny(
-		Object.values(GameState).map((value) => ({ value, label: t(getItemStateTranslationKey(value, false)) })),
-	);
-	const languageItems = withAny(
-		[LANGUAGE_NONE, LANGUAGE_INDEPENDENT, ...COMMON_LANGUAGE_CODES].map((code) => ({
-			value: code,
-			label: languageLabel(t, code, i18n.language),
-		})),
-	);
-
-	const typeItems = (["base", "expansions", "any"] as const).map((value) => ({
+	const stateItems = Object.values(GameState).map((value) => ({
 		value,
-		label: t(`games:filters.type.${value}`),
+		label: t(getItemStateTranslationKey(value, false)),
+	}));
+	const languageItems = [LANGUAGE_NONE, LANGUAGE_INDEPENDENT, ...COMMON_LANGUAGE_CODES].map((code) => ({
+		value: code,
+		label: languageLabel(t, code, i18n.language),
 	}));
 
 	const select = (
-		placeholder: string,
-		value: string | number | undefined,
+		key: "category" | "designer" | "publisher" | "state" | "language" | "storage",
+		label: string,
 		items: BgtSelectItem[],
-		onValue: (value: string | number | undefined) => void,
-		hasSearch = false,
 	) => (
 		<BgtSimpleSelect
 			className="w-full"
-			placeholder={placeholder}
-			valuePrefix={placeholder}
-			value={value ?? null}
-			items={items}
-			hasSearch={hasSearch}
-			onValueChange={(next) => onValue(next === ANY ? undefined : next)}
+			label={label}
+			value={search[key] ?? ANY}
+			items={[{ value: ANY, label: t("games:filters.any") }, ...items]}
+			hasSearch={key !== "state"}
+			onValueChange={(next) => onChange({ [key]: next === ANY ? undefined : String(next) })}
 		/>
 	);
 
+	const group = "flex min-w-0 flex-col gap-3 border-t border-card-border pt-4 first:border-t-0 first:pt-0";
+	const heading = "float-left mb-1 w-full text-xs font-bold uppercase tracking-wider text-stat-title";
+
 	return (
-		<div className="flex flex-col gap-2">
-			<fieldset
-				aria-label={t("games:filters.group-game")}
-				className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 min-w-0"
-			>
-				{select(
-					t("games:filters.category"),
-					search.category,
-					categoryItems,
-					(value) => onChange({ category: value === undefined ? undefined : String(value) }),
-					true,
-				)}
-				{(
-					[
-						["designer", designers],
-						["publisher", publishers],
-					] as const
-				).map(([key, names]) => (
-					<Fragment key={key}>
-						{select(
-							t(`games:filters.${key}`),
-							search[key],
-							withAny(names.map((name) => ({ value: name, label: name }))),
-							(value) => onChange({ [key]: value === undefined ? undefined : String(value) }),
-							true,
-						)}
-					</Fragment>
-				))}
-				{select(t("games:filters.player-count"), search.players, playerItems, (value) =>
-					onChange({ players: value === undefined ? undefined : Number(value) }),
-				)}
-				{select(t("games:filters.play-time"), search.playTime, playTimeItems, (value) =>
-					onChange({ playTime: value === undefined ? undefined : Number(value) }),
-				)}
-				{select(t("games:filters.weight"), search.weight, weightItems, (value) =>
-					onChange({ weight: value as WeightBucket | undefined }),
-				)}
-				{select(t("games:filters.age"), search.age, ageItems, (value) =>
-					onChange({ age: value as AgeBucket | undefined }),
-				)}
+		<div className="flex flex-col gap-5">
+			<fieldset className={group}>
+				<legend className={heading}>{t("games:filters.group-game")}</legend>
+				{select("category", t("games:filters.category"), categoryItems)}
+				{select("designer", t("games:filters.designer"), nameItems(designers))}
+				{select("publisher", t("games:filters.publisher"), nameItems(publishers))}
 			</fieldset>
-			<fieldset
-				aria-label={t("games:filters.group-copy")}
-				className={cx(
-					"grid gap-2 min-w-0",
-					showType
-						? "grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)]"
-						: "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]",
-				)}
-			>
-				{select(t("games:columns.state"), search.state, stateItems, (value) =>
-					onChange({ state: value as GameState | undefined }),
-				)}
-				{select(
-					t("games:columns.language"),
-					search.language,
-					languageItems,
-					(value) => onChange({ language: value === undefined ? undefined : String(value) }),
-					true,
-				)}
-				{select(
-					t("games:filters.storage.label"),
-					search.storage,
-					withAny(storageItems),
-					(value) => onChange({ storage: value === undefined ? undefined : String(value) }),
-					true,
-				)}
-				{showType && (
-					<BgtSimpleSelect
-						className="w-full"
-						aria-label={t("games:filters.type.label")}
-						valuePrefix={t("games:filters.type.label")}
-						value={search.type ?? "base"}
-						items={typeItems}
-						onValueChange={(next) => onChange({ type: next === "base" ? undefined : (next as GameType) })}
-					/>
-				)}
+			<fieldset className={group}>
+				<legend className={heading}>{t("games:filters.group-table")}</legend>
+				<FilterChoice
+					label={t("games:filters.player-count")}
+					value={search.players}
+					options={PLAYER_COUNTS.map((count) => ({
+						value: count,
+						label: String(count),
+						name: t("games:filters.player-count-value", { count }),
+					}))}
+					onChange={(players) => onChange({ players })}
+				/>
+				<FilterChoice
+					label={t("games:filters.play-time")}
+					value={search.playTime}
+					options={PLAY_TIMES.map((count) => ({
+						value: count,
+						label: t("games:filters.play-time-value", { count }),
+					}))}
+					onChange={(playTime) => onChange({ playTime })}
+				/>
+				<FilterChoice
+					label={t("games:filters.age")}
+					value={search.age}
+					options={AGES.map((value) => ({ value, label: t(`games:filters.age-${value}`) }))}
+					onChange={(age) => onChange({ age })}
+				/>
+				<FilterChoice
+					label={t("games:filters.weight")}
+					value={search.weight}
+					options={WEIGHTS.map((value) => ({ value, label: t(`games:filters.weight-${value}`) }))}
+					onChange={(weight) => onChange({ weight })}
+				/>
+			</fieldset>
+			<fieldset className={group}>
+				<legend className={heading}>{t("games:filters.group-copy")}</legend>
+				{select("state", t("games:columns.state"), stateItems)}
+				{select("language", t("games:columns.language"), languageItems)}
+				{select("storage", t("games:filters.storage.label"), storageItems)}
 			</fieldset>
 		</div>
 	);

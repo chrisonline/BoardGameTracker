@@ -10,6 +10,7 @@ public sealed class SessionsByPlayerRecentFirstSpec : Specification<Session>
         Query
             .Where(x => x.PlayerSessions.Any(y => y.PlayerId == playerId))
             .Include(x => x.PlayerSessions)
+            .Include(x => x.Expansions)
             .OrderByDescending(x => x.Start)
             .AsNoTracking();
 

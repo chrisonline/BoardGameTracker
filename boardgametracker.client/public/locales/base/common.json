@@ -149,5 +149,6 @@
   },
   "edit-named": "Edit {{name}}",
   "clear-search": "Clear search",
-  "storage": "Storage"
+  "storage": "Storage",
+  "with-expansions": "with {{names}}"
 }

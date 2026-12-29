@@ -25,6 +25,7 @@ const session = {
 	start: new Date(2026, 9, 5, 20, 15),
 	minutes: 95,
 	comment: "  Close finish on the last round  ",
+	expansions: [],
 	playerSessions: [
 		{ playerId: 2, sessionId: 42, won: false, score: 12, firstPlay: false },
 		{ playerId: 1, sessionId: 42, won: true, score: 20, firstPlay: false },
@@ -116,7 +117,7 @@ describe("SessionCardList", () => {
 	});
 
 	it("skips the comment and player list when there is nothing to show", () => {
-		renderList({ sessions: [{ ...session, comment: "   ", playerSessions: [] } as Session] });
+		renderList({ sessions: [{ ...session, comment: "   ", expansions: [], playerSessions: [] } as Session] });
 
 		expect(screen.queryByRole("list", { name: "players" })).not.toBeInTheDocument();
 		expect(screen.getAllByRole("listitem")).toHaveLength(1);

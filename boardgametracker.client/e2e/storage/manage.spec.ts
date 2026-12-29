@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { adminApi } from "../support/adminApi";
 import { expect, test } from "../support/fixtures";
+import { openFilters } from "../support/gamesPage";
 import { games, locations } from "../support/seedData";
 
 const [clubhouse] = locations;
@@ -57,11 +58,11 @@ test("gives a game a place in a new cabinet, finds it and moves it up when the c
 	await page.keyboard.press("Escape");
 
 	await page.goto("/games");
+	const filters = await openFilters(page);
 	await page.getByRole("combobox", { name: "Storage" }).click();
 	await option(page, new RegExp(`^${clubhouse} › ${cabinet} \\(1\\)`)).click();
-	await expect(page.getByRole("status")).toHaveText(
-		"Type switched to Base games + expansions because a storage location is selected.",
-	);
+	await filters.getByRole("button", { name: /^Show/ }).click();
+	await expect(page.getByRole("status")).toHaveText("Type switched to All because a storage location is selected.");
 	await expect(page.getByRole("main").getByRole("link", { name: new RegExp(game.title) })).toBeVisible();
 
 	await page.goto("/storage");

@@ -81,12 +81,13 @@
     "age-7-9": "7 - 9",
     "age-10-12": "10 - 12",
     "age-13plus": "13+",
-    "show-more": "Filter",
-    "show-less": "Filter ausblenden",
+    "title": "Filter",
+    "show-results": "{{items}} anzeigen",
     "no-match": "Keine Spiele passen zu den aktuellen Filtern.",
     "clear": "Filter löschen",
     "remove": "Filter {{name}} entfernen",
     "group-game": "Spiel",
+    "group-table": "Spielrunde",
     "group-copy": "Dein Exemplar",
     "storage": {
       "label": "Lagerplatz",
@@ -98,8 +99,8 @@
       "label": "Typ",
       "base": "Grundspiele",
       "expansions": "Erweiterungen",
-      "any": "Grundspiele + Erweiterungen",
-      "switched": "Der Typ wurde auf Grundspiele + Erweiterungen umgestellt, weil ein Lagerplatz ausgewählt ist."
+      "any": "Alle",
+      "switched": "Der Typ wurde auf „Alle“ umgestellt, weil ein Lagerplatz ausgewählt ist."
     }
   },
   "columns": {

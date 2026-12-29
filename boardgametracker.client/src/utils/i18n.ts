@@ -12,6 +12,7 @@ const namespaces = [
 	"dashboard",
 	"expansions",
 	"bgg-import",
+	"categories",
 	"chat",
 	"compare",
 	"leaderboard",

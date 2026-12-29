@@ -17,6 +17,7 @@ const session = (overrides: Partial<Session>) =>
 		start: new Date("2026-10-16T19:00:00Z"),
 		isCoop: false,
 		teamWon: null,
+		expansions: [],
 		playerSessions: [{ playerId: 7, won: false, score: null }],
 		...overrides,
 	}) as unknown as Session;
@@ -41,7 +42,12 @@ describe("PlayerSessionCardItem", () => {
 	});
 
 	it("shows the player's own result and score for a competitive game", () => {
-		renderItem(session({ playerSessions: [{ playerId: 7, won: true, score: 100 }] } as Partial<Session>));
+		renderItem(
+			session({
+				expansions: [],
+				playerSessions: [{ playerId: 7, won: true, score: 100 }],
+			} as unknown as Partial<Session>),
+		);
 
 		expect(screen.getByText("won")).toBeInTheDocument();
 		expect(screen.queryByText(/coop\.label/)).not.toBeInTheDocument();
@@ -51,12 +57,13 @@ describe("PlayerSessionCardItem", () => {
 	it("names the winners and the number of players when the player lost", () => {
 		renderItem(
 			session({
+				expansions: [],
 				playerSessions: [
 					{ playerId: 7, won: false, score: 20 },
 					{ playerId: 8, won: true, score: 40 },
 					{ playerId: 9, won: false, score: 10 },
 				],
-			} as Partial<Session>),
+			} as unknown as Partial<Session>),
 		);
 
 		expect(screen.getByText(/player:session\.players/)).toBeInTheDocument();

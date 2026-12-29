@@ -73,7 +73,7 @@ export const filterByTitle = (games: Game[], query: string | undefined): Game[] 
 	return games.filter((game) => game.title.toLowerCase().includes(needle));
 };
 
-export const hasActiveFilters = ({ view, sort, ...filters }: GamesFilterSearch): boolean =>
+export const hasActiveFilters = ({ view, sort, type, ...filters }: GamesFilterSearch): boolean =>
 	Object.values(filters).some((value) => value !== undefined);
 
 const descendingNullsLast = (a: number | null, b: number | null) => (b ?? -Infinity) - (a ?? -Infinity);

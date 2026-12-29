@@ -31,7 +31,7 @@ public class SessionsByLocationSpecsTests
 
         result.Select(x => x.Id).Should().Equal(2, 1);
         spec.AsNoTracking.Should().BeTrue();
-        spec.ShouldIncludeExactly("PlayerSessions");
+        spec.ShouldIncludeExactly("PlayerSessions", "Expansions");
     }
 
     [Fact]

@@ -81,12 +81,13 @@
     "age-7-9": "7 - 9",
     "age-10-12": "10 - 12",
     "age-13plus": "13+",
-    "show-more": "Filters",
-    "show-less": "Filters verbergen",
+    "title": "Filters",
+    "show-results": "{{items}} tonen",
     "no-match": "Geen spellen gevonden voor de huidige filters.",
     "clear": "Filters wissen",
     "remove": "Filter {{name}} verwijderen",
     "group-game": "Spel",
+    "group-table": "Aan tafel",
     "group-copy": "Jouw exemplaar",
     "storage": {
       "label": "Storage",
@@ -96,10 +97,10 @@
     },
     "type": {
       "label": "Type",
-      "base": "Base games",
-      "expansions": "Expansions",
-      "any": "Base games + expansions",
-      "switched": "Type switched to Base games + expansions because a storage location is selected."
+      "base": "Basisspellen",
+      "expansions": "Uitbreidingen",
+      "any": "Alle",
+      "switched": "Het type is op ‘Alle’ gezet omdat er een opbergplaats is gekozen."
     }
   },
   "columns": {

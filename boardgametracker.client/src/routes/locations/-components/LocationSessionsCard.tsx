@@ -9,6 +9,7 @@ import BgtButton from "@/components/BgtButton/BgtButton";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
 import { BgtNoData } from "@/components/BgtNoData/BgtNoData";
 import { CoopResultPill } from "@/components/CoopResultPill/CoopResultPill";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useShortDuration } from "@/hooks/useShortDuration";
 import type { Session } from "@/models";
 import { useGameById } from "@/routes/-hooks/useGameById";
@@ -52,7 +53,10 @@ export const LocationSessionsCard = (props: Props) => {
 									<span aria-hidden="true">
 										<BgtAvatar image={game?.image} title={game?.title} size="medium" />
 									</span>
-									<span className="truncate font-semibold">{game?.title}</span>
+									<span className="flex min-w-0 flex-col">
+										<span className="truncate font-semibold">{game?.title}</span>
+										<SessionExpansions titles={session.expansions.map((x) => x.title)} />
+									</span>
 									{session.isCoop && <CoopResultPill won={session.teamWon === true} className="ml-auto" />}
 									{!session.isCoop && winner && (
 										<span className="ml-auto flex min-w-0 shrink items-center gap-1">

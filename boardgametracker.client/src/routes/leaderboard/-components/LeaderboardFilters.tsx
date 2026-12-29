@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import CaretDown from "@/assets/icons/caret-down.svg?react";
 import { BgtDatePicker } from "@/components/BgtForm/BgtDatePicker";
 import { BgtSelect } from "@/components/BgtForm/BgtSelect";
+import { useCategories } from "@/hooks/useCategories";
 import type { BgtSelectImageItem, BgtSelectItem, Game } from "@/models";
 import {
 	DEFAULT_MIN_SESSIONS,
@@ -32,6 +33,7 @@ interface Props {
 
 export const LeaderboardFilters = ({ search, games, onChange }: Props) => {
 	const { t } = useTranslation("leaderboard");
+	const { categoryName } = useCategories();
 	const period: LeaderboardPeriod = search.range ?? "all";
 	const [moreOpen, setMoreOpen] = useState(false);
 	const activeMore = [search.game, search.category, search.min, search.rank].filter(
@@ -63,10 +65,10 @@ export const LeaderboardFilters = ({ search, games, onChange }: Props) => {
 		() => [
 			{ value: ALL_CATEGORIES, label: t("filters.all-categories") },
 			...[...new Map(games.flatMap((game) => game.categories).map((category) => [category.id, category])).values()]
-				.sort((a, b) => a.name.localeCompare(b.name))
-				.map((category) => ({ value: category.id, label: category.name })),
+				.map((category) => ({ value: category.id, label: categoryName(category.name) }))
+				.sort((a, b) => a.label.localeCompare(b.label)),
 		],
-		[games, t],
+		[games, t, categoryName],
 	);
 
 	const minItems = MIN_SESSION_OPTIONS.map((count) => ({

@@ -149,5 +149,6 @@
   },
   "edit-named": "{{name}} bearbeiten",
   "clear-search": "Suche löschen",
-  "storage": "Lagerplätze"
+  "storage": "Lagerplätze",
+  "with-expansions": "mit {{names}}"
 }

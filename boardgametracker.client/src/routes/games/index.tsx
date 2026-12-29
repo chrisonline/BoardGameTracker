@@ -3,9 +3,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { cx } from "class-variance-authority";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import CaretDownIcon from "@/assets/icons/caret-down.svg?react";
-import CaretUpIcon from "@/assets/icons/caret-up.svg?react";
 import Game from "@/assets/icons/dices.svg?react";
+import SlidersIcon from "@/assets/icons/sliders.svg?react";
 import { BgtSimpleSelect, SearchInputField } from "@/components/BgtForm";
 import { BgtImageCard } from "@/components/BgtImageCard/BgtImageCard";
 import { BgtCardList } from "@/components/BgtLayout/BgtCardList";
@@ -13,9 +12,10 @@ import { BgtEmptyPage } from "@/components/BgtLayout/BgtEmptyPage";
 import { BgtPage } from "@/components/BgtLayout/BgtPage";
 import { BgtPageContent } from "@/components/BgtLayout/BgtPageContent";
 import BgtPageHeader from "@/components/BgtLayout/BgtPageHeader";
+import { BgtSegmentedControl } from "@/components/BgtSegmentedControl/BgtSegmentedControl";
 import { BgtText } from "@/components/BgtText/BgtText";
+import { useCategories } from "@/hooks/useCategories";
 import { useDebouncedSearchQuery } from "@/hooks/useDebouncedSearchQuery";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useStorageData } from "@/hooks/useStorage";
 import { GameState, StorageLayout } from "@/models";
@@ -24,11 +24,12 @@ import { getSettings } from "@/services/queries/settings";
 import { toRelative } from "@/utils/dateUtils";
 import { allPlaces, itemsIn, needsAPlace, placeKey, placeLabel, placeNames, storageItems } from "@/utils/storage";
 import { NoGamesEmptyPage } from "../-components/NoGamesEmptyPage";
+import { GamesFilterPanel } from "./-components/GamesFilterPanel";
 import {
 	ActiveFilterChips,
 	type GameSort,
 	type GamesFilterSearch,
-	GamesFilters,
+	type GameType,
 	NO_STORAGE,
 } from "./-components/GamesFilters";
 import { GamesTableView } from "./-components/GamesTableView";
@@ -37,6 +38,8 @@ import { useGamesData } from "./-hooks/useGamesData";
 import { creditOptions } from "./-utils/credits";
 import { buildCards, findGames, storageGoal } from "./-utils/findGames";
 import { GAME_SORTS, hasActiveFilters, isPlayable, parseGamesSearch, withoutUndefined } from "./-utils/gamesSearch";
+
+const GAME_TYPE_OPTIONS: ("base" | GameType)[] = ["base", "expansions", "any"];
 
 export const Route = createFileRoute("/games/")({
 	component: RouteComponent,
@@ -73,14 +76,8 @@ function RouteComponent() {
 	const [showFilters, setShowFilters] = useState(false);
 	const [typeSwitched, setTypeSwitched] = useState(false);
 	const { nodes, locations } = useStorageData();
-	const isDesktop = useMediaQuery("(min-width: 48rem)");
-	const filtersCollapsed = !showFilters && !isDesktop;
-
-	const categories = useMemo(
-		() =>
-			[...new Set(games.flatMap((game) => game.categories.map((cat) => cat.name)))].sort((a, b) => a.localeCompare(b)),
-		[games],
-	);
+	const { categoryItems } = useCategories();
+	const categories = useMemo(() => categoryItems(games), [categoryItems, games]);
 
 	const credits = useMemo(() => creditOptions(games), [games]);
 
@@ -182,14 +179,19 @@ function RouteComponent() {
 		age,
 		state,
 		language,
-		inStock,
 		storage,
-		type,
 	].filter((value) => value !== undefined).length;
+	const gameCount = shownCount - expansionCount;
+	const countLabel = [
+		(gameCount > 0 || expansionCount === 0) && t("count", { count: gameCount }),
+		expansionCount > 0 && t("count-expansions", { count: expansionCount }),
+	]
+		.filter(Boolean)
+		.join(", ");
 
 	const clearFilters = () => {
 		setFilterValue("");
-		navigate({ to: "/games", search: withoutUndefined({ view, sort }), replace: true });
+		navigate({ to: "/games", search: withoutUndefined({ view, sort, type }), replace: true });
 	};
 
 	if (isLoading) return null;
@@ -236,68 +238,46 @@ function RouteComponent() {
 				}
 			></BgtPageHeader>
 			<BgtPageContent>
-				<div className="flex flex-col gap-2">
-					<div className="flex items-center gap-2">
-						<SearchInputField value={filterValue} onChange={(event) => setFilterValue(event.target.value)} />
-						<button
-							type="button"
-							onClick={() => setShowFilters((value) => !value)}
-							aria-expanded={showFilters}
-							aria-controls="games-filters"
-							className="md:hidden flex shrink-0 items-center justify-center gap-1 px-3 min-h-11 rounded-lg border border-primary/30 bg-primary/10 text-sm text-primary-text hover:text-indigo-300 cursor-pointer"
-						>
-							{showFilters ? t("filters.show-less") : t("filters.show-more")}
-							{!showFilters && activeFilterCount > 0 && ` · ${activeFilterCount}`}
-							{showFilters ? <CaretUpIcon className="size-4" /> : <CaretDownIcon className="size-4" />}
-						</button>
-					</div>
-					<div
+				<div className="flex items-center gap-2">
+					<SearchInputField value={filterValue} onChange={(event) => setFilterValue(event.target.value)} />
+					<button
+						type="button"
+						onClick={() => setShowFilters(true)}
+						aria-haspopup="dialog"
 						className={cx(
-							"grid w-full transition-[grid-template-rows] duration-300 ease-in-out md:block",
-							showFilters ? "grid-rows-[1fr]" : "grid-rows-[0fr] -mt-2 md:mt-0",
+							"flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:h-10",
+							activeFilterCount > 0
+								? "border-primary bg-primary/30 text-white hover:bg-primary/40"
+								: "border-primary/30 bg-primary/10 text-primary-text hover:bg-primary/20",
 						)}
 					>
-						<div id="games-filters" inert={filtersCollapsed} className="overflow-hidden md:overflow-visible">
-							<GamesFilters
-								categories={categories}
-								{...credits}
-								storageItems={storageFilterItems}
-								showType={view !== "table"}
-								search={search}
-								onChange={changeFilters}
-							/>
-						</div>
-					</div>
+						<SlidersIcon className="size-4" aria-hidden />
+						{t("filters.title")}
+						{activeFilterCount > 0 && ` · ${activeFilterCount}`}
+					</button>
 				</div>
-				<div className="flex flex-wrap items-center gap-2">
-					<div className="flex flex-wrap items-center gap-2 w-full md:w-auto md:flex-1" aria-live="polite">
-						{shownCount > 0 ? (
-							<BgtText size="3" color="white" opacity={70} weight="medium">
-								{expansionCount > 0
-									? `${t("count", { count: shownCount - expansionCount })}, ${t("count-expansions", { count: expansionCount })}`
-									: t("count", { count: shownCount })}
-							</BgtText>
-						) : (
-							<BgtText size="3" color="white" opacity={70}>
-								{t("filters.no-match")}
-							</BgtText>
-						)}
-						<ActiveFilterChips
-							search={search}
-							storageName={storageName}
-							onRemove={(key) => changeFilters({ [key]: undefined })}
+				<GamesFilterPanel
+					open={showFilters}
+					onClose={() => setShowFilters(false)}
+					resultLabel={countLabel}
+					canClear={hasActiveFilters(search)}
+					onClear={clearFilters}
+					categoryItems={categories}
+					{...credits}
+					storageItems={storageFilterItems}
+					search={search}
+					onChange={changeFilters}
+				/>
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					{view !== "table" && (
+						<BgtSegmentedControl
+							aria-label={t("filters.type.label")}
+							options={GAME_TYPE_OPTIONS.map((value) => ({ value, label: t(`filters.type.${value}`) }))}
+							value={type ?? "base"}
+							onChange={(value) => changeFilters({ type: value === "base" ? undefined : value })}
 						/>
-						{hasActiveFilters(search) && (
-							<button
-								type="button"
-								onClick={clearFilters}
-								className="text-sm text-primary-text hover:text-indigo-300 underline-offset-2 hover:underline cursor-pointer"
-							>
-								{t("filters.clear")}
-							</button>
-						)}
-					</div>
-					<div className="flex items-center gap-2 w-full md:w-auto">
+					)}
+					<div className="flex items-center gap-2 w-full md:ml-auto md:w-auto">
 						{filteredGames.some(isPlayable) && (
 							<button
 								type="button"
@@ -321,6 +301,31 @@ function RouteComponent() {
 							{viewButton("table", t("view.table"))}
 						</div>
 					</div>
+				</div>
+				<div className="flex flex-wrap items-center gap-2" aria-live="polite">
+					{shownCount > 0 ? (
+						<BgtText size="3" color="white" opacity={70} weight="medium">
+							{countLabel}
+						</BgtText>
+					) : (
+						<BgtText size="3" color="white" opacity={70}>
+							{t("filters.no-match")}
+						</BgtText>
+					)}
+					<ActiveFilterChips
+						search={search}
+						storageName={storageName}
+						onRemove={(key) => changeFilters({ [key]: undefined })}
+					/>
+					{hasActiveFilters(search) && (
+						<button
+							type="button"
+							onClick={clearFilters}
+							className="text-sm text-primary-text hover:text-indigo-300 underline-offset-2 hover:underline cursor-pointer"
+						>
+							{t("filters.clear")}
+						</button>
+					)}
 				</div>
 				{typeSwitched && type === "any" && (
 					<output className="block text-sm text-white/70">{t("filters.type.switched")}</output>

@@ -38,6 +38,7 @@ const coopSession = (id: number, teamWon: boolean): Session =>
 		isCoop: true,
 		teamWon,
 		teamScore: null,
+		expansions: [],
 		playerSessions: [
 			{ sessionId: id, playerId: 1, won: teamWon, firstPlay: false, score: null },
 			{ sessionId: id, playerId: 2, won: teamWon, firstPlay: false, score: null },
@@ -101,6 +102,7 @@ describe("co-op sessions in session lists", () => {
 			winners: [],
 			isCoop: true,
 			teamWon: false,
+			expansions: [],
 		};
 
 		renderWithTheme(<LastSessionsCard sessions={[activity]} dateFormat="yy-MM-dd" uiLanguage="en-US" />);

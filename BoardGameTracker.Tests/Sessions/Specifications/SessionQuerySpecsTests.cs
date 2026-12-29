@@ -73,7 +73,7 @@ public class SessionQuerySpecsTests
         var result = spec.Evaluate(new[] { withPlayer5, withPlayer6 }).ToList();
 
         result.Should().ContainSingle().Which.Id.Should().Be(1);
-        spec.ShouldIncludeExactly("PlayerSessions");
+        spec.ShouldIncludeExactly("PlayerSessions", "Expansions");
         spec.AsNoTracking.Should().BeTrue();
     }
 

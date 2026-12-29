@@ -18,6 +18,7 @@ const sessions: RecentActivity[] = [
 		winners: [{ id: 2, name: "Kathleen", image: null }],
 		isCoop: false,
 		teamWon: null,
+		expansions: [],
 	},
 	{
 		id: 2,
@@ -30,6 +31,7 @@ const sessions: RecentActivity[] = [
 		winners: [],
 		isCoop: false,
 		teamWon: null,
+		expansions: [],
 	},
 ];
 
@@ -44,6 +46,7 @@ const coopSession = (id: number, teamWon: boolean): RecentActivity => ({
 	winners: [],
 	isCoop: true,
 	teamWon,
+	expansions: [],
 });
 
 describe("LastSessionsCard", () => {

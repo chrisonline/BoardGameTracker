@@ -57,6 +57,13 @@ const dialogContent = cva("fixed flex bg-dialog text-white shadow-2xl focus:outl
 				"md:motion-safe:data-[state=open]:animate-dialog-in md:motion-safe:data-[state=closed]:animate-dialog-out",
 				"motion-reduce:data-[state=open]:animate-fade-in motion-reduce:data-[state=closed]:animate-fade-out",
 			],
+			side: [
+				"inset-x-0 bottom-0 w-full rounded-t-2xl",
+				"md:left-auto md:right-0 md:top-0 md:w-[26rem] md:rounded-none md:border-l md:border-card-border",
+				"max-md:motion-safe:data-[state=open]:animate-sheet-in max-md:motion-safe:data-[state=closed]:animate-sheet-out",
+				"md:motion-safe:data-[state=open]:animate-slide-in-right md:motion-safe:data-[state=closed]:animate-fade-out",
+				"motion-reduce:data-[state=open]:animate-fade-in motion-reduce:data-[state=closed]:animate-fade-out",
+			],
 		},
 	},
 	defaultVariants: { size: "default" },
@@ -101,7 +108,10 @@ export const BgtDialogContent = (props: BgtDialogContentProps) => {
 	return (
 		<Dialog.Portal>
 			<Dialog.Overlay
-				className="fixed inset-0 bg-black/60 backdrop-blur-[2px] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"
+				className={cx(
+					"fixed inset-0 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
+					size === "side" ? "bg-black/40" : "bg-black/60 backdrop-blur-[2px]",
+				)}
 				style={{ zIndex: overlayZIndex }}
 			/>
 			<Dialog.Content
@@ -123,7 +133,12 @@ export const BgtDialogContent = (props: BgtDialogContentProps) => {
 						<Cross className="size-5" />
 					</button>
 				)}
-				<div className="flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-[inherit] p-6">
+				<div
+					className={cx(
+						"flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-3 overflow-y-auto rounded-[inherit] p-6",
+						size === "side" && "md:max-h-none",
+					)}
+				>
 					<DialogPortalContainerContext.Provider value={container}>{children}</DialogPortalContainerContext.Provider>
 				</div>
 			</Dialog.Content>

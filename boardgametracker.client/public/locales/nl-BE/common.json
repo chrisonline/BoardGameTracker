@@ -149,5 +149,6 @@
   },
   "edit-named": "{{name}} bewerken",
   "clear-search": "Zoekopdracht wissen",
-  "storage": "Storage"
+  "storage": "Storage",
+  "with-expansions": "met {{names}}"
 }

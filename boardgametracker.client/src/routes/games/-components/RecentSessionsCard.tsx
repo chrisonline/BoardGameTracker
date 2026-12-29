@@ -5,6 +5,7 @@ import Crown from "@/assets/icons/crown.svg?react";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
 import { BgtNoData } from "@/components/BgtNoData/BgtNoData";
 import { CoopResultPill } from "@/components/CoopResultPill/CoopResultPill";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useShortDuration } from "@/hooks/useShortDuration";
 import type { Session } from "@/models";
 import { usePlayerById } from "@/routes/-hooks/usePlayerById";
@@ -50,6 +51,7 @@ export const RecentSessionsCard = (props: Props) => {
 										</span>
 									)}
 									<span className="text-xs text-white/60">{details}</span>
+									<SessionExpansions titles={session.expansions.map((x) => x.title)} />
 								</span>
 								{(session.isCoop ? session.teamScore : winnerSession?.score) != null && (
 									<span className="shrink-0 text-sm font-semibold text-card-value">

@@ -12,6 +12,7 @@ import { BgtPage } from "@/components/BgtLayout/BgtPage";
 import { BgtPageContent } from "@/components/BgtLayout/BgtPageContent";
 import BgtPageHeader from "@/components/BgtLayout/BgtPageHeader";
 import { BgtText } from "@/components/BgtText/BgtText";
+import { useCategories } from "@/hooks/useCategories";
 import { getGames } from "@/services/queries/games";
 import { ANY, filterGames, type GamesFilterSearch, PLAY_TIMES, PLAYER_COUNTS } from "./-components/GamesFilters";
 import { PICK_ACTION_SELECTOR, PickWheel } from "./-components/PickWheel";
@@ -62,13 +63,8 @@ function RouteComponent() {
 	const { games, isLoading } = useGamesData();
 
 	const playable = useMemo(() => games.filter(isPlayable), [games]);
-	const categories = useMemo(
-		() =>
-			[...new Set(playable.flatMap((game) => game.categories.map((cat) => cat.name)))].sort((a, b) =>
-				a.localeCompare(b),
-			),
-		[playable],
-	);
+	const { categoryName, categoryItems } = useCategories();
+	const categories = useMemo(() => categoryItems(playable), [categoryItems, playable]);
 
 	const pool = useMemo(() => {
 		const inCategory =
@@ -133,7 +129,7 @@ function RouteComponent() {
 		[
 			players !== undefined && t("filters.player-count-value", { count: players }),
 			playTime !== undefined && t("filters.play-time-value", { count: playTime }),
-			category,
+			category && categoryName(category),
 			fresh && t("pick.fresh"),
 		]
 			.filter(Boolean)
@@ -188,7 +184,7 @@ function RouteComponent() {
 							label={t("filters.category")}
 							value={category ?? ANY}
 							hasSearch
-							items={withAny(categories.map((name) => ({ value: name, label: name })))}
+							items={withAny(categories)}
 							onValueChange={(value) => changeFilter({ category: value === ANY ? undefined : String(value) })}
 						/>
 						<BgtSimpleSwitch

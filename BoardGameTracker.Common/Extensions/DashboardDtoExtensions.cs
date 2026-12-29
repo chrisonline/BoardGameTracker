@@ -27,7 +27,8 @@ public static class DashboardDtoExtensions
                 })
                 .ToList(),
             IsCoop = session.IsCoop,
-            TeamWon = session.TeamWon
+            TeamWon = session.TeamWon,
+            Expansions = session.Expansions.Select(x => x.Title).ToList()
         };
     }
 

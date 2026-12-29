@@ -54,7 +54,7 @@ public class SessionRepositorySpecsTests
         var result = spec.Evaluate(new[] { day1, day2, day3 }).ToList();
 
         result.Select(x => x.Id).Should().Equal(3, 2);
-        spec.ShouldIncludeExactly("Game", "PlayerSessions", "PlayerSessions.Player");
+        spec.ShouldIncludeExactly("Game", "Expansions", "PlayerSessions", "PlayerSessions.Player");
         spec.AsNoTracking.Should().BeTrue();
     }
 

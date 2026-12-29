@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { BgtEditDeleteButtons } from "@/components/BgtButton/BgtEditDeleteButtons";
 import type { DataTableProps } from "@/components/BgtTable/BgtDataTable";
 import { CoopResultPill } from "@/components/CoopResultPill/CoopResultPill";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useNumberFormat } from "@/hooks/useNumberFormat";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useShortDuration } from "@/hooks/useShortDuration";
@@ -53,12 +54,15 @@ export const useSessionColumns = ({ settings, players, onDelete, subjectColumn }
 				id: "players",
 				enableSorting: false,
 				cell: ({ row }) => (
-					<div className="flex flex-wrap items-center gap-1.5">
-						{row.original.isCoop && <CoopResultPill won={row.original.teamWon === true} />}
-						{row.original.isCoop && row.original.teamScore != null && (
-							<span className="text-sm font-semibold tabular-nums">{decimal(row.original.teamScore)}</span>
-						)}
-						<SessionPlayerPills playerSessions={row.original.playerSessions} players={players} />
+					<div className="flex flex-col gap-1.5">
+						<div className="flex flex-wrap items-center gap-1.5">
+							{row.original.isCoop && <CoopResultPill won={row.original.teamWon === true} />}
+							{row.original.isCoop && row.original.teamScore != null && (
+								<span className="text-sm font-semibold tabular-nums">{decimal(row.original.teamScore)}</span>
+							)}
+							<SessionPlayerPills playerSessions={row.original.playerSessions} players={players} />
+						</div>
+						<SessionExpansions titles={row.original.expansions.map((x) => x.title)} />
 					</div>
 				),
 				header: t("players"),

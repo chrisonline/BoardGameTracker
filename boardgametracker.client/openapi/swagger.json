@@ -10940,6 +10940,12 @@
           "teamWon": {
             "type": "boolean",
             "nullable": true
+          },
+          "expansions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false

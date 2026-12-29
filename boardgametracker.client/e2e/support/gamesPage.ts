@@ -17,6 +17,20 @@ export const pick = async (page: Page, combobox: string, option: string) => {
 	await page.getByRole("option", { name: option, exact: true }).click();
 };
 
+export const openFilters = async (page: Page) => {
+	await page.getByRole("button", { name: /^Filters/ }).click();
+	return page.getByRole("dialog", { name: "Filters" });
+};
+
+export const pickFilter = async (page: Page, filter: string, option: string) => {
+	const panel = await openFilters(page);
+	const choices = panel.getByRole("group", { name: filter, exact: true });
+	if ((await choices.count()) > 0) await choices.getByRole("button", { name: option, exact: true }).click();
+	else await pick(page, filter, option);
+	await panel.getByRole("button", { name: /^Show/ }).click();
+	await expect(panel).toBeHidden();
+};
+
 export const openGames = async (page: Page) => {
 	await page.goto("/games");
 	await expect(page.getByText(`${expected.gameCount} games`)).toBeVisible();

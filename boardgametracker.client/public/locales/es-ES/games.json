@@ -81,12 +81,13 @@
     "age-7-9": "7 - 9",
     "age-10-12": "10 - 12",
     "age-13plus": "13+",
-    "show-more": "Filtros",
-    "show-less": "Ocultar filtros",
+    "title": "Filtros",
+    "show-results": "Mostrar {{items}}",
     "no-match": "Ningún juego coincide con los filtros actuales.",
     "clear": "Borrar filtros",
     "remove": "Quitar filtro {{name}}",
     "group-game": "Juego",
+    "group-table": "En la mesa",
     "group-copy": "Tu ejemplar",
     "storage": {
       "label": "Storage",
@@ -95,11 +96,11 @@
       "hint": "Counts include expansions with a place of their own."
     },
     "type": {
-      "label": "Type",
-      "base": "Base games",
-      "expansions": "Expansions",
-      "any": "Base games + expansions",
-      "switched": "Type switched to Base games + expansions because a storage location is selected."
+      "label": "Tipo",
+      "base": "Juegos base",
+      "expansions": "Expansiones",
+      "any": "Todos",
+      "switched": "El tipo se ha cambiado a «Todos» porque hay un lugar de almacenamiento seleccionado."
     }
   },
   "columns": {

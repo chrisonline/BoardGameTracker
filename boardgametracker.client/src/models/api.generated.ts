@@ -7249,6 +7249,7 @@ export interface components {
             winners: components["schemas"]["DashboardWinnerDto"][];
             isCoop: boolean;
             teamWon: boolean | null;
+            expansions: string[];
         };
         RecentGameDto: {
             /** Format: int32 */

@@ -81,12 +81,13 @@
     "age-7-9": "7 - 9",
     "age-10-12": "10 - 12",
     "age-13plus": "13+",
-    "show-more": "Filters",
-    "show-less": "Hide filters",
+    "title": "Filters",
+    "show-results": "Show {{items}}",
     "no-match": "No games match the current filters.",
     "clear": "Clear filters",
     "remove": "Remove filter {{name}}",
     "group-game": "Game",
+    "group-table": "At the table",
     "group-copy": "Your copy",
     "storage": {
       "label": "Storage",
@@ -98,8 +99,8 @@
       "label": "Type",
       "base": "Base games",
       "expansions": "Expansions",
-      "any": "Base games + expansions",
-      "switched": "Type switched to Base games + expansions because a storage location is selected."
+      "any": "All",
+      "switched": "Type switched to All because a storage location is selected."
     }
   },
   "columns": {

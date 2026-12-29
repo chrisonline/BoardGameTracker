@@ -5,6 +5,7 @@ import Package from "@/assets/icons/package.svg?react";
 import SquareOutIcon from "@/assets/icons/square-out.svg?react";
 import { BgtBadge } from "@/components/BgtBadge/BgtBadge";
 import BgtButton, { buttonVariants } from "@/components/BgtButton/BgtButton";
+import { useCategories } from "@/hooks/useCategories";
 import type { Game } from "@/models";
 import { GameDescription } from "./GameDescription";
 import { RulebookChatButton } from "./RulebookChatButton";
@@ -21,6 +22,7 @@ export const GameStaticSection = (props: Props) => {
 	const { game, manualCount, ragEnabled, onOpenManuals, onOpenExpansions } = props;
 	const { t } = useTranslation(["game", "games"]);
 	const navigate = useNavigate();
+	const { categoryName } = useCategories();
 
 	return (
 		<div className="flex flex-col gap-2">
@@ -38,7 +40,7 @@ export const GameStaticSection = (props: Props) => {
 								})
 							}
 						>
-							{cat.name}
+							{categoryName(cat.name)}
 						</BgtBadge>
 					))}
 				</div>

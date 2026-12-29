@@ -7,6 +7,7 @@ import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
 import { BgtText } from "@/components/BgtText/BgtText";
 import { CoopResultPill } from "@/components/CoopResultPill/CoopResultPill";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useNumberFormat } from "@/hooks/useNumberFormat";
 import { useShortDuration } from "@/hooks/useShortDuration";
 import type { Game, Player, Session } from "@/models";
@@ -57,6 +58,7 @@ export const PlayedSessionsList = (props: Props) => {
 								<span className="font-semibold wrap-anywhere">{game?.title}</span>
 								{session.isCoop && <CoopResultPill won={session.teamWon === true} />}
 							</span>
+							<SessionExpansions titles={session.expansions.map((x) => x.title)} />
 							<span className="text-xs text-gray-400 wrap-anywhere">
 								{results.map((x, position) => (
 									<Fragment key={x.playerId}>

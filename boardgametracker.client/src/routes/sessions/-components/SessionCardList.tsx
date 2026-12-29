@@ -3,6 +3,7 @@ import { cx } from "class-variance-authority";
 import { useTranslation } from "react-i18next";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import { BgtEditDeleteButtons } from "@/components/BgtButton/BgtEditDeleteButtons";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useShortDuration } from "@/hooks/useShortDuration";
 import type { Game, Player, Session } from "@/models";
 import { toDisplay, toDisplayTime } from "@/utils/dateUtils";
@@ -73,6 +74,7 @@ export const SessionCardList = (props: Props) => {
 							)}
 						</div>
 						<SessionPlayerPills playerSessions={session.playerSessions} players={players} />
+						<SessionExpansions titles={session.expansions.map((x) => x.title)} />
 						{comment && <p className="text-sm text-white/70 break-words">{comment}</p>}
 					</li>
 				);

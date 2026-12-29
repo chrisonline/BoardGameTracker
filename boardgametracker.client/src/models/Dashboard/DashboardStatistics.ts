@@ -91,6 +91,7 @@ export interface RecentActivity {
 	winners: DashboardWinner[];
 	isCoop: boolean;
 	teamWon: boolean | null;
+	expansions: string[];
 }
 
 export interface DashboardTopPlayer {

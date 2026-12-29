@@ -128,7 +128,12 @@ const expansion = (id: number, storageLocationId: number | null) => ({
 
 const renderTable = () => {
 	const Component = mocks.captured.config.component;
-	renderWithProviders(<Component />);
+	return renderWithProviders(<Component />);
+};
+
+const lastSearch = () => {
+	const call = mocks.navigate.mock.calls.at(-1)?.[0] as { search: (prev: object) => object };
+	return call.search(mocks.search);
 };
 
 beforeEach(() => {
@@ -141,28 +146,46 @@ beforeEach(() => {
 });
 
 describe("Games filters", () => {
-	it("names every filter while it is set to any, the table filters included", () => {
+	it("keeps the filters in a panel that opens on request", async () => {
 		renderTable();
+		expect(screen.queryByRole("combobox", { name: "games:filters.category" })).not.toBeInTheDocument();
 
-		const labels = screen.getAllByRole("combobox").map((filter) => filter.textContent);
+		await userEvent.click(screen.getByRole("button", { name: "filters.title" }));
+
+		expect(screen.getByRole("dialog", { name: "filters.title" })).toBeInTheDocument();
+
+		const labels = screen.getAllByRole("combobox").map((filter) => filter.getAttribute("aria-label"));
 		expect(labels).toEqual(
 			expect.arrayContaining(["games:filters.category", "games:columns.state", "games:columns.language"]),
 		);
 	});
 });
 
-describe("Games filters on a phone", () => {
-	it("keeps the collapsed filters out of the tab order until the toggle opens them", async () => {
+describe("Games filter bar", () => {
+	it("sets a filter with one tap and clears it with a second", async () => {
+		mocks.search = {};
+		const { unmount } = renderTable();
+		await userEvent.click(screen.getByRole("button", { name: "filters.title" }));
+		await userEvent.click(screen.getByRole("button", { name: "games:filters.weight-light" }));
+		expect(lastSearch()).toEqual({ weight: "light" });
+		unmount();
+
+		mocks.search = { weight: "light" };
+		renderTable();
+		await userEvent.click(screen.getByRole("button", { name: "filters.title · 1" }));
+		const chosen = screen.getByRole("button", { name: "games:filters.weight-light" });
+		expect(chosen).toHaveAttribute("aria-pressed", "true");
+		await userEvent.click(chosen);
+		expect(lastSearch()).toEqual({});
+	});
+
+	it("switches between base games and expansions without the panel", async () => {
+		mocks.search = {};
 		renderTable();
 
-		const toggle = screen.getByRole("button", { name: "filters.show-more" });
-		expect(toggle).toHaveAttribute("aria-expanded", "false");
-		expect(document.getElementById("games-filters")).toHaveAttribute("inert");
+		await userEvent.click(screen.getByRole("button", { name: "filters.type.expansions" }));
 
-		await userEvent.click(toggle);
-
-		expect(toggle).toHaveAttribute("aria-expanded", "true");
-		expect(document.getElementById("games-filters")).not.toHaveAttribute("inert");
+		expect(lastSearch()).toEqual({ type: "expansions" });
 	});
 
 	it("labels the search field", () => {
@@ -358,11 +381,6 @@ describe("Games storage", () => {
 		Element.prototype.scrollIntoView = vi.fn();
 	});
 
-	const lastSearch = () => {
-		const call = mocks.navigate.mock.calls.at(-1)?.[0] as { search: (prev: object) => object };
-		return call.search(mocks.search);
-	};
-
 	it("shows an expansion stored in the filtered place under its greyed-out base game in the table", () => {
 		mocks.search = { view: "table", storage: "1:10" };
 		mocks.games = [
@@ -397,6 +415,7 @@ describe("Games storage", () => {
 		mocks.search = {};
 		renderTable();
 
+		await userEvent.click(screen.getByRole("button", { name: "filters.title" }));
 		await userEvent.click(screen.getByRole("combobox", { name: "games:filters.storage.label" }));
 		await userEvent.click(await screen.findByRole("option", { name: /Home › Office/ }));
 

@@ -1,5 +1,5 @@
 import { expect, expectVisibleImagesToLoad, test } from "../support/fixtures";
-import { expectGames, gameLink, gameLinks, inTitleOrder, openGames, pick } from "../support/gamesPage";
+import { expectGames, gameLink, gameLinks, inTitleOrder, openGames, pick, pickFilter } from "../support/gamesPage";
 import { expected, games, loans, mostPlayedGame, neverPlayedGame, sessions, wantedGame } from "../support/seedData";
 
 const playsOf = (title: string) => sessions.filter((session) => session.game === title).length;
@@ -36,7 +36,7 @@ test.describe("list", () => {
 		["Sold", "sold"],
 	] as const) {
 		test(`filters by the state ${label}`, async ({ page }) => {
-			await pick(page, "State", label);
+			await pickFilter(page, "State", label);
 
 			await expectGames(page, inTitleOrder(games.filter((game) => game.state === state).map((game) => game.title)));
 		});
@@ -84,7 +84,7 @@ test("remembers the table view in the address", async ({ page }) => {
 
 test("hands the filters to the wheel", async ({ page }) => {
 	await openGames(page);
-	await pick(page, "Players", "2 players");
+	await pickFilter(page, "Players", "2 players");
 	await page.getByRole("button", { name: "Pick for us" }).click();
 
 	await expect(page).toHaveURL(/\/games\/pick.*players=2/);

@@ -41,6 +41,7 @@ const sessions = [
 		isCoop: true,
 		teamWon: true,
 		teamScore: 112,
+		expansions: [],
 		playerSessions: [
 			{ playerId: 2, sessionId: 42, won: false, score: 61, firstPlay: false },
 			{ playerId: 1, sessionId: 42, won: true, score: 78, firstPlay: false },

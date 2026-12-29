@@ -88,6 +88,7 @@ public class RecentActivityDto
     public List<DashboardWinnerDto> Winners { get; set; } = [];
     public bool IsCoop { get; set; }
     public bool? TeamWon { get; set; }
+    public List<string> Expansions { get; set; } = [];
 }
 
 public class MostPlayedGameDto

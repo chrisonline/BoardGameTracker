@@ -58,6 +58,7 @@ const session = (id: number, gameId: number, start: Date, scores: [number, numbe
 		start,
 		end: addMinutes(start, 30),
 		minutes: 30,
+		expansions: [],
 		playerSessions: scores.map(([playerId, score, won]) => ({ sessionId: id, playerId, score, won, firstPlay: false })),
 	}) as unknown as Session;
 

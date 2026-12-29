@@ -4,6 +4,7 @@ import { memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import { BgtText } from "@/components/BgtText/BgtText";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import type { Game, Session } from "@/models";
 import { usePlayerById } from "@/routes/-hooks/usePlayerById";
 import { toDisplay } from "@/utils/dateUtils";
@@ -51,6 +52,7 @@ const PlayerSessionCardItemComponent = (props: Props) => {
 			<span className="min-w-0 flex-1">
 				<span className="block truncate font-semibold">{game?.title}</span>
 				<span className="block truncate text-xs tabular-nums text-white/60">{details.join(" · ")}</span>
+				<SessionExpansions titles={session.expansions.map((x) => x.title)} />
 			</span>
 			<span className="flex shrink-0 flex-col items-end">
 				<BgtText color={won ? "green" : "red"} weight="bold">

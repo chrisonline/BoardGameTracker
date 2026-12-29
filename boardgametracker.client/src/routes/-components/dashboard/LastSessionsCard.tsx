@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Crown from "@/assets/icons/crown.svg?react";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import { CoopResultPill } from "@/components/CoopResultPill/CoopResultPill";
+import { SessionExpansions } from "@/components/SessionExpansions/SessionExpansions";
 import { useShortDuration } from "@/hooks/useShortDuration";
 import type { RecentActivity } from "@/models";
 import { toDisplay } from "@/utils/dateUtils";
@@ -50,6 +51,7 @@ export const LastSessionsCard = (props: Props) => {
 										{toDisplay(session.start, dateFormat, uiLanguage)} ·{" "}
 										{t("last-sessions.players", { count: session.playerCount })}
 									</span>
+									<SessionExpansions titles={session.expansions} />
 								</span>
 								<span className="text-sm tabular-nums text-white/70">{shortDuration(session.durationInMinutes)}</span>
 								<span className="col-span-2 flex flex-wrap gap-1.5">
