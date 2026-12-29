@@ -156,5 +156,11 @@
     "csv-empty": "Het CSV-bestand is leeg.",
     "csv-missing-objectid": "Het CSV-bestand heeft geen kolom objectid.",
     "csv-too-many-rows": "Het CSV-bestand heeft meer dan 2000 rijen."
+  },
+  "game-lookup": {
+    "not-found": "Claude heeft geen bordspel met deze titel gevonden. Voeg de uitgever of editie toe.",
+    "sign-in-rejected": "Claude heeft de aanmelding geweigerd. Maak een nieuw token met claude setup-token.",
+    "limit-reached": "Je gebruikslimiet voor Claude is bereikt. Probeer het later opnieuw.",
+    "failed": "Het zoeken met Claude is mislukt. Probeer het opnieuw of vul de gegevens zelf in."
   }
 }

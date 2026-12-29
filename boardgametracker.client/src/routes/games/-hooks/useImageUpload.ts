@@ -2,9 +2,9 @@ import { useCallback, useState } from "react";
 
 import { useGameForm } from "./useGameForm";
 
-export const useImageUpload = (initialImage?: string | null) => {
+export const useImageUpload = (initialImage?: string | null, initialPoster?: File) => {
 	const { uploadImage } = useGameForm();
-	const [poster, setPoster] = useState<File | undefined | null>(undefined);
+	const [poster, setPoster] = useState<File | undefined | null>(initialPoster);
 
 	const handleImageUpload = useCallback(
 		async (imageToUpload: File | undefined | null) => {

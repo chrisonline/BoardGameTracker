@@ -133,6 +133,7 @@ public class SettingsServiceTests : IDisposable
         _environmentProviderMock.VerifyGet(x => x.StatisticsEnabled, Times.Once);
         _environmentProviderMock.VerifyGet(x => x.EmailEnabled, Times.Once);
         _environmentProviderMock.VerifyGet(x => x.RagEnabled, Times.Once);
+        _environmentProviderMock.VerifyGet(x => x.GameLookupEnabled, Times.Once);
     }
 
     public void Dispose()
@@ -193,6 +194,7 @@ public class SettingsServiceTests : IDisposable
         _environmentProviderMock.Setup(x => x.StatisticsEnabled).Returns(statistics);
         _environmentProviderMock.Setup(x => x.EmailEnabled).Returns(true);
         _environmentProviderMock.Setup(x => x.RagEnabled).Returns(false);
+        _environmentProviderMock.Setup(x => x.GameLookupEnabled).Returns(true);
 
         var result = await _settingsService.GetSettingsAsync();
 
@@ -211,6 +213,7 @@ public class SettingsServiceTests : IDisposable
         result.RsvpAuthenticationEnabled.Should().Be(rsvpAuthenticationEnabled);
         result.EmailEnabled.Should().BeTrue();
         result.RagEnabled.Should().BeFalse();
+        result.GameLookupEnabled.Should().BeTrue();
         result.BggApiKey.Should().BeEmpty();
 
         _configRepositoryMock.Verify(x => x.GetAllConfigsAsync(), Times.Once);

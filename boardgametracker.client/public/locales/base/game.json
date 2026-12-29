@@ -133,6 +133,18 @@
     "bgg-missing": {
       "description": "To search and import games from BoardGameGeek, add a BGG API key in Settings → Integrations or set the BGG_API_KEY environment variable.",
       "link": "Open Settings → Integrations"
+    },
+    "lookup": {
+      "title": "Find details with Claude",
+      "subtext": "Claude searches the web for the facts and a picture",
+      "description": "Enter the title. Adding the publisher or edition helps to find the right version.",
+      "placeholder": "e.g. Cascadia, Kosmos",
+      "search": "Find details",
+      "searching": "Claude is searching the web. This usually takes up to a minute.",
+      "check-title": "Check the details",
+      "check": "Claude found these details on the web. Check them before you add the game.",
+      "covers": "Choose a picture",
+      "cover": "Picture {{number}}"
     }
   },
   "price": {

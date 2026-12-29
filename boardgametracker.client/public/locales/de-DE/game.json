@@ -133,6 +133,18 @@
     "bgg-missing": {
       "description": "Um Spiele von BoardGameGeek zu suchen und zu importieren, hinterlege unter Einstellungen → Integrationen einen BGG-API-Schlüssel oder setze die Umgebungsvariable BGG_API_KEY.",
       "link": "Einstellungen → Integrationen öffnen"
+    },
+    "lookup": {
+      "title": "Details mit Claude finden",
+      "subtext": "Claude sucht die Angaben und ein Bild im Internet",
+      "description": "Gib den Titel ein. Verlag oder Ausgabe helfen, die richtige Version zu finden.",
+      "placeholder": "z. B. Cascadia, Kosmos",
+      "search": "Details suchen",
+      "searching": "Claude sucht im Internet. Das dauert meist bis zu einer Minute.",
+      "check-title": "Angaben prüfen",
+      "check": "Diese Angaben hat Claude im Internet gefunden. Prüfe sie, bevor du das Spiel hinzufügst.",
+      "covers": "Bild auswählen",
+      "cover": "Bild {{number}}"
     }
   },
   "price": {

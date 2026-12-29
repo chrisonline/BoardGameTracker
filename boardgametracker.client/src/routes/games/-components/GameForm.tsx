@@ -11,6 +11,7 @@ import { useAppForm } from "@/hooks/form";
 import { useStorageActions } from "@/hooks/useStorage";
 import { type Game, type GamePrice, StorageItemType } from "@/models";
 import { type CreateGame, CreateGameSchema } from "@/models/Games/CreateGame";
+import type { GameLookup } from "@/models/Games/GameLookup";
 import { GameState } from "@/models/Games/GameState";
 import { toInputDate } from "@/utils/dateUtils";
 import { handleFormSubmit } from "@/utils/formUtils";
@@ -21,6 +22,7 @@ import { useBack } from "../../-hooks/useBack";
 import { useGameForm } from "../-hooks/useGameForm";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { gameFormOpts } from "../-utils/gameFormOpts";
+import { CoverPicker } from "./CoverPicker";
 import { GameFormBasicFields } from "./GameFormBasicFields";
 import { GameFormCoopFields } from "./GameFormCoopFields";
 import { GameFormLinkFields } from "./GameFormLinkFields";
@@ -33,17 +35,21 @@ interface Props {
 	buttonText: string;
 	disabled: boolean;
 	game?: Game;
+	prefill?: GameLookup;
+	covers?: File[];
+	hint?: string;
 	livePrice?: GamePrice;
 	title: string;
 	backTo: string;
 }
 
 export const GameForm = (props: Props) => {
-	const { onClick, buttonText, disabled, game, livePrice, title, backTo } = props;
+	const { onClick, buttonText, disabled, game, prefill, covers = [], hint, livePrice, title, backTo } = props;
 	const { settings } = useGameForm();
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
-	const { poster, setPoster, uploadPoster } = useImageUpload(game?.image);
+	const { poster, setPoster, uploadPoster } = useImageUpload(game?.image, covers[0]);
+	const details = game ?? prefill;
 	const { assignStorage } = useStorageActions();
 	const currentPlace = game ? placeOf(game) : null;
 	const keyOf = (place: StoragePlace | null) => (place ? placeKey(place) : "");
@@ -52,18 +58,18 @@ export const GameForm = (props: Props) => {
 		...gameFormOpts,
 		defaultValues: {
 			id: game?.id ?? undefined,
-			title: game?.title ?? "",
+			title: details?.title ?? "",
 			hasScoring: game?.hasScoring ?? true,
 			hasCoopMode: game?.hasCoopMode ?? false,
 			coopByDefault: game?.coopByDefault ?? false,
-			description: game?.description ?? "",
+			description: details?.description ?? "",
 			state: game?.state ?? GameState.Owned,
-			yearPublished: game?.yearPublished ?? undefined,
-			maxPlayers: game?.maxPlayers ?? undefined,
-			minPlayers: game?.minPlayers ?? undefined,
-			maxPlayTime: game?.maxPlayTime ?? undefined,
-			minPlayTime: game?.minPlayTime ?? undefined,
-			minAge: game?.minAge ?? undefined,
+			yearPublished: details?.yearPublished ?? undefined,
+			maxPlayers: details?.maxPlayers ?? undefined,
+			minPlayers: details?.minPlayers ?? undefined,
+			maxPlayTime: details?.maxPlayTime ?? undefined,
+			minPlayTime: details?.minPlayTime ?? undefined,
+			minAge: details?.minAge ?? undefined,
 			bggId: game?.bggId ?? undefined,
 			buyingPrice: game?.buyingPrice ?? undefined,
 			additionDate: toInputDate(game?.additionDate ?? undefined, true),
@@ -97,6 +103,7 @@ export const GameForm = (props: Props) => {
 			<BgtPageHeader backAction={goBack} backText={t("common:back")} header={title} />
 			<BgtPageContent className="items-center">
 				<BgtCard className="w-full max-w-4xl">
+					{hint && <p className="text-cancel mb-4">{hint}</p>}
 					<form onSubmit={handleFormSubmit(form)} className="w-full">
 						<div className="flex flex-col gap-4 w-full">
 							<div className="flex flex-row gap-3">
@@ -112,6 +119,10 @@ export const GameForm = (props: Props) => {
 									<GameFormBasicFields form={form} disabled={disabled} />
 								</div>
 							</div>
+
+							{covers.length > 1 && (
+								<CoverPicker covers={covers} selected={poster} onSelect={setPoster} disabled={disabled} />
+							)}
 
 							<div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-3">
 								<GameFormPlayerFields

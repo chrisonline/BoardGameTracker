@@ -24,6 +24,7 @@ public class UIResourceDto
     public bool RsvpAuthenticationEnabled { get; set; }
     public bool EmailEnabled { get; set; }
     public bool RagEnabled { get; set; }
+    public bool GameLookupEnabled { get; set; }
     public BggConfigStatusDto BggStatus { get; set; } = new();
     public string? BggApiKey { get; set; } = string.Empty;
     public ChangeDetectionConfigStatusDto ChangeDetectionStatus { get; set; } = new();

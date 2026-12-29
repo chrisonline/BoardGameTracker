@@ -18,6 +18,7 @@ internal static class RateLimitingSetup
             options.AddPolicy("integrations", context => PerMinute(ClientAddressKey.From(context.Connection.RemoteIpAddress), 20));
             options.AddPolicy("gamenight-link", context => PerMinute(ClientAddressKey.From(context.Connection.RemoteIpAddress), 30));
             options.AddPolicy("rag", context => PerMinute(UserRateLimitKey.From(context), 10));
+            options.AddPolicy("game-lookup", context => PerMinute(UserRateLimitKey.From(context), 5));
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = (context, _) =>
             {

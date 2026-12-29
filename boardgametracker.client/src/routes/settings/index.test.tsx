@@ -38,6 +38,7 @@ const settings: Settings = {
 	rsvpAuthenticationEnabled: false,
 	emailEnabled: false,
 	ragEnabled: false,
+	gameLookupEnabled: false,
 	bggStatus: { isConfigured: true, isReadOnly: false, source: "db" },
 	bggApiKey: "",
 	changeDetectionStatus: { isConfigured: false, isReadOnly: false, source: "none" },

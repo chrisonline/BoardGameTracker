@@ -160,6 +160,10 @@ public static class Constants
         public const string ChangeDetectionCreateWatchFailed = "error.changedetection.create-watch-failed";
         public const string InvalidShopUrl = "error.game.invalid-shop-url";
         public const string ShopUrlNotPublic = "error.game.shop-url-not-public";
+        public const string GameLookupNotFound = "error.game-lookup.not-found";
+        public const string GameLookupSignInRejected = "error.game-lookup.sign-in-rejected";
+        public const string GameLookupLimitReached = "error.game-lookup.limit-reached";
+        public const string GameLookupFailed = "error.game-lookup.failed";
         public const string SettingsInvalidPublicUrl = "error.settings.invalid-public-url";
         public const string AdminPasswordRejected = "error.maintenance.admin-password-rejected";
     }

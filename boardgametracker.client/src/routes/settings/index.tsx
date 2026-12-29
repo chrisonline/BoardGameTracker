@@ -99,6 +99,7 @@ function SettingsPageContent({ settings, languages, isSaving, saveSettings }: Re
 				changeDetectionStatus: settings.changeDetectionStatus,
 				emailEnabled: settings.emailEnabled,
 				ragEnabled: settings.ragEnabled,
+				gameLookupEnabled: settings.gameLookupEnabled,
 				environmentOverrides: settings.environmentOverrides,
 			});
 			if (activeCategory === "integrations") {

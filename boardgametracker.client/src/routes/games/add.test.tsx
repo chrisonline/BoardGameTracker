@@ -5,7 +5,7 @@ import { renderWithProviders, screen, userEvent } from "@/test/test-utils";
 const mocks = vi.hoisted(() => ({
 	captured: {} as { config: { component: FC } },
 	navigate: vi.fn(),
-	settings: undefined as { bggStatus: { isConfigured: boolean } } | undefined,
+	settings: undefined as { bggStatus: { isConfigured: boolean }; gameLookupEnabled?: boolean } | undefined,
 	canManageSettings: true,
 	getStatuses: vi.fn(),
 }));
@@ -100,6 +100,22 @@ describe("Add game page", () => {
 			"href",
 			"/settings?tab=integrations",
 		);
+	});
+
+	it("offers the lookup only when it is set up", async () => {
+		const user = userEvent.setup();
+		mocks.settings = { bggStatus: { isConfigured: false }, gameLookupEnabled: true };
+		renderPage();
+
+		await user.click(screen.getByText("game:new.lookup.title"));
+
+		expect(mocks.navigate).toHaveBeenCalledWith({ to: "/games/lookup" });
+	});
+
+	it("hides the lookup when it is not set up", () => {
+		renderPage();
+
+		expect(screen.queryByText("game:new.lookup.title")).not.toBeInTheDocument();
 	});
 
 	it("stays quiet when the BGG connection works", async () => {

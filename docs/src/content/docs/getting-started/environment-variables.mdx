@@ -51,6 +51,15 @@ openssl rand -base64 48
 
 BoardGameTracker can send game-night invites and password-reset emails. The `SMTP_*` variables, ports and TLS are described on the [Email (SMTP)](/BoardGameTracker/getting-started/email/) page.
 
+## Game lookup with Claude
+
+Adds a "Find details with Claude" option when you add a game. Claude Code, which is part of the image, searches the web for the year, players, play time, age, description and cover pictures. You check the result before it is saved. It runs on your own Claude Pro, Max, Ultra or Team subscription and counts towards its usage limits. Every user with write access can use it.
+
+| Configuration | Variable | Default | Info |
+| --- | --- | --- | --- |
+| Claude sign-in | `CLAUDE_CODE_OAUTH_TOKEN` | - | Token from `claude setup-token`, run on a computer with Claude Code. It is valid for one year. The option stays hidden without it. Treat it like a password. |
+| Model | `GAME_LOOKUP_MODEL` | `sonnet` | Claude Code model name or alias, such as `sonnet` or `opus`. |
+
 ## Rules assistant (RAG)
 
 The optional [rules assistant](/BoardGameTracker/getting-started/rag/) answers questions about your uploaded rulebooks using a local AI model. See that page for hardware guidance and setup.

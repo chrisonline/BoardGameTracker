@@ -561,6 +561,21 @@ public class ImageServiceTests : IDisposable
     }
 
     [Fact]
+    public void EncodeCover_ShouldResizeAndEncodeAsWebp_WithoutSaving()
+    {
+        AssertResizedWebp(_imageService.EncodeCover(CreateTestImageBytes()));
+        VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public void EncodeCover_ShouldReturnNull_WhenTheContentIsNotAnImageOrTooLarge()
+    {
+        _imageService.EncodeCover([1, 2, 3]).Should().BeNull();
+        _imageService.EncodeCover(CreateBitmapBytes(10000, 6000)).Should().BeNull();
+        VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task SaveProfileImage_ShouldResizeEncodeAsWebpIntoTheProfileFolder()
     {
         byte[]? written = null;

@@ -84,6 +84,11 @@ RUN apk upgrade --no-cache && apk add --no-cache curl poppler-utils tzdata krb5-
     mkdir -p /app/images /app/logs /app/manuals && \
     chown "$APP_UID:$APP_UID" /app/images /app/logs /app/manuals
 
+# Claude Code runs the optional game lookup
+RUN curl -fsSL -o /etc/apk/keys/claude-code.rsa.pub https://downloads.claude.ai/keys/claude-code.rsa.pub && \
+    echo "395759c1f7449ef4cdef305a42e820f3c766d6090d142634ebdb049f113168b6  /etc/apk/keys/claude-code.rsa.pub" | sha256sum -c - && \
+    apk add --no-cache --repository https://downloads.claude.ai/claude-code/apk/stable bash claude-code
+
 # Copy published files from backend build stage
 COPY --from=backend-build /app/publish .
 

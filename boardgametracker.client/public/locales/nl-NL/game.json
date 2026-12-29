@@ -133,6 +133,18 @@
     "bgg-missing": {
       "description": "Om spellen te zoeken en te importeren van BoardGameGeek, voeg je een BGG-API-sleutel toe via Instellingen → Integraties of stel je de omgevingsvariabele BGG_API_KEY in.",
       "link": "Open Instellingen → Integraties"
+    },
+    "lookup": {
+      "title": "Gegevens zoeken met Claude",
+      "subtext": "Claude zoekt de gegevens en een afbeelding op internet",
+      "description": "Vul de titel in. De uitgever of editie helpt om de juiste versie te vinden.",
+      "placeholder": "bijv. Cascadia, Kosmos",
+      "search": "Gegevens zoeken",
+      "searching": "Claude zoekt op internet. Dit duurt meestal hoogstens een minuut.",
+      "check-title": "Gegevens controleren",
+      "check": "Claude heeft deze gegevens op internet gevonden. Controleer ze voordat je het spel toevoegt.",
+      "covers": "Kies een afbeelding",
+      "cover": "Afbeelding {{number}}"
     }
   },
   "price": {

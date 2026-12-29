@@ -173,6 +173,26 @@ public class ImageService : IImageService
         return $"/{path.Replace("\\", "/")}";
     }
 
+    public byte[]? EncodeCover(byte[] content)
+    {
+        using var data = SKData.CreateCopy(content);
+        using var codec = SKCodec.Create(data);
+        if (codec == null || (long)codec.Info.Width * codec.Info.Height > MaxUploadPixels)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var webp = ResizeToWebp(codec);
+            return webp.ToArray();
+        }
+        catch (ValidationException)
+        {
+            return null;
+        }
+    }
+
     public async Task<string?> CopyProfileImage(string image)
     {
         var source = PathHelper.MapImageWebPathToPhysical(image);

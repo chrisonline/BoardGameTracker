@@ -2116,6 +2116,54 @@
         }
       }
     },
+    "/api/game/lookup": {
+      "post": {
+        "tags": [
+          "GameLookup"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupGameCommand"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupGameCommand"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupGameCommand"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GameLookupDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/gamenight": {
       "get": {
         "tags": [
@@ -8120,6 +8168,55 @@
         },
         "additionalProperties": false
       },
+      "GameLookupDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "yearPublished": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "minPlayers": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxPlayers": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "minPlayTime": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxPlayTime": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "minAge": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "GameNightDetailDto": {
         "type": "object",
         "properties": {
@@ -9134,6 +9231,26 @@
           },
           "user": {
             "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LookupGameCommand": {
+        "required": [
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": "string"
+          },
+          "language": {
+            "maxLength": 10,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -10703,6 +10820,9 @@
           "ragEnabled": {
             "type": "boolean"
           },
+          "gameLookupEnabled": {
+            "type": "boolean"
+          },
           "bggStatus": {
             "$ref": "#/components/schemas/BggConfigStatusDto"
           },
@@ -11494,6 +11614,9 @@
     },
     {
       "name": "Game"
+    },
+    {
+      "name": "GameLookup"
     },
     {
       "name": "GameNight"

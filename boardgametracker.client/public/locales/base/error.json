@@ -156,5 +156,11 @@
     "csv-empty": "The CSV file is empty.",
     "csv-missing-objectid": "The CSV file has no objectid column.",
     "csv-too-many-rows": "The CSV file has more than 2000 rows."
+  },
+  "game-lookup": {
+    "not-found": "Claude found no board game with this title. Try adding the publisher or edition.",
+    "sign-in-rejected": "Claude rejected the sign-in. Create a new token with claude setup-token.",
+    "limit-reached": "Your Claude usage limit is reached. Try again later.",
+    "failed": "The search with Claude failed. Try again or type in the details yourself."
   }
 }

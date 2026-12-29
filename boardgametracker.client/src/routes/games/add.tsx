@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import Database from "@/assets/icons/database.svg?react";
 import Keyboard from "@/assets/icons/keyboard.svg?react";
 import MagnifyingGlass from "@/assets/icons/magnifying-glass.svg?react";
+import Sparkles from "@/assets/icons/sparkles.svg?react";
 import BgtBigButton from "@/components/BgtButton/BgtBigButton";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
 import { BgtPage } from "@/components/BgtLayout/BgtPage";
@@ -88,6 +89,14 @@ function RouteComponent() {
 							onClick={() => navigate({ to: "/games/bgg" })}
 							disabled={!bggEnabled}
 						/>
+						{settings?.gameLookupEnabled && (
+							<BgtBigButton
+								title={t("game:new.lookup.title")}
+								subText={t("game:new.lookup.subtext")}
+								icon={Sparkles}
+								onClick={() => navigate({ to: "/games/lookup" })}
+							/>
+						)}
 						<BgtBigButton
 							title={t("game:new.manual-title")}
 							subText={t("game:new.manual-subtext")}

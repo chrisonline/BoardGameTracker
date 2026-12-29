@@ -1,9 +1,11 @@
+using System.Net;
 using BoardGamer.BoardGameGeek.BoardGameGeekXmlApi2;
 using BoardGameTracker.Core.Auth;
 using BoardGameTracker.Core.Auth.Pictures;
 using BoardGameTracker.Core.ChangeDetection;
 using BoardGameTracker.Core.DockerHub;
 using BoardGameTracker.Core.Games;
+using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Core.Images;
 using BoardGameTracker.Core.Integrations;
 using BoardGameTracker.Core.Rag;
@@ -41,6 +43,19 @@ internal static class HttpClientSetup
             {
                 AllowAutoRedirect = false,
                 UseProxy = false,
+                ConnectCallback = PinnedAddressConnector.ConnectAsync,
+            });
+        services.AddHttpClient(PublicWebClient.HttpClientName)
+            .ConfigureHttpClient(client =>
+            {
+                client.Timeout = PublicWebClient.Timeout;
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; BoardGameTracker)");
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                UseProxy = false,
+                AutomaticDecompression = DecompressionMethods.All,
                 ConnectCallback = PinnedAddressConnector.ConnectAsync,
             });
         services.AddHttpClient(ImageService.HttpClientName)

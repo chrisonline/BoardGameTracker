@@ -1860,6 +1860,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/game/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LookupGameCommand"];
+                    "text/json": components["schemas"]["LookupGameCommand"];
+                    "application/*+json": components["schemas"]["LookupGameCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GameLookupDto"];
+                        "application/json": components["schemas"]["GameLookupDto"];
+                        "text/json": components["schemas"]["GameLookupDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gamenight": {
         parameters: {
             query?: never;
@@ -6129,6 +6172,23 @@ export interface components {
             id: number;
             name: string;
         };
+        GameLookupDto: {
+            title: string;
+            description: string | null;
+            /** Format: int32 */
+            yearPublished: number | null;
+            /** Format: int32 */
+            minPlayers: number | null;
+            /** Format: int32 */
+            maxPlayers: number | null;
+            /** Format: int32 */
+            minPlayTime: number | null;
+            /** Format: int32 */
+            maxPlayTime: number | null;
+            /** Format: int32 */
+            minAge: number | null;
+            images: string[];
+        };
         GameNightDetailDto: {
             gameNight: components["schemas"]["GameNightDto"];
             sessions: components["schemas"]["SessionDto"][];
@@ -6484,6 +6544,10 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             user: components["schemas"]["UserInfo"];
+        };
+        LookupGameCommand: {
+            title: string;
+            language?: string | null;
         };
         ManualDto: {
             /** Format: int32 */
@@ -7044,6 +7108,7 @@ export interface components {
             rsvpAuthenticationEnabled?: boolean;
             emailEnabled?: boolean;
             ragEnabled?: boolean;
+            gameLookupEnabled?: boolean;
             bggStatus?: components["schemas"]["BggConfigStatusDto"];
             bggApiKey?: string | null;
             changeDetectionStatus?: components["schemas"]["ChangeDetectionConfigStatusDto"];

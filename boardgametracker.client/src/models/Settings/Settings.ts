@@ -20,6 +20,7 @@ export interface Settings {
 	rsvpAuthenticationEnabled: boolean;
 	emailEnabled: boolean;
 	ragEnabled: boolean;
+	gameLookupEnabled: boolean;
 	bggStatus: BggConfigStatus;
 	bggApiKey: string | null;
 	changeDetectionStatus: ChangeDetectionConfigStatus;

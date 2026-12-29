@@ -63,6 +63,7 @@ import type {
 	User,
 } from "@/models/Auth/Auth";
 import type { ExternalLogin, OidcDiscoveryResult, OidcProviderConfig, OidcSetup } from "@/models/Auth/Oidc";
+import type { GameLookup } from "@/models/Games/GameLookup";
 import type { Loan } from "@/models/Loan/Loan";
 import type { IntegrationStatus } from "@/models/Settings/IntegrationStatus";
 import type { VersionInfo } from "@/models/Settings/VersionInfo";
@@ -105,6 +106,7 @@ const sameValues = <A, B>(aligned: SameUnion<A, B>) => expect(aligned).toBe(true
 describe("API contract", () => {
 	it("keeps the response models aligned with the generated schemas", () => {
 		sameKeys<Game, Schemas["GameDto"]>(true);
+		sameKeys<GameLookup, Schemas["GameLookupDto"]>(true);
 		sameKeys<Player, Schemas["PlayerDto"]>(true);
 		sameKeys<Session, Schemas["SessionDto"]>(true);
 		sameKeys<PlayerSession, Schemas["PlayerSessionDto"]>(true);

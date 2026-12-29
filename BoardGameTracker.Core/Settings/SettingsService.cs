@@ -66,6 +66,7 @@ public class SettingsService : ISettingsService
             RsvpAuthenticationEnabled = Resolve<bool>(nameof(UIResourceDto.RsvpAuthenticationEnabled), Constants.AppConfig.RsvpAuthenticationEnabled),
             EmailEnabled = _environmentProvider.EmailEnabled,
             RagEnabled = _environmentProvider.RagEnabled,
+            GameLookupEnabled = _environmentProvider.GameLookupEnabled,
             BggStatus = GetBggConfigStatus(configs),
             BggApiKey = string.Empty, //Never return key to UI
             ChangeDetectionBaseUrl = configs.GetValueOrDefault(
