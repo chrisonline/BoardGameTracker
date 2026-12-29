@@ -977,6 +977,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/game/bgg/expansions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DescribeExpansionsCommand"];
+                    "text/json": components["schemas"]["DescribeExpansionsCommand"];
+                    "application/*+json": components["schemas"]["DescribeExpansionsCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BggExpansionDto"][];
+                        "application/json": components["schemas"]["BggExpansionDto"][];
+                        "text/json": components["schemas"]["BggExpansionDto"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/changedetection/watch/{watchId}": {
         parameters: {
             query?: never;
@@ -1780,6 +1823,52 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/game/{id}/expansion/{expansionId}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    expansionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateExpansionDetailsCommand"];
+                    "text/json": components["schemas"]["UpdateExpansionDetailsCommand"];
+                    "application/*+json": components["schemas"]["UpdateExpansionDetailsCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ExpansionDto"];
+                        "application/json": components["schemas"]["ExpansionDto"];
+                        "text/json": components["schemas"]["ExpansionDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5816,6 +5905,15 @@ export interface components {
             source: string;
             isReadOnly: boolean;
         };
+        BggExpansionDto: {
+            /** Format: int32 */
+            bggId: number;
+            localTitle: string | null;
+            names: string[];
+            /** Format: int32 */
+            yearPublished: number | null;
+            image: string | null;
+        };
         BggImportGame: {
             title: string;
             /** Format: int32 */
@@ -6220,11 +6318,22 @@ export interface components {
         };
         /** @enum {string} */
         DayOfWeek: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
+        DescribeExpansionsCommand: {
+            bggIds: number[];
+            language?: string | null;
+        };
         DoubleCompareRow: {
             /** Format: double */
             playerOne: number;
             /** Format: double */
             playerTwo: number;
+        };
+        ExpansionChoice: {
+            /** Format: int32 */
+            bggId: number;
+            title: string | null;
+            /** Format: int32 */
+            expansionId: number | null;
         };
         ExpansionData: {
             title: string;
@@ -7331,6 +7440,10 @@ export interface components {
             /** Format: date-time */
             additionDate: string | null;
         };
+        UpdateExpansionDetailsCommand: {
+            title: string;
+            image?: string | null;
+        };
         UpdateGameCommand: {
             title: string;
             /** Format: int32 */
@@ -7372,6 +7485,7 @@ export interface components {
         };
         UpdateGameExpansionsCommand: {
             expansionBggIds: number[];
+            choices: components["schemas"]["ExpansionChoice"][];
         };
         UpdateGameNightCommand: {
             title: string;

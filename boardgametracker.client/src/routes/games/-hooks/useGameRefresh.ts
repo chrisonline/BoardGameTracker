@@ -6,14 +6,14 @@ import { type GameSources, toCurrentValues } from "../-utils/gameSources";
 import { useGameLookup } from "./useGameLookup";
 import { useGameSearch } from "./useGameSearch";
 
-export const useGameRefresh = (game?: Game) => {
+export const useGameRefresh = (game?: Game, baseGame?: string) => {
 	const { i18n } = useTranslation();
 	const { search, isSearching, results, loadDetails, isLoadingDetails, details } = useGameSearch();
 	const { lookup, isPending, result } = useGameLookup();
 	const [isPicking, setIsPicking] = useState(false);
 	const current = useMemo(() => game && toCurrentValues(game), [game]);
 
-	const sources: GameSources | undefined = current && {
+	const sources: GameSources = {
 		current,
 		bgg: details,
 		claude: result,
@@ -30,9 +30,9 @@ export const useGameRefresh = (game?: Game) => {
 		loadBgg,
 		searchBgg: (title: string) => {
 			setIsPicking(true);
-			search(title);
+			search(title.replace(/[^\p{L}\p{N}'’&]+/gu, " ").trim() || title);
 		},
-		askClaude: (title: string) => lookup({ title, language: i18n.language }),
+		askClaude: (title: string) => lookup({ title, language: i18n.language, baseGame }),
 		select: (result: BggSearchResult) => loadBgg(result.bggId),
 		results: isPicking && !isSearching ? results : undefined,
 		isBggBusy: isSearching || isLoadingDetails,

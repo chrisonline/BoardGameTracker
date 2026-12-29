@@ -20,6 +20,13 @@ export interface Expansion {
 export interface ExpansionUpdate {
 	gameId: number;
 	expansionBggIds: number[];
+	choices: ExpansionChoice[];
+}
+
+export interface ExpansionChoice {
+	bggId: number;
+	title: string | null;
+	expansionId: number | null;
 }
 
 export interface UpdateExpansion {

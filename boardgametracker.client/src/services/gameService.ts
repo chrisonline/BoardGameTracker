@@ -1,4 +1,5 @@
 import type { CreateGame, Expansion, ExpansionData, ExpansionUpdate, UpdateExpansion } from "@/models/";
+import type { BggExpansion } from "@/models/Games/BggExpansion";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
 import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
 import type { GameLookup } from "@/models/Games/GameLookup";
@@ -119,10 +120,28 @@ export const getGameExpansionsCall = (id: number): Promise<ExpansionData[]> => {
 	});
 };
 
+export const describeExpansionsCall = (bggIds: number[], language: string): Promise<BggExpansion[]> => {
+	return axiosInstance
+		.post<BggExpansion[]>(`${domain}/bgg/expansions`, { bggIds: bggIds.slice(0, 500), language }, { timeout: 180000 })
+		.then((response) => response.data);
+};
+
+export const updateExpansionDetailsCall = (
+	gameId: number,
+	id: number,
+	title: string,
+	image: string | null,
+): Promise<Expansion> => {
+	return axiosInstance
+		.put<Expansion>(`${domain}/${gameId}/expansion/${id}/details`, { title, image })
+		.then((response) => response.data);
+};
+
 export const saveGameExpansionCall = (expansionUpdate: ExpansionUpdate): Promise<Expansion[]> => {
 	return axiosInstance
 		.post<Expansion[]>(`${domain}/${expansionUpdate.gameId}/expansions`, {
 			expansionBggIds: expansionUpdate.expansionBggIds,
+			choices: expansionUpdate.choices,
 		})
 		.then((response) => {
 			return response.data;

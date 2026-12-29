@@ -55,6 +55,7 @@ public class BggLookupServiceTests
     private readonly List<string> _requests = [];
     private readonly Mock<ISettingsService> _settingsServiceMock = new();
     private readonly Mock<IProductImageFinder> _imageFinderMock = new();
+    private readonly Mock<ILocalTitleService> _localTitleServiceMock = new();
 
     public BggLookupServiceTests()
     {
@@ -121,6 +122,21 @@ public class BggLookupServiceTests
     }
 
     [Fact]
+    public async Task DescribeExpansionsAsync_ShouldAddTheTitleInTheLanguage()
+    {
+        _localTitleServiceMock
+            .Setup(x => x.FindAsync(It.IsAny<IReadOnlyCollection<TitleNames>>(), "de-de", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<int, string> { [13] = "Die Siedler von Catan" });
+
+        var result = await Service(HttpStatusCode.OK).DescribeExpansionsAsync([13, 13, 0], "de-de", TestContext.Current.CancellationToken);
+
+        var expansion = result.Single(x => x.BggId == 13);
+        expansion.LocalTitle.Should().Be("Die Siedler von Catan");
+        expansion.Names.Should().NotBeEmpty();
+        result.Where(x => x.BggId != 13).Should().OnlyContain(x => x.LocalTitle == null);
+    }
+
+    [Fact]
     public async Task SearchAsync_ShouldReportARejectedKey()
     {
         var act = () => Service(HttpStatusCode.Unauthorized).SearchAsync("Catan", TestContext.Current.CancellationToken);
@@ -145,6 +161,7 @@ public class BggLookupServiceTests
             new BoardGameGeekXmlApi2ClientOptions { AuthorizationToken = "key", MaxRetries = 1, Delay = TimeSpan.FromMilliseconds(1) }),
         _settingsServiceMock.Object,
         _imageFinderMock.Object,
+        _localTitleServiceMock.Object,
         NullLogger<BggLookupService>.Instance);
 
     private sealed class StubHandler(List<string> requests, HttpStatusCode status) : HttpMessageHandler

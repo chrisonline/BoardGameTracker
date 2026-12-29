@@ -30,17 +30,20 @@ public partial class BggLookupService : IBggLookupService
     private readonly IBoardGameGeekXmlApi2Client _bggClient;
     private readonly ISettingsService _settingsService;
     private readonly IProductImageFinder _imageFinder;
+    private readonly ILocalTitleService _localTitleService;
     private readonly ILogger<BggLookupService> _logger;
 
     public BggLookupService(
         IBoardGameGeekXmlApi2Client bggClient,
         ISettingsService settingsService,
         IProductImageFinder imageFinder,
+        ILocalTitleService localTitleService,
         ILogger<BggLookupService> logger)
     {
         _bggClient = bggClient;
         _settingsService = settingsService;
         _imageFinder = imageFinder;
+        _localTitleService = localTitleService;
         _logger = logger;
     }
 
@@ -102,6 +105,38 @@ public partial class BggLookupService : IBggLookupService
             Weight = ratings?.AverageWeight is > 0 and <= 5 ? ratings.AverageWeight : null,
             Images = images.Select(Convert.ToBase64String).ToList()
         };
+    }
+
+    public async Task<IReadOnlyList<BggExpansionDto>> DescribeExpansionsAsync(IReadOnlyCollection<int> bggIds, string? language, CancellationToken cancellationToken)
+    {
+        await EnsureConfiguredAsync();
+
+        var things = new List<ThingResponse.Item>();
+        try
+        {
+            foreach (var chunk in bggIds.Where(id => id > 0).Distinct().Chunk(ThingRequestBatchSize))
+            {
+                things.AddRange((await FetchThingsAsync(chunk, cancellationToken)).Values);
+            }
+        }
+        catch (BggRateLimitException ex)
+        {
+            _logger.LogWarning(ex, "Only {Count} of {Total} expansions were described", things.Count, bggIds.Count);
+        }
+
+        var named = things
+            .Where(thing => !string.IsNullOrWhiteSpace(thing.Name))
+            .Select(thing => new TitleNames(thing.Id, thing.Name, [thing.Name, .. thing.AlternateNames ?? []]))
+            .ToDictionary(thing => thing.BggId);
+        var titles = await _localTitleService.FindAsync(named.Values, language, cancellationToken);
+        return things.Select(thing => new BggExpansionDto
+        {
+            BggId = thing.Id,
+            LocalTitle = titles.GetValueOrDefault(thing.Id),
+            Names = named.TryGetValue(thing.Id, out var names) ? names.Names.ToList() : [],
+            YearPublished = thing.YearPublished is null or 0 ? null : thing.YearPublished,
+            Image = string.IsNullOrWhiteSpace(thing.Thumbnail) ? null : thing.Thumbnail
+        }).ToList();
     }
 
     private static List<string> CoverUrls(ThingResponse.Item item, string? language)

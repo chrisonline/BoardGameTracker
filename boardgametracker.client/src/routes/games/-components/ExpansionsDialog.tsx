@@ -1,6 +1,7 @@
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Package from "@/assets/icons/package.svg?react";
+import Pencil from "@/assets/icons/pencil.svg?react";
 import SparklesIcon from "@/assets/icons/sparkles.svg?react";
 import Trash from "@/assets/icons/trash.svg?react";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
@@ -22,10 +23,12 @@ import { type Expansion, GameState } from "@/models";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { placeLabel, type StoragePlace } from "@/utils/storage";
 import { useGameLookup } from "../-hooks/useGameLookup";
+import { ExpansionEditModal } from "../-modals/ExpansionEditModal";
 import { ExpansionReview } from "./ExpansionReview";
 import { PriceInput } from "./PriceInput";
 
 interface Props {
+	gameId: number;
 	gameTitle: string;
 	gamePlace: StoragePlace | null;
 	gamePrice: number | null;
@@ -44,6 +47,7 @@ interface Props {
 
 export const ExpansionsDialog = (props: Props) => {
 	const {
+		gameId,
 		gameTitle,
 		gamePlace,
 		gamePrice,
@@ -64,6 +68,7 @@ export const ExpansionsDialog = (props: Props) => {
 	const { nodes, locations } = useStorageData();
 	const [title, setTitle] = useState("");
 	const [saving, setSaving] = useState(false);
+	const [editing, setEditing] = useState<Expansion>();
 	const { lookup, isPending: searching, result: found, reset } = useGameLookup();
 	const busy = saving || searching;
 
@@ -185,7 +190,12 @@ export const ExpansionsDialog = (props: Props) => {
 										<ExpansionStorageField expansion={expansion} baseTitle={gameTitle} canWrite={canWrite} />
 									</div>
 									{canWrite && (
-										<div className="col-start-3 row-start-1 sm:col-start-5">
+										<div className="col-start-3 row-start-1 flex gap-1 sm:col-start-5">
+											<BgtIconButton
+												icon={<Pencil />}
+												onClick={() => setEditing(expansion)}
+												aria-label={`${t("expansions.edit.title")}: ${expansion.title}`}
+											/>
 											<BgtIconButton
 												icon={<Trash />}
 												intent="danger"
@@ -248,6 +258,16 @@ export const ExpansionsDialog = (props: Props) => {
 						)}
 					</aside>
 				</div>
+				{editing && (
+					<ExpansionEditModal
+						gameId={gameId}
+						expansion={editing}
+						gameTitle={gameTitle}
+						bggEnabled={bggEnabled}
+						claudeEnabled={lookupEnabled}
+						close={() => setEditing(undefined)}
+					/>
+				)}
 				<BgtDialogFooter
 					onCancel={close}
 					cancelLabel={t("common:close")}

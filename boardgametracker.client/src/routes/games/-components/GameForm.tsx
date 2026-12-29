@@ -54,7 +54,7 @@ export const GameForm = (props: Props) => {
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
 	const refresh = useGameRefresh(game);
-	const sources = refresh.sources ?? props.sources;
+	const sources = game ? refresh.sources : props.sources;
 	const bgg = sources?.bgg;
 	const claude = sources?.claude;
 	const bggCovers = useMemo(() => toCoverFiles(bgg?.images ?? [], "bgg"), [bgg]);

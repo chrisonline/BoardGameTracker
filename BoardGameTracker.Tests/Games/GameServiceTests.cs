@@ -1123,6 +1123,68 @@ public class GameServiceTests
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task UpdateGameExpansions_ShouldUseTheChosenTitles_AndLinkManualExpansions()
+    {
+        var game = new Game("Catan") { Id = 1 };
+        var linked = new Expansion("CATAN: Seafarers", 325, 1) { Id = 7 };
+        var manual = new Expansion("Städte & Ritter", null, 1) { Id = 8 };
+        game.AddExpansion(linked);
+        game.AddExpansion(manual);
+        var added = new Expansion("CATAN: Traders & Barbarians", 27760, 1);
+        ThingResponse.Item[] items = [new() { Id = 926, Name = "CATAN: Cities & Knights", Image = "https://example.com/a.jpg" }, new() { Id = 27760, Name = "CATAN: Traders & Barbarians" }];
+        _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
+        _gameRepositoryMock.Setup(x => x.SingleOrDefaultAsync(It.IsAny<GameWithExpansionsSpec>(), It.IsAny<CancellationToken>())).ReturnsAsync(game);
+        _bggClientMock.Setup(x => x.GetThingAsync(It.IsAny<ThingRequest>())).ReturnsAsync(new ThingResponse(items));
+        _imageServiceMock.Setup(x => x.DownloadImage("https://example.com/a.jpg", "926")).ReturnsAsync("/images/cover/926.webp");
+        _gameFactoryMock.Setup(x => x.CreateExpansionFromBggAsync(items[1], game, GameState.Owned, null, null)).ReturnsAsync(added);
+
+        await _gameService.UpdateGameExpansions(1, [325, 926, 27760],
+        [
+            new ExpansionChoice { BggId = 325, Title = " Catan: Seefahrer " },
+            new ExpansionChoice { BggId = 926, ExpansionId = 8 },
+            new ExpansionChoice { BggId = 27760, Title = "Catan: Händler & Barbaren" }
+        ]);
+
+        game.Expansions.Select(x => (x.Title, x.BggId, x.Image)).Should().BeEquivalentTo(new (string, int?, string?)[]
+        {
+            ("Catan: Seefahrer", 325, null),
+            ("Städte & Ritter", 926, "/images/cover/926.webp"),
+            ("Catan: Händler & Barbaren", 27760, null)
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task UpdateExpansionDetails_ShouldReplaceTitleAndImage(bool fails)
+    {
+        var game = new Game("Catan") { Id = 1 };
+        var expansion = new Expansion("Seafarers", null, 1) { Id = 7 };
+        expansion.UpdateImage("/images/cover/old.webp");
+        game.AddExpansion(expansion);
+        _gameRepositoryMock.Setup(x => x.SingleOrDefaultAsync(It.IsAny<GameWithExpansionsSpec>(), It.IsAny<CancellationToken>())).ReturnsAsync(game);
+        if (fails)
+        {
+            _unitOfWorkMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException());
+        }
+
+        var act = () => _gameService.UpdateExpansionDetails(1, 7, new UpdateExpansionDetailsCommand { Title = " Seefahrer ", Image = "/images/cover/new.webp" });
+
+        if (fails)
+        {
+            await act.Should().ThrowAsync<InvalidOperationException>();
+        }
+        else
+        {
+            var result = await act();
+            (result.Title, result.Image).Should().Be(("Seefahrer", "/images/cover/new.webp"));
+        }
+
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync(fails ? "/images/cover/new.webp" : "/images/cover/old.webp"), Times.Once);
+        _imageServiceMock.VerifyNoOtherCalls();
+    }
+
     [Theory]
     [InlineData(true, 1)]
     [InlineData(false, 0)]

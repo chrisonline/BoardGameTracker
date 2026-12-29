@@ -18,7 +18,7 @@ interface Props {
 export const GameRefreshPanel = ({ refresh, title, bggId, bggEnabled, claudeEnabled, disabled }: Props) => {
 	const { t } = useTranslation("game");
 	const { sources, results, isBggBusy, isClaudeBusy } = refresh;
-	const fetched = [sources?.bgg, sources?.claude].filter((source) => !!source);
+	const fetched = [sources.bgg, sources.claude].filter((source) => !!source);
 	const search = title.trim().slice(0, 300);
 
 	if (!bggEnabled && !claudeEnabled) return null;

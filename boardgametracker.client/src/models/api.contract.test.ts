@@ -63,6 +63,7 @@ import type {
 	User,
 } from "@/models/Auth/Auth";
 import type { ExternalLogin, OidcDiscoveryResult, OidcProviderConfig, OidcSetup } from "@/models/Auth/Oidc";
+import type { BggExpansion } from "@/models/Games/BggExpansion";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
 import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
 import type { GameLookup } from "@/models/Games/GameLookup";
@@ -110,6 +111,7 @@ describe("API contract", () => {
 	it("keeps the response models aligned with the generated schemas", () => {
 		sameKeys<Game, Schemas["GameDto"]>(true);
 		sameKeys<BggSearchResult, Schemas["BggSearchResultDto"]>(true);
+		sameKeys<BggExpansion, Schemas["BggExpansionDto"]>(true);
 		sameKeys<ExpansionLookup, Schemas["ExpansionLookupDto"]>(true);
 		sameKeys<GameLookup, Schemas["GameLookupDto"]>(true);
 		sameKeys<CutOutImage, Schemas["CutOutImageDto"]>(true);

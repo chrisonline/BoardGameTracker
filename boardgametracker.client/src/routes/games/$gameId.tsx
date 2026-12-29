@@ -258,6 +258,7 @@ function RouteComponent() {
 								uiLanguage={settings.uiLanguage}
 							/>
 							<ExpansionsDialog
+								gameId={game.id}
 								gameTitle={game.title}
 								gamePlace={placeOf(game)}
 								gamePrice={game.buyingPrice}

@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using BoardGameTracker.Common;
 using BoardGameTracker.Common.DTOs;
+using BoardGameTracker.Common.DTOs.Commands;
 using BoardGameTracker.Core.Games.Lookup.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace BoardGameTracker.Api.Controllers;
 
@@ -34,5 +36,13 @@ public class BggLookupController : ControllerBase
     {
         var details = await _bggLookupService.GetDetailsAsync(bggId, language, cancellationToken);
         return details == null ? NotFound() : Ok(details);
+    }
+
+    [HttpPost("expansions")]
+    [EnableRateLimiting("game-lookup")]
+    [ProducesResponseType<List<BggExpansionDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> DescribeExpansions([FromBody] DescribeExpansionsCommand command, CancellationToken cancellationToken)
+    {
+        return Ok(await _bggLookupService.DescribeExpansionsAsync(command.BggIds, command.Language, cancellationToken));
     }
 }

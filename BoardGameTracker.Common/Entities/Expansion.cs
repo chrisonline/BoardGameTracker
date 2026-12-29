@@ -66,6 +66,16 @@ public class Expansion : HasId
             : other.BggId == null && string.Equals(Title, other.Title, StringComparison.OrdinalIgnoreCase);
     }
 
+    public void UpdateTitle(string title)
+    {
+        Title = title;
+    }
+
+    public void LinkToBgg(int bggId)
+    {
+        BggId = Guard.Against.NegativeOrZero(bggId);
+    }
+
     public void UpdateImage(string? image)
     {
         Image = string.IsNullOrWhiteSpace(image) ? null : image;

@@ -15,7 +15,7 @@ export const ExpansionPicker = ({ game, bggEnabled, lookupEnabled, close }: Prop
 	const [useClaude, setUseClaude] = useState(lookupEnabled && !isLinked);
 
 	if (useClaude) {
-		return <ClaudeExpansionsModal open close={close} game={game} />;
+		return <ClaudeExpansionsModal open close={close} game={game} isLinked={isLinked} />;
 	}
 
 	return (
@@ -24,7 +24,8 @@ export const ExpansionPicker = ({ game, bggEnabled, lookupEnabled, close }: Prop
 			close={close}
 			gameId={game.id}
 			isLinked={isLinked}
-			selectedExpansions={game.expansions.flatMap((x) => (x.bggId === null ? [] : [x.bggId]))}
+			gameTitle={game.title}
+			owned={game.expansions}
 			onUseClaude={lookupEnabled ? () => setUseClaude(true) : undefined}
 		/>
 	);

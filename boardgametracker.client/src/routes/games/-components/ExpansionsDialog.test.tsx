@@ -55,6 +55,7 @@ const renderDialog = (overrides: Partial<Parameters<typeof ExpansionsDialog>[0]>
 		gamePlace: null,
 		gamePrice: 45,
 		currency: "EUR",
+		gameId: 5,
 		onUpdateExpansion: vi.fn(),
 		expansions: [
 			expansion(1, "Pearlbrook", { buyingPrice: 28 }),

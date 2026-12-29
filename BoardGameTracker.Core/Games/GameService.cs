@@ -353,7 +353,7 @@ public class GameService : IGameService
             .ToArray();
     }
 
-    public async Task<List<Expansion>> UpdateGameExpansions(int gameId, int[] expansionIds)
+    public async Task<List<Expansion>> UpdateGameExpansions(int gameId, int[] expansionIds, IReadOnlyCollection<ExpansionChoice>? choices = null)
     {
         ArgumentNullException.ThrowIfNull(expansionIds);
         await EnsureBggConfiguredAsync();
@@ -370,7 +370,16 @@ public class GameService : IGameService
             game.RemoveExpansion(expansion);
         }
 
-        var added = new List<Expansion>();
+        var chosen = (choices ?? []).DistinctBy(x => x.BggId).ToDictionary(x => x.BggId);
+        foreach (var expansion in game.Expansions)
+        {
+            if (expansion.BggId != null && chosen.TryGetValue(expansion.BggId.Value, out var choice) && !string.IsNullOrWhiteSpace(choice.Title))
+            {
+                expansion.UpdateTitle(choice.Title.Trim());
+            }
+        }
+
+        var addedImages = new List<string?>();
 
         var newExpansionsIds = expansionIds
             .Where(x => !game.Expansions.Select(y => y.BggId).Contains(x))
@@ -385,9 +394,28 @@ public class GameService : IGameService
                 continue;
             }
 
+            var choice = chosen.GetValueOrDefault(item.Id);
+            var manual = choice?.ExpansionId == null ? null : game.Expansions.FirstOrDefault(x => x.Id == choice.ExpansionId && x.BggId == null);
+            if (manual != null)
+            {
+                manual.LinkToBgg(item.Id);
+                if (manual.Image == null)
+                {
+                    manual.UpdateImage(await _imageService.DownloadImage(item.Image ?? string.Empty, item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    addedImages.Add(manual.Image);
+                }
+
+                continue;
+            }
+
             var expansion = await _gameFactory.CreateExpansionFromBggAsync(item, game);
+            if (!string.IsNullOrWhiteSpace(choice?.Title))
+            {
+                expansion.UpdateTitle(choice.Title.Trim());
+            }
+
             game.AddExpansion(expansion);
-            added.Add(expansion);
+            addedImages.Add(expansion.Image);
         }
 
         try
@@ -396,9 +424,9 @@ public class GameService : IGameService
         }
         catch
         {
-            foreach (var expansion in added)
+            foreach (var image in addedImages)
             {
-                _imageService.DeleteImage(expansion.Image);
+                _imageService.DeleteImage(image);
             }
 
             throw;
@@ -500,6 +528,43 @@ public class GameService : IGameService
         expansion.UpdateAdditionDate(command.AdditionDate);
 
         await _unitOfWork.SaveChangesAsync();
+        return expansion;
+    }
+
+    public async Task<Expansion> UpdateExpansionDetails(int gameId, int expansionId, UpdateExpansionDetailsCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        _logger.LogDebug("Updating title and image of expansion {ExpansionId} of game {GameId}", expansionId, gameId);
+        var game = await _gameRepository.SingleOrDefaultAsync(new GameWithExpansionsSpec(gameId));
+        var expansion = game?.Expansions.FirstOrDefault(x => x.Id == expansionId);
+        if (expansion == null)
+        {
+            await _imageService.DeleteImageIfUnusedAsync(command.Image);
+            throw new EntityNotFoundException(nameof(Expansion), expansionId);
+        }
+
+        var previousImage = expansion.Image;
+        try
+        {
+            expansion.UpdateTitle(command.Title.Trim());
+            expansion.UpdateImage(command.Image);
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            if (command.Image != previousImage)
+            {
+                await _imageService.DeleteImageIfUnusedAsync(command.Image);
+            }
+
+            throw;
+        }
+
+        if (previousImage != expansion.Image)
+        {
+            await _imageService.DeleteImageIfUnusedAsync(previousImage);
+        }
+
         return expansion;
     }
 

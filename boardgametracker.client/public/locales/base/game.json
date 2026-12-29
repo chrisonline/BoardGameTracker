@@ -86,7 +86,17 @@
       "owned": "already added",
       "add": "Add {{count}}",
       "use-claude": "Find the list with Claude",
-      "not-linked": "This game is not linked to BoardGameGeek. Edit the game, pick the matching BGG game under \"Refresh data\" and choose \"BGG\" for the game facts."
+      "not-linked": "This game is not linked to BoardGameGeek. Edit the game, pick the matching BGG game under \"Refresh data\" and choose \"BGG\" for the game facts.",
+      "search": "Search the list",
+      "count": "{{visible}} of {{total}} shown, {{selected}} selected",
+      "no-match": "No expansion matches your search.",
+      "loading-details": "Loading titles in your language and pictures…",
+      "will-link": "already added, will be linked to BGG"
+    },
+    "edit": {
+      "title": "Change title and picture",
+      "description": "Fetch a picture from BGG or with Claude, or upload your own.",
+      "use-title": "Use title: {{title}}"
     }
   },
   "manuals": {

@@ -86,7 +86,17 @@
       "owned": "al toegevoegd",
       "add": "{{count}} toevoegen",
       "use-claude": "Lijst zoeken met Claude",
-      "not-linked": "Dit spel is niet gekoppeld aan BoardGameGeek. Bewerk het spel, kies bij 'Gegevens opnieuw ophalen' het juiste BGG-spel en kies 'BGG' bij de spelgegevens."
+      "not-linked": "Dit spel is niet gekoppeld aan BoardGameGeek. Bewerk het spel, kies bij 'Gegevens opnieuw ophalen' het juiste BGG-spel en kies 'BGG' bij de spelgegevens.",
+      "search": "Lijst doorzoeken",
+      "count": "{{visible}} van {{total}} getoond, {{selected}} geselecteerd",
+      "no-match": "Geen uitbreiding komt overeen met je zoekopdracht.",
+      "loading-details": "Titels in jouw taal en afbeeldingen worden geladen…",
+      "will-link": "al toegevoegd, wordt aan BGG gekoppeld"
+    },
+    "edit": {
+      "title": "Titel en afbeelding wijzigen",
+      "description": "Haal een afbeelding op van BGG of met Claude, of upload er zelf een.",
+      "use-title": "Titel gebruiken: {{title}}"
     }
   },
   "manuals": {

@@ -18,7 +18,8 @@ public interface IGameService
     Task<List<Session>> GetSessionsForGame(int id, int? count);
     Task<Game> UpdateGame(UpdateGameCommand command);
     Task<ExpansionData[]> SearchExpansionsForGame(int id);
-    Task<List<Expansion>> UpdateGameExpansions(int gameId, int[] expansionIds);
+    Task<List<Expansion>> UpdateGameExpansions(int gameId, int[] expansionIds, IReadOnlyCollection<ExpansionChoice>? choices = null);
+    Task<Expansion> UpdateExpansionDetails(int gameId, int expansionId, UpdateExpansionDetailsCommand command);
     Task<Expansion> AddManualExpansion(int gameId, CreateExpansionCommand command);
     Task<List<Expansion>> GetGameExpansions(int gameId, List<int> expansionIds);
     Task<Expansion> UpdateExpansion(int gameId, int expansionId, UpdateExpansionCommand command);

@@ -212,7 +212,7 @@ public class GameController : ControllerBase
     [ProducesResponseType<List<ExpansionDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> UpdateGameExpansions(int id, [FromBody] UpdateGameExpansionsCommand command)
     {
-        var expansions = await _gameService.UpdateGameExpansions(id, command.ExpansionBggIds);
+        var expansions = await _gameService.UpdateGameExpansions(id, command.ExpansionBggIds, command.Choices);
         return Ok(expansions.ToListDto());
     }
 
@@ -233,6 +233,16 @@ public class GameController : ControllerBase
     public async Task<IActionResult> UpdateExpansion(int id, int expansionId, [FromBody] UpdateExpansionCommand command)
     {
         var expansion = await _gameService.UpdateExpansion(id, expansionId, command);
+        return Ok(expansion.ToDto());
+    }
+
+    [HttpPut]
+    [Route("{id:int}/expansion/{expansionId:int}/details")]
+    [Authorize(Roles = Constants.AuthRoles.UserOrAdmin)]
+    [ProducesResponseType<ExpansionDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> UpdateExpansionDetails(int id, int expansionId, [FromBody] UpdateExpansionDetailsCommand command)
+    {
+        var expansion = await _gameService.UpdateExpansionDetails(id, expansionId, command);
         return Ok(expansion.ToDto());
     }
 

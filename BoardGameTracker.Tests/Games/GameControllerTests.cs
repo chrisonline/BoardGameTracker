@@ -374,7 +374,7 @@ public class GameControllerTests
         };
 
         _gameServiceMock
-            .Setup(x => x.UpdateGameExpansions(gameId, command.ExpansionBggIds))
+            .Setup(x => x.UpdateGameExpansions(gameId, command.ExpansionBggIds, command.Choices))
             .ReturnsAsync(expansions);
 
         var result = await _controller.UpdateGameExpansions(gameId, command);
@@ -384,7 +384,7 @@ public class GameControllerTests
 
         returnedExpansions.Select(x => (x.Id, x.Title, x.BggId)).Should().Equal((1, "Expansion 1", 100), (2, "Expansion 2", 101));
 
-        _gameServiceMock.Verify(x => x.UpdateGameExpansions(gameId, command.ExpansionBggIds), Times.Once);
+        _gameServiceMock.Verify(x => x.UpdateGameExpansions(gameId, command.ExpansionBggIds, command.Choices), Times.Once);
         VerifyNoOtherCalls();
     }
 

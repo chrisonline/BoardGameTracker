@@ -86,7 +86,17 @@
       "owned": "ya añadida",
       "add": "Añadir {{count}}",
       "use-claude": "Buscar la lista con Claude",
-      "not-linked": "Este juego no está vinculado a BoardGameGeek. Edita el juego, elige el juego de BGG en «Actualizar datos» y selecciona «BGG» en los datos del juego."
+      "not-linked": "Este juego no está vinculado a BoardGameGeek. Edita el juego, elige el juego de BGG en «Actualizar datos» y selecciona «BGG» en los datos del juego.",
+      "search": "Buscar en la lista",
+      "count": "{{visible}} de {{total}} mostradas, {{selected}} seleccionadas",
+      "no-match": "Ninguna expansión coincide con tu búsqueda.",
+      "loading-details": "Cargando los títulos en tu idioma y las imágenes…",
+      "will-link": "ya añadida, se vinculará con BGG"
+    },
+    "edit": {
+      "title": "Cambiar título e imagen",
+      "description": "Obtén una imagen de BGG o con Claude, o sube la tuya.",
+      "use-title": "Usar título: {{title}}"
     }
   },
   "manuals": {

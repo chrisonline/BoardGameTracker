@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import BgtButton from "@/components/BgtButton/BgtButton";
 import {
 	BgtDialog,
@@ -9,25 +8,44 @@ import {
 	BgtDialogFooter,
 	BgtDialogTitle,
 } from "@/components/BgtDialog";
-import { BgtSimpleCheckbox } from "@/components/BgtForm";
-import type { Game, ModalProps } from "@/models";
+import type { ExpansionChoice, Game, ModalProps } from "@/models";
+import { ExpansionChecklist } from "../-components/ExpansionChecklist";
 import { useClaudeExpansions } from "../-hooks/useClaudeExpansions";
+import { useExpansionSelectorModal } from "../-hooks/useExpansionSelectorModal";
 import { isSameExpansion } from "../-utils/expansionTitles";
 
 interface Props extends ModalProps {
 	game: Game;
+	isLinked: boolean;
 }
 
-export const ClaudeExpansionsModal = ({ open, close, game }: Props) => {
+export const ClaudeExpansionsModal = ({ open, close, game, isLinked }: Props) => {
 	const { t } = useTranslation(["game", "common"]);
 	const [selected, setSelected] = useState<string[]>([]);
 	const { expansions, isLoading, error, retry, addExpansions, isAdding } = useClaudeExpansions({
 		gameId: game.id,
 		gameTitle: game.title,
 	});
+	const bgg = useExpansionSelectorModal({
+		gameId: game.id,
+		gameTitle: game.title,
+		owned: game.expansions,
+		enabled: isLinked,
+	});
 
-	const isOwned = (title: string) =>
-		game.expansions.some((expansion) => isSameExpansion(expansion.title, title, game.title));
+	const findBgg = (title: string) =>
+		bgg.expansions.find(({ value, names }) =>
+			[value, ...names].some((name) => isSameExpansion(name, title, game.title)),
+		);
+	const linkedIds = game.expansions.flatMap(({ bggId }) => (bggId === null ? [] : [bggId]));
+
+	const isOwned = (title: string) => {
+		const match = findBgg(title);
+		return (
+			(match !== undefined && (linkedIds.includes(match.id) || match.manualId !== undefined)) ||
+			game.expansions.some((expansion) => isSameExpansion(expansion.title, title, game.title))
+		);
+	};
 	const chosen = (expansions ?? []).filter(({ title }) => selected.includes(title) && !isOwned(title));
 
 	const toggle = (title: string, checked: boolean) => {
@@ -35,7 +53,21 @@ export const ClaudeExpansionsModal = ({ open, close, game }: Props) => {
 	};
 
 	const save = async () => {
-		await addExpansions(chosen);
+		const choices = chosen.flatMap<ExpansionChoice>(({ title, image }) => {
+			const match = image ? undefined : findBgg(title);
+			return match ? [{ bggId: match.id, title: title.slice(0, 200), expansionId: null }] : [];
+		});
+		const manual = chosen.filter(({ title, image }) => image || !findBgg(title));
+		if (choices.length > 0) {
+			await bgg.saveExpansions({
+				gameId: game.id,
+				expansionBggIds: [...new Set([...linkedIds, ...choices.map(({ bggId }) => bggId)])],
+				choices,
+			});
+		}
+		if (manual.length > 0) {
+			await addExpansions(manual);
+		}
 		close();
 	};
 
@@ -60,31 +92,29 @@ export const ClaudeExpansionsModal = ({ open, close, game }: Props) => {
 					)}
 					{expansions?.length === 0 && <p className="text-cancel">{t("expansions.all.empty")}</p>}
 					{!!expansions?.length && (
-						<ul className="flex flex-col gap-2 max-h-[55vh] overflow-y-auto">
-							{expansions.map(({ title, yearPublished, image }, index) => {
+						<ExpansionChecklist
+							items={expansions.map(({ title, yearPublished, image }) => {
 								const owned = isOwned(title);
-								return (
-									<li key={title} className="flex items-center gap-3">
-										<BgtAvatar image={image ? `data:image/webp;base64,${image}` : null} title={title} size="large" />
-										<BgtSimpleCheckbox
-											id={`claude-expansion-${index}`}
-											label={[title, yearPublished, owned && t("expansions.all.owned")].filter(Boolean).join(" · ")}
-											checked={owned || selected.includes(title)}
-											onCheckedChange={(checked) => toggle(title, checked)}
-											disabled={owned || isAdding}
-										/>
-									</li>
-								);
+								return {
+									key: title,
+									title,
+									details: [yearPublished, owned && t("expansions.all.owned")],
+									image: image ? `data:image/webp;base64,${image}` : (findBgg(title)?.image ?? null),
+									checked: owned || selected.includes(title),
+									disabled: owned,
+								};
 							})}
-						</ul>
+							onToggle={toggle}
+							disabled={isAdding || bgg.isPending}
+						/>
 					)}
 				</div>
 				<BgtDialogFooter
 					onCancel={close}
 					confirmLabel={t("expansions.all.add", { count: chosen.length })}
 					onConfirm={save}
-					disabled={chosen.length === 0}
-					loading={isAdding}
+					disabled={chosen.length === 0 || bgg.isLoading || bgg.isLoadingDetails}
+					loading={isAdding || bgg.isPending}
 				/>
 			</BgtDialogContent>
 		</BgtDialog>

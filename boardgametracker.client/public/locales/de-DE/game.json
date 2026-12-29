@@ -86,7 +86,17 @@
       "owned": "schon hinzugefügt",
       "add": "{{count}} hinzufügen",
       "use-claude": "Liste mit Claude suchen",
-      "not-linked": "Dieses Spiel ist nicht mit BoardGameGeek verknüpft. Bearbeite das Spiel und wähle unter „Daten neu holen“ das passende BGG-Spiel und bei den Spieldaten „BGG“."
+      "not-linked": "Dieses Spiel ist nicht mit BoardGameGeek verknüpft. Bearbeite das Spiel und wähle unter „Daten neu holen“ das passende BGG-Spiel und bei den Spieldaten „BGG“.",
+      "search": "Liste durchsuchen",
+      "count": "{{visible}} von {{total}} angezeigt, {{selected}} ausgewählt",
+      "no-match": "Keine Erweiterung passt zu deiner Suche.",
+      "loading-details": "Titel in deiner Sprache und Bilder werden geladen …",
+      "will-link": "schon hinzugefügt, wird mit BGG verknüpft"
+    },
+    "edit": {
+      "title": "Titel und Bild ändern",
+      "description": "Hole ein Bild von BGG oder mit Claude oder lade ein eigenes hoch.",
+      "use-title": "Titel übernehmen: {{title}}"
     }
   },
   "manuals": {
