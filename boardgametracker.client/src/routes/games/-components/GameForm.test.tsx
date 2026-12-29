@@ -13,6 +13,18 @@ const mocks = vi.hoisted(() => ({
 	upload: vi.fn(),
 	cutOut: vi.fn(),
 	load: vi.fn(),
+	settings: { currency: "€" } as Record<string, unknown>,
+	details: vi.fn(),
+	search: vi.fn(),
+	lookup: vi.fn(),
+}));
+
+vi.mock("@/utils/i18n", () => ({ default: { t: (key: string) => key } }));
+
+vi.mock("@/services/gameService", () => ({
+	getBggDetailsCall: mocks.details,
+	searchBggCall: mocks.search,
+	lookupGameCall: mocks.lookup,
 }));
 
 vi.mock("@/services/imageService", () => ({ cutOutImageCall: mocks.cutOut, loadImageCall: mocks.load }));
@@ -59,7 +71,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("../-hooks/useGameForm", () => ({
-	useGameForm: () => ({ settings: { currency: "€" }, uploadImage: mocks.upload, isLoading: false }),
+	useGameForm: () => ({ settings: mocks.settings, uploadImage: mocks.upload, isLoading: false }),
 }));
 
 const createGame = (overrides: Partial<Game> = {}): Game => ({
@@ -397,5 +409,124 @@ describe("GameForm culture decimals", () => {
 		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
 		expect(onClick.mock.calls[0][0].weight ?? null).toBeNull();
 		expect(onClick.mock.calls[0][0].rating).toBe(8.1);
+	});
+});
+
+describe("GameForm refresh", () => {
+	const fromBgg = {
+		title: "CATAN",
+		description: "From BGG",
+		yearPublished: 1996,
+		minPlayers: 3,
+		maxPlayers: 4,
+		minPlayTime: 60,
+		maxPlayTime: 120,
+		minAge: null,
+		bggId: 13,
+		rating: 7.1,
+		weight: 2.3,
+		images: ["AQID"],
+	};
+	const fromClaude = { ...fromBgg, title: "Die Siedler", description: "Von Claude", bggId: null, images: ["BAUG"] };
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mocks.settings = { currency: "€", bggStatus: { isConfigured: true }, gameLookupEnabled: true };
+		mocks.details.mockResolvedValue(fromBgg);
+		mocks.lookup.mockResolvedValue(fromClaude);
+		mocks.upload.mockResolvedValue("/images/cover/new.webp");
+		mocks.cutOut.mockResolvedValue({ image: null });
+	});
+
+	const button = (name: string) => screen.getByRole("button", { name });
+	const save = async (user: ReturnType<typeof userEvent.setup>, onClick: ReturnType<typeof vi.fn>) => {
+		await waitFor(() => expect(button("Save")).toBeEnabled());
+		await user.click(button("Save"));
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		return onClick.mock.calls[0][0];
+	};
+
+	it("changes nothing until a source is chosen", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm();
+		await user.click(button("update.refresh.bgg"));
+		await screen.findByText("new.sources.covers-bgg");
+
+		expect(mocks.details).toHaveBeenCalledWith(13, "nl-BE");
+		expect(await save(user, onClick)).toMatchObject({
+			title: "Catan",
+			image: "catan.jpg",
+			rating: 8.1,
+			importBggDetails: false,
+		});
+		expect(mocks.upload).not.toHaveBeenCalled();
+	});
+
+	it("replaces a removed picture and the chosen parts", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm();
+		await user.click(button("remove"));
+		await user.click(button("update.refresh.bgg"));
+		await user.click(button("update.refresh.claude"));
+		await screen.findByText("new.sources.covers-bgg");
+		await screen.findByText("new.sources.covers-claude");
+
+		await user.click(screen.getAllByRole("button", { name: "new.lookup.cover" })[1]);
+		const [, details, description] = screen.getAllByRole("button", { name: "new.sources.bgg" });
+		await user.click(details);
+		await user.click(description);
+		await user.click(screen.getAllByRole("button", { name: "new.sources.claude" })[2]);
+
+		expect(await save(user, onClick)).toMatchObject({
+			title: "Catan",
+			description: "Von Claude",
+			yearPublished: 1996,
+			minAge: 10,
+			rating: 7.1,
+			importBggDetails: true,
+			image: "/images/cover/new.webp",
+		});
+		expect(mocks.upload.mock.calls[0][0].file.name).toBe("claude-1.webp");
+	});
+
+	it("goes back to the saved values and picture", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm();
+		await user.click(button("remove"));
+		await user.click(button("update.refresh.bgg"));
+		await screen.findByText("new.sources.covers-bgg");
+		await user.click(screen.getAllByRole("button", { name: "new.sources.bgg" })[1]);
+		await user.click(screen.getAllByRole("button", { name: "new.sources.current" })[1]);
+		await user.click(button("update.refresh.restore-cover"));
+
+		expect(await save(user, onClick)).toMatchObject({
+			yearPublished: 1995,
+			rating: 8.1,
+			importBggDetails: false,
+			image: "catan.jpg",
+		});
+	});
+
+	it("lets the user pick the BGG game when none is linked", async () => {
+		const user = userEvent.setup();
+		mocks.search.mockResolvedValue([
+			{ bggId: 13, title: "CATAN", matchedTitle: null, yearPublished: 1995, image: null, isExpansion: false },
+		]);
+		const { onClick } = renderForm(createGame({ bggId: null }));
+		expect(screen.queryByRole("button", { name: "update.refresh.bgg-other" })).not.toBeInTheDocument();
+		await user.click(button("update.refresh.bgg"));
+		await user.click(await screen.findByRole("button", { name: /CATAN/ }));
+		await screen.findByText("new.sources.covers-bgg");
+		await user.click(screen.getAllByRole("button", { name: "new.sources.bgg" })[1]);
+
+		expect(mocks.search.mock.calls[0][0]).toBe("Catan");
+		expect(await save(user, onClick)).toMatchObject({ bggId: 13, importBggDetails: true });
+	});
+
+	it("only offers what is configured", () => {
+		mocks.settings = { currency: "€", bggStatus: { isConfigured: false }, gameLookupEnabled: false };
+		renderForm();
+
+		expect(screen.queryByText("update.refresh.title")).not.toBeInTheDocument();
 	});
 });

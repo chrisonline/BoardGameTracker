@@ -41,7 +41,7 @@ import { useGameManuals } from "./-hooks/useGameManuals";
 import { useGameModals } from "./-hooks/useGameModals";
 import { useInlineExpansionUpdate } from "./-hooks/useInlineExpansionUpdate";
 import { useInlineGameUpdate } from "./-hooks/useInlineGameUpdate";
-import { ExpansionSelectorModal } from "./-modals/ExpansionSelectorModal";
+import { ExpansionPicker } from "./-modals/ExpansionPicker";
 
 export const Route = createFileRoute("/games/$gameId")({
 	component: RouteComponent,
@@ -282,12 +282,12 @@ function RouteComponent() {
 									title: game.title,
 								})}
 							/>
-							{bggEnabled && modals.expansionModal.isOpen && (
-								<ExpansionSelectorModal
-									open={modals.expansionModal.isOpen}
+							{modals.expansionModal.isOpen && (
+								<ExpansionPicker
+									game={game}
+									bggEnabled={bggEnabled}
+									lookupEnabled={settings.gameLookupEnabled}
 									close={modals.expansionModal.hide}
-									gameId={gameId}
-									selectedExpansions={game.expansions.flatMap((x) => (x.bggId === null ? [] : [x.bggId]))}
 								/>
 							)}
 						</>

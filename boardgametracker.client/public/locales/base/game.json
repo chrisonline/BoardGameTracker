@@ -45,6 +45,15 @@
     },
     "sold-price": {
       "label": "Sold price"
+    },
+    "refresh": {
+      "title": "Refresh data",
+      "hint": "Fetches details and covers again. Nothing changes until you choose something below and save.",
+      "bgg": "Fetch from BGG",
+      "bgg-other": "Choose another BGG game",
+      "claude": "Search with Claude",
+      "no-covers": "No covers found.",
+      "restore-cover": "Keep the previous picture"
     }
   },
   "expansions": {
@@ -53,7 +62,7 @@
     "update": "Update expansions",
     "none": "No expansions added to this game.",
     "no-game": "Select a game to view expansions.",
-    "add": "Pick from BoardGameGeek",
+    "add": "Show all expansions",
     "manual": {
       "badge": "Added manually",
       "description": "Not on BoardGameGeek? Add the expansion by name.",
@@ -70,6 +79,14 @@
       "description": "Enter the name. Claude can find the full title and a picture for it.",
       "search": "Search with Claude",
       "check": "Check the title and the picture before you add the expansion."
+    },
+    "all": {
+      "description": "Tick the expansions you have.",
+      "empty": "No expansions found.",
+      "owned": "already added",
+      "add": "Add {{count}}",
+      "use-claude": "Find the list with Claude",
+      "not-linked": "This game is not linked to BoardGameGeek. Edit the game, pick the matching BGG game under \"Refresh data\" and choose \"BGG\" for the game facts."
     }
   },
   "manuals": {
@@ -176,7 +193,8 @@
       "details": "Game facts",
       "description": "Description",
       "heading": "Where should the information come from?",
-      "title": "Title"
+      "title": "Title",
+      "current": "Current"
     }
   },
   "price": {

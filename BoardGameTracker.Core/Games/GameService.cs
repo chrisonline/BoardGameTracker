@@ -213,7 +213,8 @@ public class GameService : IGameService
     private async Task AddBggDetailsAsync(Game game, int bggId)
     {
         await EnsureBggConfiguredAsync();
-        if (await _gameRepository.GetGameByBggId(bggId) != null)
+        var existing = await _gameRepository.GetGameByBggId(bggId);
+        if (existing != null && existing.Id != game.Id)
         {
             throw new DomainException(Constants.Errors.GameAlreadyExists);
         }
@@ -221,7 +222,18 @@ public class GameService : IGameService
         try
         {
             var response = await _bggClient.GetThingAsync(new ThingRequest([bggId]));
-            await _gameFactory.AddBggLinksAsync(game, response.Result?.FirstOrDefault()?.Links ?? []);
+            var links = response.Result?.FirstOrDefault()?.Links ?? [];
+            if (links.Count == 0)
+            {
+                return;
+            }
+
+            if (game.Id > 0)
+            {
+                await _gameRepository.SingleOrDefaultAsync(new GameByIdWithBggLinksSpec(game.Id));
+            }
+
+            await _gameFactory.SetBggLinksAsync(game, links);
         }
         catch (BoardGameGeekHttpException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
         {
@@ -292,6 +304,11 @@ public class GameService : IGameService
 
         try
         {
+            if (command.ImportBggDetails && command.BggId.HasValue)
+            {
+                await AddBggDetailsAsync(game, command.BggId.Value);
+            }
+
             await _unitOfWork.SaveChangesAsync();
         }
         catch (Exception)

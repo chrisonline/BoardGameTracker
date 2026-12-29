@@ -6,13 +6,14 @@ import { getGameExpansions } from "@/services/queries/games";
 
 interface Props {
 	gameId: number;
+	enabled: boolean;
 }
 
-export const useExpansionSelectorModal = ({ gameId }: Props) => {
+export const useExpansionSelectorModal = ({ gameId, enabled }: Props) => {
 	const queryClient = useQueryClient();
 
 	const [expansionQuery] = useQueries({
-		queries: [getGameExpansions(gameId)],
+		queries: [{ ...getGameExpansions(gameId), enabled }],
 	});
 
 	const expansions = useMemo<ExpansionLink[]>(

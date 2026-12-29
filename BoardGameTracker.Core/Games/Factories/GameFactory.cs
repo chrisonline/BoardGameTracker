@@ -52,7 +52,7 @@ public class GameFactory : IGameFactory
             game.UpdateBuyingPrice(price);
             game.UpdateShopUrl(shopUrl);
 
-            await AddBggLinksAsync(game, item.Links ?? []);
+            await SetBggLinksAsync(game, item.Links ?? []);
 
             if (additionDate.HasValue)
             {
@@ -68,7 +68,7 @@ public class GameFactory : IGameFactory
         }
     }
 
-    public async Task AddBggLinksAsync(Game game, IEnumerable<ThingResponse.Link> links)
+    public async Task SetBggLinksAsync(Game game, IEnumerable<ThingResponse.Link> links)
     {
         var namedLinks = links.Where(l => !string.IsNullOrWhiteSpace(l.Value)).ToList();
 
@@ -84,20 +84,7 @@ public class GameFactory : IGameFactory
             .Where(l => l.Type is Constants.Bgg.Artist or Constants.Bgg.Designer or Constants.Bgg.Publisher)
             .Select(l => new PersonKey(l.Value, l.Type.ToPersonTypeEnum())));
 
-        foreach (var category in categories)
-        {
-            game.AddCategory(category);
-        }
-
-        foreach (var mechanic in mechanics)
-        {
-            game.AddMechanic(mechanic);
-        }
-
-        foreach (var person in people)
-        {
-            game.AddPerson(person);
-        }
+        game.SetBggLinks(categories, mechanics, people);
     }
 
     private static (int? Min, int? Max) PlayerCount(ThingResponse.Item item)

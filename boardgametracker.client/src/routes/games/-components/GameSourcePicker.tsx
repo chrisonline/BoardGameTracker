@@ -13,6 +13,7 @@ import {
 	type GameSources,
 	gameSources,
 	hasPart,
+	statFields,
 } from "../-utils/gameSources";
 
 export const GameSourcePicker = withForm({
@@ -23,11 +24,12 @@ export const GameSourcePicker = withForm({
 	},
 	render: function Render({ form, disabled, sources }) {
 		const { t, i18n } = useTranslation("game");
-		const { bgg, claude, claudePending } = sources;
+		const { current, bgg, claude, claudePending } = sources;
+		const initialSource = current ? "current" : "bgg";
 		const [chosen, setChosen] = useState<Record<ChoicePart, GameSource>>({
-			title: "bgg",
-			details: "bgg",
-			description: "bgg",
+			title: initialSource,
+			details: initialSource,
+			description: initialSource,
 		});
 		const touched = useRef(new Set<ChoicePart>());
 
@@ -39,16 +41,22 @@ export const GameSourcePicker = withForm({
 					form.setFieldValue("description", values.description ?? "");
 				} else {
 					for (const field of detailFields) {
-						form.setFieldValue(field, values[field] ?? undefined);
+						form.setFieldValue(field, values[field] ?? current?.[field] ?? undefined);
+					}
+					if (current && source !== "claude") {
+						for (const field of statFields) {
+							form.setFieldValue(field, values[field] ?? current[field] ?? undefined);
+						}
+						form.setFieldValue("importBggDetails", source === "bgg");
 					}
 				}
-				setChosen((current) => ({ ...current, [part]: source }));
+				setChosen((previous) => ({ ...previous, [part]: source }));
 			},
-			[form],
+			[form, current],
 		);
 
 		useEffect(() => {
-			if (!bgg || !claude) return;
+			if (current || !bgg || !claude) return;
 			const { title, description } = form.state.values;
 			const unedited = { title: title === bgg.title, description: description === (bgg.description ?? "") };
 			for (const part of ["title", "description"] as const) {
@@ -61,11 +69,11 @@ export const GameSourcePicker = withForm({
 					apply(part, "claude", claude);
 				}
 			}
-		}, [bgg, claude, apply, form, i18n.language]);
+		}, [current, bgg, claude, apply, form, i18n.language]);
 
-		if (!bgg) return null;
+		if (!bgg && !(current && claude)) return null;
 
-		if (!claude) {
+		if (!current && !claude) {
 			return claudePending ? (
 				<p role="status" className="text-cancel">
 					{t("new.sources.pending")}
@@ -81,12 +89,13 @@ export const GameSourcePicker = withForm({
 						<legend className="mb-1 text-sm text-cancel">{t(`new.sources.${part}`)}</legend>
 						<div className="flex rounded-lg bg-input p-1">
 							{gameSources.map((source) => {
-								const values = source === "bgg" ? bgg : claude;
+								const values = sources[source];
+								if (!values) return null;
 								return (
 									<button
 										key={source}
 										type="button"
-										disabled={disabled || !hasPart(values, part)}
+										disabled={disabled || (source !== "current" && !hasPart(values, part))}
 										aria-pressed={chosen[part] === source}
 										onClick={() => {
 											touched.current.add(part);

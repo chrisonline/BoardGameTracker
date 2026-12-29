@@ -1,5 +1,6 @@
 import type { CreateGame, Expansion, ExpansionData, ExpansionUpdate, UpdateExpansion } from "@/models/";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
+import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
 import type { GameLookup } from "@/models/Games/GameLookup";
 import type { ShameStatistics } from "@/models/Games/ShameStatistics";
 import type {
@@ -63,6 +64,12 @@ export const addGameWithBggCall = (search: BggSearch): Promise<Game> => {
 export const lookupGameCall = (title: string, language: string, baseGame?: string): Promise<GameLookup> => {
 	return axiosInstance
 		.post<GameLookup>(`${domain}/lookup`, { title, language, baseGame }, { timeout: 180000 })
+		.then((response) => response.data);
+};
+
+export const lookupExpansionsCall = (game: string, language: string): Promise<ExpansionLookup[]> => {
+	return axiosInstance
+		.post<ExpansionLookup[]>(`${domain}/lookup/expansions`, { game, language }, { timeout: 180000 })
 		.then((response) => response.data);
 };
 

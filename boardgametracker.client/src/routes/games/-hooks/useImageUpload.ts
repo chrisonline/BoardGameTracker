@@ -45,6 +45,7 @@ export const useImageUpload = (initialImage?: string | null, initialPoster?: Fil
 		poster,
 		setPoster,
 		uploadPoster,
+		restore: initialImage && original !== undefined ? () => setOriginal(undefined) : undefined,
 		background: source
 			? {
 					remove: removeBackground,

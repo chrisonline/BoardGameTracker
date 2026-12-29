@@ -85,6 +85,7 @@ public static class ServiceCollectionExtensions
         serviceCollection.AddScoped<IPublicWebClient, PublicWebClient>();
         serviceCollection.AddScoped<IProductImageFinder, ProductImageFinder>();
         serviceCollection.AddScoped<IGameLookupService, GameLookupService>();
+        serviceCollection.AddScoped<IExpansionLookupService, ExpansionLookupService>();
         serviceCollection.AddScoped<IBggLookupService, BggLookupService>();
         serviceCollection.AddScoped<IGameChartService, GameChartService>();
         serviceCollection.AddScoped<IShameService, ShameService>();

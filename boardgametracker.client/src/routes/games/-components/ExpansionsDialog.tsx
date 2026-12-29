@@ -251,7 +251,7 @@ export const ExpansionsDialog = (props: Props) => {
 				<BgtDialogFooter
 					onCancel={close}
 					cancelLabel={t("common:close")}
-					confirmLabel={canWrite && bggEnabled ? t("expansions.add") : undefined}
+					confirmLabel={canWrite && (bggEnabled || lookupEnabled) ? t("expansions.add") : undefined}
 					onConfirm={onAddExpansion}
 				/>
 			</BgtDialogContent>

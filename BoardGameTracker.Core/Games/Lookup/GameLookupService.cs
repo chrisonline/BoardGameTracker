@@ -40,8 +40,6 @@ public class GameLookupService : IGameLookupService
         {"type":"object","additionalProperties":false,"properties":{"found":{"type":"boolean"},"title":{"type":"string"},"yearPublished":{"type":["integer","null"]},"minPlayers":{"type":["integer","null"]},"maxPlayers":{"type":["integer","null"]},"minPlayTime":{"type":["integer","null"]},"maxPlayTime":{"type":["integer","null"]},"minAge":{"type":["integer","null"]},"description":{"type":["string","null"]},"pageUrls":{"type":"array","items":{"type":"string"}}},"required":["found","title","yearPublished","minPlayers","maxPlayers","minPlayTime","maxPlayTime","minAge","description","pageUrls"]}
         """;
 
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
     private readonly IClaudeCli _claudeCli;
     private readonly IProductImageFinder _imageFinder;
     private readonly ISettingsService _settingsService;
@@ -75,7 +73,7 @@ public class GameLookupService : IGameLookupService
         var input = JsonSerializer.Serialize(new { game = command.Title.Trim(), baseGame, language });
         _logger.LogDebug("Looking up game {Title}", command.Title);
         var result = await _claudeCli.RunAsync(new ClaudeCliRequest(SystemPrompt, input, Schema, token, model), cancellationToken);
-        var answer = ReadAnswer(result);
+        var answer = ClaudeAnswer.Read<Answer>(result);
         if (!answer.Found || string.IsNullOrWhiteSpace(answer.Title))
         {
             throw new ValidationException(Constants.Errors.GameLookupNotFound);
@@ -96,29 +94,6 @@ public class GameLookupService : IGameLookupService
             MinAge = GameLookupValues.Between(answer.MinAge, 1, 120),
             Images = images.Select(Convert.ToBase64String).ToList()
         };
-    }
-
-    private static Answer ReadAnswer(ClaudeCliResult result)
-    {
-        var error = result.Status switch
-        {
-            ClaudeCliStatus.Unauthorized => Constants.Errors.GameLookupSignInRejected,
-            ClaudeCliStatus.LimitReached => Constants.Errors.GameLookupLimitReached,
-            _ => Constants.Errors.GameLookupFailed
-        };
-        if (result.Status != ClaudeCliStatus.Ok || result.Output == null)
-        {
-            throw new ValidationException(error);
-        }
-
-        try
-        {
-            return result.Output.Value.Deserialize<Answer>(JsonOptions) ?? throw new ValidationException(error);
-        }
-        catch (JsonException)
-        {
-            throw new ValidationException(error);
-        }
     }
 
     private static string Limit(string value, int length)

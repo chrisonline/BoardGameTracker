@@ -1,6 +1,6 @@
 import type { AnyFieldApi } from "@tanstack/react-form";
 import { noop } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import BgtButton from "@/components/BgtButton/BgtButton";
 import { BgtCard } from "@/components/BgtCard/BgtCard";
@@ -20,6 +20,7 @@ import { canStore, placeKey, placeOf, type StoragePlace } from "@/utils/storage"
 import { zodValidator } from "@/utils/zodValidator";
 import { useBack } from "../../-hooks/useBack";
 import { useGameForm } from "../-hooks/useGameForm";
+import { useGameRefresh } from "../-hooks/useGameRefresh";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { toCoverFiles } from "../-utils/coverFiles";
 import { gameFormOpts } from "../-utils/gameFormOpts";
@@ -32,6 +33,7 @@ import { GameFormLinkFields } from "./GameFormLinkFields";
 import { GameFormPlayerFields } from "./GameFormPlayerFields";
 import { GameFormTimeFields } from "./GameFormTimeFields";
 import { GameFormUpdateFields } from "./GameFormUpdateFields";
+import { GameRefreshPanel } from "./GameRefreshPanel";
 import { GameSourcePicker } from "./GameSourcePicker";
 
 interface Props {
@@ -47,26 +49,30 @@ interface Props {
 }
 
 export const GameForm = (props: Props) => {
-	const { onClick, buttonText, disabled, game, sources, hint, livePrice, title, backTo } = props;
+	const { onClick, buttonText, disabled, game, hint, livePrice, title, backTo } = props;
 	const { settings } = useGameForm();
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
+	const refresh = useGameRefresh(game);
+	const sources = refresh.sources ?? props.sources;
 	const bgg = sources?.bgg;
 	const claude = sources?.claude;
 	const bggCovers = useMemo(() => toCoverFiles(bgg?.images ?? [], "bgg"), [bgg]);
 	const claudeCovers = useMemo(() => toCoverFiles(claude?.images ?? [], "claude"), [claude]);
-	const { original, poster, setPoster, uploadPoster, background } = useImageUpload(
+	const { original, poster, setPoster, uploadPoster, restore, background } = useImageUpload(
 		game?.image,
 		bggCovers[0] ?? claudeCovers[0],
 	);
+	const [restoreCount, setRestoreCount] = useState(0);
+	const coverCount = bggCovers.length + claudeCovers.length;
 	const prefill = bgg ?? claude;
 	const details = game ?? prefill;
 
 	useEffect(() => {
-		if (bggCovers.length === 0 && claudeCovers.length > 0) {
+		if (!game && bggCovers.length === 0 && claudeCovers.length > 0) {
 			setPoster(claudeCovers[0]);
 		}
-	}, [bggCovers, claudeCovers, setPoster]);
+	}, [game, bggCovers, claudeCovers, setPoster]);
 
 	const { assignStorage } = useStorageActions();
 	const currentPlace = game ? placeOf(game) : null;
@@ -104,7 +110,7 @@ export const GameForm = (props: Props) => {
 			const validatedData = CreateGameSchema.parse({
 				...value,
 				coopByDefault: value.hasCoopMode && value.coopByDefault,
-				importBggDetails: !!bgg && value.bggId === bgg.bggId,
+				importBggDetails: (!game || value.importBggDetails) && !!bgg && value.bggId === bgg.bggId,
 			});
 			validatedData.image = await uploadPoster();
 			const saved = await onClick(validatedData);
@@ -129,6 +135,7 @@ export const GameForm = (props: Props) => {
 							<div className="flex flex-row gap-3">
 								<div className="flex-none">
 									<BgtImageSelector
+										key={restoreCount}
 										image={poster}
 										setImage={setPoster}
 										defaultImage={game?.image}
@@ -140,7 +147,22 @@ export const GameForm = (props: Props) => {
 								</div>
 							</div>
 
-							{bggCovers.length + claudeCovers.length > 1 && (
+							{game && (
+								<form.Subscribe selector={(state) => [state.values.title, state.values.bggId] as const}>
+									{([currentTitle, bggId]) => (
+										<GameRefreshPanel
+											refresh={refresh}
+											title={currentTitle}
+											bggId={bggId}
+											bggEnabled={settings?.bggStatus?.isConfigured ?? false}
+											claudeEnabled={settings?.gameLookupEnabled ?? false}
+											disabled={disabled}
+										/>
+									)}
+								</form.Subscribe>
+							)}
+
+							{coverCount > (game ? 0 : 1) && (
 								<>
 									<CoverPicker
 										label={t("new.sources.covers-bgg")}
@@ -157,6 +179,20 @@ export const GameForm = (props: Props) => {
 										disabled={disabled}
 									/>
 								</>
+							)}
+							{restore && (
+								<BgtButton
+									type="button"
+									variant="cancel"
+									className="self-start"
+									disabled={disabled}
+									onClick={() => {
+										restore();
+										setRestoreCount((count) => count + 1);
+									}}
+								>
+									{t("update.refresh.restore-cover")}
+								</BgtButton>
 							)}
 							{background && <CoverBackgroundSwitch background={background} disabled={disabled} />}
 

@@ -1978,6 +1978,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/game/lookup/expansions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["LookupExpansionsCommand"];
+                    "text/json": components["schemas"]["LookupExpansionsCommand"];
+                    "application/*+json": components["schemas"]["LookupExpansionsCommand"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ExpansionLookupDto"][];
+                        "application/json": components["schemas"]["ExpansionLookupDto"][];
+                        "text/json": components["schemas"]["ExpansionLookupDto"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/gamenight": {
         parameters: {
             query?: never;
@@ -6212,6 +6255,12 @@ export interface components {
             storagePosition: number;
             boxOrientation: components["schemas"]["BoxOrientation"];
         };
+        ExpansionLookupDto: {
+            title: string;
+            /** Format: int32 */
+            yearPublished?: number | null;
+            image?: string | null;
+        };
         ExternalLoginDto: {
             /** Format: int32 */
             id: number;
@@ -6684,6 +6733,10 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             user: components["schemas"]["UserInfo"];
+        };
+        LookupExpansionsCommand: {
+            game: string;
+            language?: string | null;
         };
         LookupGameCommand: {
             title: string;

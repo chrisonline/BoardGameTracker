@@ -51,7 +51,7 @@ vi.mock("./-components/TrackPriceDialog", () => ({ TrackPriceDialog: () => null 
 vi.mock("./-components/ManualsDialog", () => ({ ManualsDialog: () => null }));
 vi.mock("./-components/ExpansionsDialog", () => ({ ExpansionsDialog: () => null }));
 vi.mock("../-modals/BgtDeleteModal", () => ({ BgtDeleteModal: () => null }));
-vi.mock("./-modals/ExpansionSelectorModal", () => ({ ExpansionSelectorModal: () => null }));
+vi.mock("./-modals/ExpansionPicker", () => ({ ExpansionPicker: () => null }));
 
 await import("./$gameId");
 

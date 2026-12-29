@@ -19,11 +19,24 @@ public class GameLookupControllerTests
         var details = new GameLookupDto { Title = "Cascadia" };
         serviceMock.Setup(x => x.LookupAsync(command, It.IsAny<CancellationToken>())).ReturnsAsync(details);
 
-        var result = await new GameLookupController(serviceMock.Object).Lookup(command, TestContext.Current.CancellationToken);
+        var result = await new GameLookupController(serviceMock.Object, Mock.Of<IExpansionLookupService>()).Lookup(command, TestContext.Current.CancellationToken);
 
         result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(details);
         serviceMock.Verify(x => x.LookupAsync(command, It.IsAny<CancellationToken>()), Times.Once);
         serviceMock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task FindExpansions_ShouldReturnTheList()
+    {
+        var serviceMock = new Mock<IExpansionLookupService>();
+        var command = new LookupExpansionsCommand { Game = "Everdell" };
+        IReadOnlyList<ExpansionLookupDto> expansions = [new ExpansionLookupDto { Title = "Pearlbrook" }];
+        serviceMock.Setup(x => x.FindAsync(command, It.IsAny<CancellationToken>())).ReturnsAsync(expansions);
+
+        var result = await new GameLookupController(Mock.Of<IGameLookupService>(), serviceMock.Object).FindExpansions(command, TestContext.Current.CancellationToken);
+
+        result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(expansions);
     }
 
     [Fact]

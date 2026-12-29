@@ -45,6 +45,15 @@
     },
     "sold-price": {
       "label": "Precio de venta"
+    },
+    "refresh": {
+      "title": "Actualizar datos",
+      "hint": "Vuelve a obtener los datos y las portadas. No cambia nada hasta que elijas algo abajo y guardes.",
+      "bgg": "Obtener de BGG",
+      "bgg-other": "Elegir otro juego de BGG",
+      "claude": "Buscar con Claude",
+      "no-covers": "No se han encontrado portadas.",
+      "restore-cover": "Mantener la imagen anterior"
     }
   },
   "expansions": {
@@ -53,7 +62,7 @@
     "update": "Actualizar expansiones",
     "none": "No se han añadido expansiones a este juego.",
     "no-game": "Selecciona un juego para ver sus expansiones.",
-    "add": "Elegir de BoardGameGeek",
+    "add": "Mostrar todas las expansiones",
     "manual": {
       "badge": "Añadida manualmente",
       "description": "¿No está en BoardGameGeek? Añade la expansión por su nombre.",
@@ -70,6 +79,14 @@
       "description": "Escribe el nombre. Claude puede encontrar el título completo y una imagen.",
       "search": "Buscar con Claude",
       "check": "Revisa el título y la imagen antes de añadir la expansión."
+    },
+    "all": {
+      "description": "Marca las expansiones que tienes.",
+      "empty": "No se han encontrado expansiones.",
+      "owned": "ya añadida",
+      "add": "Añadir {{count}}",
+      "use-claude": "Buscar la lista con Claude",
+      "not-linked": "Este juego no está vinculado a BoardGameGeek. Edita el juego, elige el juego de BGG en «Actualizar datos» y selecciona «BGG» en los datos del juego."
     }
   },
   "manuals": {
@@ -176,7 +193,8 @@
       "details": "Datos del juego",
       "description": "Descripción",
       "heading": "¿De dónde deben venir los datos?",
-      "title": "Título"
+      "title": "Título",
+      "current": "Actual"
     }
   },
   "price": {

@@ -66,6 +66,39 @@ public class Game : BaseGame
         }
     }
 
+    public void SetBggLinks(IReadOnlyCollection<GameCategory> categories, IReadOnlyCollection<GameMechanic> mechanics, IReadOnlyCollection<Person> people)
+    {
+        foreach (var category in Categories.Where(c => categories.All(x => x.Name != c.Name)).ToList())
+        {
+            Categories.Remove(category);
+        }
+
+        foreach (var mechanic in Mechanics.Where(m => mechanics.All(x => x.Name != m.Name)).ToList())
+        {
+            Mechanics.Remove(mechanic);
+        }
+
+        foreach (var person in People.Where(p => people.All(x => x.Name != p.Name || x.Type != p.Type)).ToList())
+        {
+            People.Remove(person);
+        }
+
+        foreach (var category in categories)
+        {
+            AddCategory(category);
+        }
+
+        foreach (var mechanic in mechanics)
+        {
+            AddMechanic(mechanic);
+        }
+
+        foreach (var person in people)
+        {
+            AddPerson(person);
+        }
+    }
+
     public void AddExpansion(Expansion expansion)
     {
         Guard.Against.Null(expansion);

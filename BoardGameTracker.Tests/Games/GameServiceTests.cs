@@ -1119,15 +1119,50 @@ public class GameServiceTests
         var game = await _gameService.CreateGameFromCommand(new CreateGameCommand { Title = "Catan", BggId = 13, ImportBggDetails = true });
 
         game.BggId.Should().Be(13);
-        _gameFactoryMock.Verify(x => x.AddBggLinksAsync(game, links), Times.Once);
+        _gameFactoryMock.Verify(x => x.SetBggLinksAsync(game, links), Times.Once);
         _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task UpdateGame_ShouldReplaceTheBggLinks_OnlyWhenAsked(bool import, int expectedCalls)
+    {
+        var links = new List<ThingResponse.Link> { new() { Type = "boardgamecategory", Value = "Economic" } };
+        var game = new Game("Catan") { Id = 3 };
+        game.UpdateBggId(13);
+        _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
+        _gameRepositoryMock.Setup(x => x.GetByIdAsync(3)).ReturnsAsync(game);
+        _gameRepositoryMock.Setup(x => x.GetGameByBggId(13)).ReturnsAsync(game);
+        _bggClientMock.Setup(x => x.GetThingAsync(It.IsAny<ThingRequest>()))
+            .ReturnsAsync(new ThingResponse([new ThingResponse.Item { Id = 13, Links = links }]));
+
+        await _gameService.UpdateGame(new UpdateGameCommand { Id = 3, Title = "Catan", BggId = 13, ImportBggDetails = import });
+
+        _gameRepositoryMock.Verify(x => x.SingleOrDefaultAsync(It.IsAny<GameByIdWithBggLinksSpec>(), It.IsAny<CancellationToken>()), Times.Exactly(expectedCalls));
+        _gameFactoryMock.Verify(x => x.SetBggLinksAsync(game, links), Times.Exactly(expectedCalls));
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateGame_ShouldRejectABggGameThatBelongsToAnotherGame()
+    {
+        _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
+        _gameRepositoryMock.Setup(x => x.GetByIdAsync(3)).ReturnsAsync(new Game("Catan") { Id = 3 });
+        _gameRepositoryMock.Setup(x => x.GetGameByBggId(13)).ReturnsAsync(new Game("Catan") { Id = 4 });
+
+        var act = () => _gameService.UpdateGame(new UpdateGameCommand { Id = 3, Title = "Catan", Image = "/images/cover/a.webp", BggId = 13, ImportBggDetails = true });
+
+        (await act.Should().ThrowAsync<DomainException>()).Which.Message.Should().Be(Constants.Errors.GameAlreadyExists);
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync("/images/cover/a.webp"), Times.Once);
+        _unitOfWorkMock.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
     public async Task CreateGameFromCommand_ShouldRejectABggGameThatExists_AndRemoveTheUploadedImage()
     {
         _settingsServiceMock.Setup(x => x.IsBggEnabled()).ReturnsAsync(true);
-        _gameRepositoryMock.Setup(x => x.GetGameByBggId(13)).ReturnsAsync(new Game("Catan"));
+        _gameRepositoryMock.Setup(x => x.GetGameByBggId(13)).ReturnsAsync(new Game("Catan") { Id = 5 });
 
         var act = () => _gameService.CreateGameFromCommand(new CreateGameCommand { Title = "Catan", Image = "/images/cover/a.webp", BggId = 13, ImportBggDetails = true });
 

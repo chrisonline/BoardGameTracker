@@ -45,6 +45,15 @@
     },
     "sold-price": {
       "label": "Verkoopprijs"
+    },
+    "refresh": {
+      "title": "Gegevens opnieuw ophalen",
+      "hint": "Haalt gegevens en covers opnieuw op. Er verandert niets totdat je hieronder iets kiest en opslaat.",
+      "bgg": "Ophalen van BGG",
+      "bgg-other": "Ander BGG-spel kiezen",
+      "claude": "Zoeken met Claude",
+      "no-covers": "Geen covers gevonden.",
+      "restore-cover": "Vorige afbeelding behouden"
     }
   },
   "expansions": {
@@ -53,7 +62,7 @@
     "update": "Uitbreidingen bijwerken",
     "none": "Nog geen uitbreidingen toegevoegd aan dit spel.",
     "no-game": "Kies een spel om de uitbreidingen te bekijken.",
-    "add": "Kiezen uit BoardGameGeek",
+    "add": "Alle uitbreidingen tonen",
     "manual": {
       "badge": "Handmatig toegevoegd",
       "description": "Niet op BoardGameGeek? Voeg de uitbreiding toe op naam.",
@@ -70,6 +79,14 @@
       "description": "Vul de naam in. Claude kan de volledige titel en een afbeelding vinden.",
       "search": "Zoeken met Claude",
       "check": "Controleer de titel en de afbeelding voordat je de uitbreiding toevoegt."
+    },
+    "all": {
+      "description": "Vink de uitbreidingen aan die je hebt.",
+      "empty": "Geen uitbreidingen gevonden.",
+      "owned": "al toegevoegd",
+      "add": "{{count}} toevoegen",
+      "use-claude": "Lijst zoeken met Claude",
+      "not-linked": "Dit spel is niet gekoppeld aan BoardGameGeek. Bewerk het spel, kies bij 'Gegevens opnieuw ophalen' het juiste BGG-spel en kies 'BGG' bij de spelgegevens."
     }
   },
   "manuals": {
@@ -176,7 +193,8 @@
       "details": "Spelgegevens",
       "description": "Beschrijving",
       "heading": "Waar moeten de gegevens vandaan komen?",
-      "title": "Titel"
+      "title": "Titel",
+      "current": "Huidig"
     }
   },
   "price": {

@@ -16,10 +16,12 @@ namespace BoardGameTracker.Api.Controllers;
 public class GameLookupController : ControllerBase
 {
     private readonly IGameLookupService _gameLookupService;
+    private readonly IExpansionLookupService _expansionLookupService;
 
-    public GameLookupController(IGameLookupService gameLookupService)
+    public GameLookupController(IGameLookupService gameLookupService, IExpansionLookupService expansionLookupService)
     {
         _gameLookupService = gameLookupService;
+        _expansionLookupService = expansionLookupService;
     }
 
     [HttpPost]
@@ -28,5 +30,14 @@ public class GameLookupController : ControllerBase
     {
         var game = await _gameLookupService.LookupAsync(command, cancellationToken);
         return Ok(game);
+    }
+
+    [HttpPost]
+    [Route("expansions")]
+    [ProducesResponseType<IReadOnlyList<ExpansionLookupDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> FindExpansions([FromBody] LookupExpansionsCommand command, CancellationToken cancellationToken)
+    {
+        var expansions = await _expansionLookupService.FindAsync(command, cancellationToken);
+        return Ok(expansions);
     }
 }
