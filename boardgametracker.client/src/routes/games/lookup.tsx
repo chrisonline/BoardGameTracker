@@ -12,6 +12,7 @@ import { BgtInputField } from "@/components/BgtForm";
 import { BgtPage } from "@/components/BgtLayout/BgtPage";
 import { BgtPageContent } from "@/components/BgtLayout/BgtPageContent";
 import BgtPageHeader from "@/components/BgtLayout/BgtPageHeader";
+import { BgtSpinner } from "@/components/BgtLoadingSpinner/BgtSpinner";
 import { useAppForm } from "@/hooks/form";
 import type { Game } from "@/models";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
@@ -22,6 +23,7 @@ import { handleFormSubmit } from "@/utils/formUtils";
 import { zodValidator } from "@/utils/zodValidator";
 import { BggExpansionForm } from "./-components/BggExpansionForm";
 import { BggResultList } from "./-components/BggResultList";
+import { ClaudeProgress } from "./-components/ClaudeProgress";
 import { GameForm } from "./-components/GameForm";
 import { useGameLookup } from "./-hooks/useGameLookup";
 import { useGameSearch } from "./-hooks/useGameSearch";
@@ -49,7 +51,7 @@ function RouteComponent() {
 	};
 
 	const { saveGame, isLoading, settings } = useNewGame({ onSuccess });
-	const { lookup, isPending, result } = useGameLookup();
+	const { lookup, isPending, startedAt, result } = useGameLookup();
 	const { search, isSearching, results, loadDetails, isLoadingDetails, details } = useGameSearch();
 	const [expansion, setExpansion] = useState<BggSearchResult>();
 
@@ -99,7 +101,6 @@ function RouteComponent() {
 	}
 
 	const busy = isSearching || isLoadingDetails || isPending;
-	const status = isPending && !isLoadingDetails ? "new.lookup.searching" : "new.search.searching";
 
 	return (
 		<BgtPage>
@@ -123,11 +124,15 @@ function RouteComponent() {
 										/>
 									)}
 								</form.Field>
-								{busy && (
-									<p role="status" className="text-cancel">
-										{t(status)}
-									</p>
-								)}
+								{busy &&
+									(isPending && !isLoadingDetails ? (
+										<ClaudeProgress startedAt={startedAt} />
+									) : (
+										<p role="status" className="flex items-center gap-2 text-cancel">
+											<BgtSpinner className="size-4" />
+											{t("new.search.searching")}
+										</p>
+									))}
 								<div className="flex justify-between gap-3">
 									<BgtButton variant="cancel" type="button" onClick={goBack}>
 										{t("common:cancel")}

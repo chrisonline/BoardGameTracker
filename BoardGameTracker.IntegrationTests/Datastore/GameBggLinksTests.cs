@@ -1,5 +1,6 @@
 using BoardGamer.BoardGameGeek.BoardGameGeekXmlApi2;
 using BoardGameTracker.Common.Entities;
+using BoardGameTracker.Common.Extensions;
 using BoardGameTracker.Core.Datastore;
 using BoardGameTracker.Core.Games.Factories;
 using BoardGameTracker.Core.Games.Interfaces;
@@ -52,6 +53,43 @@ public class GameBggLinksTests : IAsyncLifetime
 
         await RefreshAsync(id, "Negotiation", "Trading");
         (await CategoriesAsync(id)).Should().BeEquivalentTo("Negotiation", "Trading");
+    }
+
+    [Fact]
+    public async Task ExpansionPeople_ShouldBeSharedWithTheGame_AndReplacedByType()
+    {
+        int gameId;
+        await using (var scope = _fixture.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MainDbContext>();
+            var game = new Game("Catan");
+            game.AddExpansion(new Expansion("Seefahrer", null, game));
+            db.Add(game);
+            await scope.ServiceProvider.GetRequiredService<IGameFactory>().SetPeopleAsync(game, ["Klaus Teuber"], ["KOSMOS"]);
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+            gameId = game.Id;
+        }
+
+        await SetExpansionPeopleAsync(gameId, ["Klaus Teuber"], ["KOSMOS", "Mayfair"]);
+        await SetExpansionPeopleAsync(gameId, null, ["KOSMOS"]);
+
+        await using var readScope = _fixture.CreateScope();
+        var stored = await readScope.ServiceProvider.GetRequiredService<IGameRepository>()
+            .SingleOrDefaultAsync(new GameByIdWithDetailsForReadSpec(gameId), TestContext.Current.CancellationToken);
+        var expansion = stored!.ToDto().Expansions!.Single();
+        expansion.Designers.Should().Equal("Klaus Teuber");
+        expansion.Publishers.Should().Equal("KOSMOS");
+        stored!.People.Select(x => x.Name).Should().BeEquivalentTo("Klaus Teuber", "KOSMOS");
+        (await readScope.ServiceProvider.GetRequiredService<MainDbContext>().People.CountAsync(TestContext.Current.CancellationToken)).Should().Be(3);
+    }
+
+    private async Task SetExpansionPeopleAsync(int gameId, string[]? designers, string[]? publishers)
+    {
+        await using var scope = _fixture.CreateScope();
+        var game = await scope.ServiceProvider.GetRequiredService<IGameRepository>()
+            .SingleOrDefaultAsync(new GameWithExpansionsSpec(gameId), TestContext.Current.CancellationToken);
+        await scope.ServiceProvider.GetRequiredService<IGameFactory>().SetPeopleAsync(game!.Expansions.Single(), designers, publishers);
+        await scope.ServiceProvider.GetRequiredService<MainDbContext>().SaveChangesAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task RefreshAsync(int id, params string[] categories)

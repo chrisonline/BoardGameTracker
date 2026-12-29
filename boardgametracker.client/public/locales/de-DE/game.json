@@ -53,7 +53,15 @@
       "bgg-other": "Anderes BGG-Spiel wählen",
       "claude": "Mit Claude suchen",
       "no-covers": "Keine Cover gefunden.",
-      "restore-cover": "Bisheriges Bild behalten"
+      "restore-cover": "Bisheriges Bild behalten",
+      "parts": {
+        "title": "Was soll Claude suchen?",
+        "details": "Spieldaten",
+        "description": "Beschreibung",
+        "covers": "Cover",
+        "hint": "Ohne Cover dauert die Suche meist nur etwa 10 Sekunden, mit Cover bis zu einer Minute.",
+        "start": "Suche starten"
+      }
     }
   },
   "expansions": {
@@ -92,8 +100,10 @@
       "will-link": "schon hinzugefügt, wird mit BGG verknüpft",
       "source": "Woher kommt die Liste?",
       "source-bgg": "Diese Liste kommt von BoardGameGeek.",
-      "source-claude": "Claude sucht im Internet, zum Beispiel bei Händlern und Verlagen. Das hilft, wenn bei BoardGameGeek eine Erweiterung fehlt, und dauert etwa eine Minute.",
-      "claude-search": "Mit Claude suchen"
+      "source-claude": "Claude sucht im Internet, zum Beispiel bei Händlern und Verlagen. Das hilft, wenn bei BoardGameGeek eine Erweiterung fehlt.",
+      "claude-search": "Mit Claude suchen",
+      "claude-idle": "Die Suche läuft noch nicht. Sie startet, wenn du auf den Knopf klickst, und dauert etwa eine Minute.",
+      "claude-searching": "Claude sucht gerade nach Erweiterungen. Das dauert meist etwa eine Minute."
     },
     "edit": {
       "title": "Erweiterung bearbeiten",
@@ -109,7 +119,17 @@
       "players": "{{range}} Spieler",
       "time": "{{range}} Min.",
       "age": "ab {{age}} Jahren"
-    }
+    },
+    "sort": {
+      "label": "Sortierung",
+      "year": "Älteste zuerst",
+      "year-desc": "Neueste zuerst",
+      "title": "Nach Titel"
+    },
+    "to-base-game": "Zum Grundspiel",
+    "not-found": "Erweiterung nicht gefunden",
+    "not-found-description": "Diese Erweiterung gibt es nicht mehr.",
+    "delete-description": "Die Erweiterung wird aus deiner Sammlung gelöscht. Das Grundspiel bleibt."
   },
   "manuals": {
     "title": "Anleitungen",
@@ -167,7 +187,14 @@
       },
       "description": {
         "label": "Spielbeschreibung"
-      }
+      },
+      "designers": {
+        "label": "Autoren"
+      },
+      "publishers": {
+        "label": "Verlage"
+      },
+      "names-hint": "Mehrere mit Komma trennen"
     },
     "bgg-missing": {
       "description": "Hinterlege unter Einstellungen → Integrationen einen BGG-API-Schlüssel oder ein Claude-Token, um Spiele zu suchen.",
@@ -176,11 +203,13 @@
     "lookup": {
       "description": "Gib den Titel ein. Verlag oder Ausgabe helfen, die richtige Version zu finden.",
       "placeholder": "z. B. Cascadia, Kosmos",
-      "searching": "Claude sucht im Internet. Das dauert meist bis zu einer Minute.",
+      "searching": "Claude sucht gerade im Internet. Das dauert meist bis zu einer Minute.",
       "check-title": "Angaben prüfen",
       "check": "Diese Angaben hat Claude im Internet gefunden. Prüfe sie, bevor du das Spiel hinzufügst.",
       "covers": "Bild auswählen",
-      "cover": "Bild {{number}}"
+      "cover": "Bild {{number}}",
+      "elapsed": "seit {{seconds}} s",
+      "slow": "Das dauert etwas länger als üblich. Claude sucht noch, spätestens nach etwa drei Minuten ist Schluss."
     },
     "background": {
       "label": "Weißen Hintergrund entfernen",
@@ -312,7 +341,13 @@
     "year": "Erscheinungsjahr",
     "min-age": "Mindestalter",
     "about": "Über das Spiel",
-    "your-copy": "Dein Exemplar"
+    "your-copy": "Dein Exemplar",
+    "designers_one": "Autor",
+    "designers_other": "Autoren",
+    "publishers_one": "Verlag",
+    "publishers_other": "Verlage",
+    "more-names_one": "und {{count}} weiterer",
+    "more-names_other": "und {{count}} weitere"
   },
   "about": {
     "show-more": "Mehr anzeigen",

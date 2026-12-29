@@ -44,6 +44,7 @@ import { Route as GamesImportStartRouteImport } from './routes/games/import/star
 import { Route as PlayersPlayerIdSessionsRouteImport } from './routes/players/$playerId_.sessions'
 import { Route as SessionsNewGameIdRouteImport } from './routes/sessions/new_.$gameId'
 import { Route as SessionsUpdateSessionIdRouteImport } from './routes/sessions/update_.$sessionId'
+import { Route as GamesGameIdExpansionsExpansionIdRouteImport } from './routes/games/$gameId_.expansions.$expansionId'
 import { Route as GamesImportListUsernameRouteImport } from './routes/games/import/list_.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -220,6 +221,12 @@ const SessionsUpdateSessionIdRoute = SessionsUpdateSessionIdRouteImport.update({
   path: '/sessions/update/$sessionId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GamesGameIdExpansionsExpansionIdRoute =
+  GamesGameIdExpansionsExpansionIdRouteImport.update({
+    id: '/games/$gameId_/expansions/$expansionId',
+    path: '/games/$gameId/expansions/$expansionId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const GamesImportListUsernameRoute = GamesImportListUsernameRouteImport.update({
   id: '/games/import/list_/$username',
   path: '/games/import/list/$username',
@@ -261,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/players/$playerId/sessions': typeof PlayersPlayerIdSessionsRoute
   '/sessions/new/$gameId': typeof SessionsNewGameIdRoute
   '/sessions/update/$sessionId': typeof SessionsUpdateSessionIdRoute
+  '/games/$gameId/expansions/$expansionId': typeof GamesGameIdExpansionsExpansionIdRoute
   '/games/import/list/$username': typeof GamesImportListUsernameRoute
 }
 export interface FileRoutesByTo {
@@ -298,6 +306,7 @@ export interface FileRoutesByTo {
   '/players/$playerId/sessions': typeof PlayersPlayerIdSessionsRoute
   '/sessions/new/$gameId': typeof SessionsNewGameIdRoute
   '/sessions/update/$sessionId': typeof SessionsUpdateSessionIdRoute
+  '/games/$gameId/expansions/$expansionId': typeof GamesGameIdExpansionsExpansionIdRoute
   '/games/import/list/$username': typeof GamesImportListUsernameRoute
 }
 export interface FileRoutesById {
@@ -337,6 +346,7 @@ export interface FileRoutesById {
   '/players/$playerId_/sessions': typeof PlayersPlayerIdSessionsRoute
   '/sessions/new_/$gameId': typeof SessionsNewGameIdRoute
   '/sessions/update_/$sessionId': typeof SessionsUpdateSessionIdRoute
+  '/games/$gameId_/expansions/$expansionId': typeof GamesGameIdExpansionsExpansionIdRoute
   '/games/import/list_/$username': typeof GamesImportListUsernameRoute
 }
 export interface FileRouteTypes {
@@ -376,6 +386,7 @@ export interface FileRouteTypes {
     | '/players/$playerId/sessions'
     | '/sessions/new/$gameId'
     | '/sessions/update/$sessionId'
+    | '/games/$gameId/expansions/$expansionId'
     | '/games/import/list/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -413,6 +424,7 @@ export interface FileRouteTypes {
     | '/players/$playerId/sessions'
     | '/sessions/new/$gameId'
     | '/sessions/update/$sessionId'
+    | '/games/$gameId/expansions/$expansionId'
     | '/games/import/list/$username'
   id:
     | '__root__'
@@ -451,6 +463,7 @@ export interface FileRouteTypes {
     | '/players/$playerId_/sessions'
     | '/sessions/new_/$gameId'
     | '/sessions/update_/$sessionId'
+    | '/games/$gameId_/expansions/$expansionId'
     | '/games/import/list_/$username'
   fileRoutesById: FileRoutesById
 }
@@ -485,6 +498,7 @@ export interface RootRouteChildren {
   PlayersPlayerIdSessionsRoute: typeof PlayersPlayerIdSessionsRoute
   SessionsNewGameIdRoute: typeof SessionsNewGameIdRoute
   SessionsUpdateSessionIdRoute: typeof SessionsUpdateSessionIdRoute
+  GamesGameIdExpansionsExpansionIdRoute: typeof GamesGameIdExpansionsExpansionIdRoute
   GamesImportListUsernameRoute: typeof GamesImportListUsernameRoute
 }
 
@@ -735,6 +749,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SessionsUpdateSessionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/games/$gameId_/expansions/$expansionId': {
+      id: '/games/$gameId_/expansions/$expansionId'
+      path: '/games/$gameId/expansions/$expansionId'
+      fullPath: '/games/$gameId/expansions/$expansionId'
+      preLoaderRoute: typeof GamesGameIdExpansionsExpansionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/games/import/list_/$username': {
       id: '/games/import/list_/$username'
       path: '/games/import/list/$username'
@@ -794,6 +815,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlayersPlayerIdSessionsRoute: PlayersPlayerIdSessionsRoute,
   SessionsNewGameIdRoute: SessionsNewGameIdRoute,
   SessionsUpdateSessionIdRoute: SessionsUpdateSessionIdRoute,
+  GamesGameIdExpansionsExpansionIdRoute: GamesGameIdExpansionsExpansionIdRoute,
   GamesImportListUsernameRoute: GamesImportListUsernameRoute,
 }
 export const routeTree = rootRouteImport

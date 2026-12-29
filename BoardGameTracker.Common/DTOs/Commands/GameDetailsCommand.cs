@@ -5,6 +5,9 @@ namespace BoardGameTracker.Common.DTOs.Commands;
 
 public abstract class GameDetailsCommand : IValidatableObject
 {
+    private const int MaxPeople = 300;
+    private const int MaxPersonNameLength = 200;
+
     [Range(-5000, 9999)]
     public int? YearPublished { get; set; }
 
@@ -30,6 +33,17 @@ public abstract class GameDetailsCommand : IValidatableObject
 
     [Range(0, 5)]
     public double? Weight { get; set; }
+
+    [MaxLength(MaxPeople)]
+    public string[]? Designers { get; set; }
+
+    [MaxLength(MaxPeople)]
+    public string[]? Publishers { get; set; }
+
+    public bool NamesPeople()
+    {
+        return Designers != null || Publishers != null;
+    }
 
     public GameDetails ToDetails()
     {
@@ -57,6 +71,14 @@ public abstract class GameDetailsCommand : IValidatableObject
         foreach (var result in ValidateRange(MinPlayTime, MaxPlayTime, nameof(MinPlayTime), nameof(MaxPlayTime), Constants.Errors.PlayTimeRangeIncomplete))
         {
             yield return result;
+        }
+
+        foreach (var (names, member) in new[] { (Designers, nameof(Designers)), (Publishers, nameof(Publishers)) })
+        {
+            if ((names ?? []).Any(name => name is null || name.Length > MaxPersonNameLength))
+            {
+                yield return new ValidationResult($"Every name in {member} needs at most {MaxPersonNameLength} characters.", [member]);
+            }
         }
 
         if (YearPublished > DateTime.UtcNow.Year + 1)

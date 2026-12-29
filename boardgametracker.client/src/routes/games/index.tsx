@@ -24,7 +24,6 @@ import { getSettings } from "@/services/queries/settings";
 import { toRelative } from "@/utils/dateUtils";
 import { allPlaces, itemsIn, needsAPlace, placeKey, placeLabel, placeNames, storageItems } from "@/utils/storage";
 import { NoGamesEmptyPage } from "../-components/NoGamesEmptyPage";
-import { ExpansionQuickView } from "./-components/ExpansionQuickView";
 import {
 	ActiveFilterChips,
 	type GameSort,
@@ -35,6 +34,7 @@ import {
 import { GamesTableView } from "./-components/GamesTableView";
 import { TrackedPriceIcon } from "./-components/TrackedPriceIcon";
 import { useGamesData } from "./-hooks/useGamesData";
+import { creditOptions } from "./-utils/credits";
 import { buildCards, findGames, storageGoal } from "./-utils/findGames";
 import { GAME_SORTS, hasActiveFilters, isPlayable, parseGamesSearch, withoutUndefined } from "./-utils/gamesSearch";
 
@@ -49,14 +49,29 @@ export const Route = createFileRoute("/games/")({
 
 function RouteComponent() {
 	const search = Route.useSearch();
-	const { view, q, category, players, playTime, weight, age, state, language, inStock, storage, type, sort } = search;
+	const {
+		view,
+		q,
+		category,
+		designer,
+		publisher,
+		players,
+		playTime,
+		weight,
+		age,
+		state,
+		language,
+		inStock,
+		storage,
+		type,
+		sort,
+	} = search;
 	const { t } = useTranslation(["games", "common"]);
 	const navigate = useNavigate({ from: Route.fullPath });
 	const { games, isLoading, isError, retry } = useGamesData();
 	const { canWrite } = usePermissions();
 	const [showFilters, setShowFilters] = useState(false);
 	const [typeSwitched, setTypeSwitched] = useState(false);
-	const [quickView, setQuickView] = useState<{ gameId: number; expansionId: number } | null>(null);
 	const { nodes, locations } = useStorageData();
 	const isDesktop = useMediaQuery("(min-width: 48rem)");
 	const filtersCollapsed = !showFilters && !isDesktop;
@@ -66,6 +81,8 @@ function RouteComponent() {
 			[...new Set(games.flatMap((game) => game.categories.map((cat) => cat.name)))].sort((a, b) => a.localeCompare(b)),
 		[games],
 	);
+
+	const credits = useMemo(() => creditOptions(games), [games]);
 
 	const updateSearch = useCallback(
 		(partial: Partial<GamesFilterSearch>) => {
@@ -115,7 +132,7 @@ function RouteComponent() {
 		() =>
 			findGames(
 				games,
-				{ q, category, players, playTime, weight, age, state, language, storage, sort },
+				{ q, category, designer, publisher, players, playTime, weight, age, state, language, storage, sort },
 				nodes,
 				(game) => !inStock || !showLivePrices || priceMap.get(game.id)?.inStock === true,
 			),
@@ -123,6 +140,8 @@ function RouteComponent() {
 			games,
 			q,
 			category,
+			designer,
+			publisher,
 			players,
 			playTime,
 			weight,
@@ -142,8 +161,6 @@ function RouteComponent() {
 	const cards = buildCards(found, type, sort);
 	const shownCount = view === "table" ? filteredGames.length - dimmed.size : cards.length;
 	const expansionCount = view === "table" ? 0 : cards.filter((card) => card.expansion).length;
-	const quickViewGame = games.find((game) => game.id === quickView?.gameId);
-	const quickViewExpansion = quickViewGame?.expansions.find((expansion) => expansion.id === quickView?.expansionId);
 
 	const changeFilters = (partial: Partial<GamesFilterSearch>) => {
 		if ("type" in partial) setTypeSwitched(false);
@@ -155,9 +172,20 @@ function RouteComponent() {
 		updateSearch(partial);
 	};
 
-	const activeFilterCount = [category, players, playTime, weight, age, state, language, inStock, storage, type].filter(
-		(value) => value !== undefined,
-	).length;
+	const activeFilterCount = [
+		category,
+		designer,
+		publisher,
+		players,
+		playTime,
+		weight,
+		age,
+		state,
+		language,
+		inStock,
+		storage,
+		type,
+	].filter((value) => value !== undefined).length;
 
 	const clearFilters = () => {
 		setFilterValue("");
@@ -232,6 +260,7 @@ function RouteComponent() {
 						<div id="games-filters" inert={filtersCollapsed} className="overflow-hidden md:overflow-visible">
 							<GamesFilters
 								categories={categories}
+								{...credits}
 								storageItems={storageFilterItems}
 								showType={view !== "table"}
 								search={search}
@@ -318,7 +347,7 @@ function RouteComponent() {
 									title={expansion.title}
 									image={expansion.image}
 									state={expansion.state === GameState.Owned ? undefined : expansion.state}
-									onClick={() => setQuickView({ gameId: x.id, expansionId: expansion.id })}
+									link={`/games/${x.id}/expansions/${expansion.id}`}
 									tag={
 										<span className="rounded border border-white/30 bg-background/85 px-1.5 text-[11px] font-bold leading-4 tracking-wider text-stat-title">
 											{t("table.expansion-tag")}
@@ -359,15 +388,6 @@ function RouteComponent() {
 							),
 						)}
 					</BgtCardList>
-				)}
-				{quickViewGame && quickViewExpansion && (
-					<ExpansionQuickView
-						game={quickViewGame}
-						expansion={quickViewExpansion}
-						canWrite={canWrite}
-						currency={settingsQuery.data?.currency}
-						close={() => setQuickView(null)}
-					/>
 				)}
 			</BgtPageContent>
 		</BgtPage>

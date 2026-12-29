@@ -42,10 +42,11 @@ public class BggLookupServiceTests
             <thumbnail>https://cf.geekdo-images.com/catan-small.jpg</thumbnail><image>https://cf.geekdo-images.com/catan.jpg</image>
             <name type="primary" sortindex="1" value="CATAN"/><description>Trade &amp;amp; build.</description>
             <yearpublished value="1995"/><minplayers value="3"/><maxplayers value="4"/><playingtime value="120"/><minplaytime value="60"/><maxplaytime value="120"/><minage value="10"/>
+            <link type="boardgamedesigner" id="11" value="Klaus Teuber"/><link type="boardgamepublisher" id="29" value="999 Games"/><link type="boardgamepublisher" id="37" value="KOSMOS"/>
             <versions>
               <item type="boardgameversion" id="1"><image>https://cf.geekdo-images.com/english.jpg</image><link type="language" id="2184" value="English"/><name type="primary" sortindex="1" value="English edition"/><yearpublished value="2015"/><productcode value=""/><width value="0"/><length value="0"/><depth value="0"/><weight value="0"/></item>
               <item type="boardgameversion" id="2"><image>https://cf.geekdo-images.com/german-old.jpg</image><link type="language" id="2188" value="German"/><name type="primary" sortindex="1" value="German first edition"/><yearpublished value="1995"/><productcode value=""/><width value="0"/><length value="0"/><depth value="0"/><weight value="0"/></item>
-              <item type="boardgameversion" id="3"><image>https://cf.geekdo-images.com/german-new.jpg</image><link type="language" id="2188" value="German"/><name type="primary" sortindex="1" value="German edition"/><yearpublished value="2015"/><productcode value=""/><width value="0"/><length value="0"/><depth value="0"/><weight value="0"/></item>
+              <item type="boardgameversion" id="3"><image>https://cf.geekdo-images.com/german-new.jpg</image><link type="boardgamepublisher" id="37" value="KOSMOS"/><link type="language" id="2188" value="German"/><name type="primary" sortindex="1" value="German edition"/><yearpublished value="2015"/><productcode value=""/><width value="0"/><length value="0"/><depth value="0"/><weight value="0"/></item>
             </versions>
             <statistics page="1"><ratings><usersrated value="130000"/><average value="7.1"/><averageweight value="2.28"/></ratings></statistics>
           </item>
@@ -116,6 +117,8 @@ public class BggLookupServiceTests
             MinAge = 10,
             Rating = 7.1,
             Weight = 2.28,
+            Designers = ["Klaus Teuber"],
+            Publishers = [language == "de-DE" ? "KOSMOS" : "999 Games"],
             Images = ["AQID"]
         });
         urls.Should().Equal(expected.Select(name => $"https://cf.geekdo-images.com/{name}.jpg"));

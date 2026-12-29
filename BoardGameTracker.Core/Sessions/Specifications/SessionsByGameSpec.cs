@@ -10,6 +10,7 @@ public sealed class SessionsByGameSpec : Specification<Session>
         Query
             .Where(x => x.GameId == gameId)
             .Include(x => x.PlayerSessions)
+            .Include(x => x.Expansions)
             .OrderByDescending(x => x.Start)
             .AsNoTracking();
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Expansion, type Game, GameState, StorageLayout, type StorageLocation } from "@/models";
+import { type Expansion, type Game, GameState, PersonType, StorageLayout, type StorageLocation } from "@/models";
 import { LANGUAGE_NONE } from "@/utils/languageUtils";
 import { NO_STORAGE } from "../-components/GamesFilters";
 import { buildCards, findGames, storageGoal } from "./findGames";
@@ -38,6 +38,27 @@ const titles = (list: { title: string }[]) => list.map((item) => item.title);
 const always = () => true;
 
 describe("findGames", () => {
+	it("finds games and expansions by designer and publisher", () => {
+		const catan = game(1, "Catan", {
+			people: [
+				{ id: 1, name: "Klaus Teuber", type: PersonType.Designer },
+				{ id: 2, name: "KOSMOS", type: PersonType.Publisher },
+			],
+			expansions: [
+				expansion(10, "Seafarers", { designers: [], publishers: [] }),
+				expansion(11, "Inka", { designers: ["Benjamin Teuber"], publishers: ["KOSMOS"] }),
+			],
+		});
+		const find = (search: Parameters<typeof findGames>[1]) => {
+			const { filteredGames, expansionCards } = findGames([catan, game(2, "Azul")], search, nodes, () => true);
+			return [titles(filteredGames), titles(expansionCards.map((card) => card.expansion))];
+		};
+
+		expect(find({ designer: "Klaus Teuber" })).toEqual([["Catan"], ["Seafarers"]]);
+		expect(find({ designer: "Benjamin Teuber" })).toEqual([[], ["Inka"]]);
+		expect(find({ publisher: "KOSMOS" })).toEqual([["Catan"], ["Inka", "Seafarers"]]);
+	});
+
 	const azul = game(1, "Azul", { language: "nl", categories: [{ name: "Tiles" }] as Game["categories"] });
 	const brass = game(2, "Brass", {
 		storedAtLocationId: 1,

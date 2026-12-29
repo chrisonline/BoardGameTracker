@@ -88,6 +88,27 @@ public class GameFactory : IGameFactory
         game.SetBggLinks(categories, mechanics, people);
     }
 
+    public Task SetPeopleAsync(Game game, IReadOnlyCollection<string>? designers, IReadOnlyCollection<string>? publishers)
+    {
+        return SetPeopleAsync(game.SetPeople, designers, publishers);
+    }
+
+    public Task SetPeopleAsync(Expansion expansion, IReadOnlyCollection<string>? designers, IReadOnlyCollection<string>? publishers)
+    {
+        return SetPeopleAsync(expansion.SetPeople, designers, publishers);
+    }
+
+    private async Task SetPeopleAsync(Action<PersonType, IReadOnlyCollection<Person>> set, IReadOnlyCollection<string>? designers, IReadOnlyCollection<string>? publishers)
+    {
+        foreach (var (type, names) in new[] { (PersonType.Designer, designers), (PersonType.Publisher, publishers) })
+        {
+            if (names != null)
+            {
+                set(type, names.Count == 0 ? [] : await _gameRepository.GetOrCreatePeopleAsync(names.Select(name => new PersonKey(name, type))));
+            }
+        }
+    }
+
     public static GameDetails ReadDetails(ThingResponse.Item item)
     {
         var players = GameLookupValues.Range(item.MinPlayers, item.MaxPlayers);
@@ -149,6 +170,7 @@ public class GameFactory : IGameFactory
             var expansion = new Expansion(item.Name, item.Id, game);
             expansion.UpdateImage(imageUrl);
             expansion.UpdateDetails(ReadDetails(item));
+            await SetPeopleAsync(expansion, BggCredits.Designers(item), BggCredits.Publishers(item, []));
             expansion.UpdateState(state);
             expansion.UpdateBuyingPrice(price);
             if (additionDate.HasValue)

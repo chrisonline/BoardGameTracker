@@ -30,6 +30,7 @@ import { useGameRefresh } from "../-hooks/useGameRefresh";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { toCoverFiles } from "../-utils/coverFiles";
 import { gameFormOpts } from "../-utils/gameFormOpts";
+import { joinNames } from "../-utils/names";
 
 const ExpansionSchema = CreateGameSchema.pick({
 	title: true,
@@ -43,6 +44,8 @@ const ExpansionSchema = CreateGameSchema.pick({
 	minAge: true,
 	rating: true,
 	weight: true,
+	designers: true,
+	publishers: true,
 });
 
 interface Review {
@@ -90,6 +93,8 @@ export const ExpansionEditModal = (props: Props) => {
 			...gameFormOpts.defaultValues,
 			title: expansion.title,
 			description: expansion.description ?? "",
+			designers: joinNames(expansion.designers),
+			publishers: joinNames(expansion.publishers),
 			yearPublished: expansion.yearPublished ?? undefined,
 			minPlayers: expansion.minPlayers ?? undefined,
 			maxPlayers: expansion.maxPlayers ?? undefined,
@@ -101,10 +106,12 @@ export const ExpansionEditModal = (props: Props) => {
 			weight: expansion.weight ?? undefined,
 		},
 		onSubmit: async ({ value }) => {
-			const { title, description, ...details } = ExpansionSchema.parse(value);
+			const { title, description, designers, publishers, ...details } = ExpansionSchema.parse(value);
 			try {
 				await updateExpansionDetailsCall(gameId, expansion.id, {
 					...details,
+					designers: designers ?? [],
+					publishers: publishers ?? [],
 					title: title.trim().slice(0, 200),
 					description: description || null,
 					image: (await uploadPoster()) || null,
@@ -158,6 +165,7 @@ export const ExpansionEditModal = (props: Props) => {
 										bggId={bggId}
 										bggEnabled={bggEnabled}
 										claudeEnabled={claudeEnabled}
+										hasCover={poster !== null && !!(poster || expansion.image)}
 										disabled={saving}
 									/>
 								)}

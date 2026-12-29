@@ -40,6 +40,8 @@ export const parseGamesSearch = (search: Record<string, unknown>): GamesFilterSe
 		view: search.view === "table" ? "table" : undefined,
 		q: parseText(search.q),
 		category: parseText(search.category),
+		designer: parseText(search.designer),
+		publisher: parseText(search.publisher),
 		players: parseOneOf(search.players, PLAYER_COUNTS),
 		playTime: parseOneOf(search.playTime, PLAY_TIMES),
 		weight: WEIGHT_BUCKETS.has(weight) ? weight : undefined,

@@ -75,6 +75,7 @@ describe("ExpansionEditModal", () => {
 		await user.click(await screen.findByRole("button", { name: /Seafarers/ }));
 		await screen.findByText("new.sources.covers-bgg");
 		await user.click(screen.getByRole("button", { name: "update.refresh.claude" }));
+		await user.click(screen.getByRole("button", { name: "update.refresh.parts.start" }));
 		await screen.findByText("new.sources.covers-claude");
 		expect(mocks.lookup.mock.calls[0][2]).toBe("Catan");
 
@@ -119,5 +120,40 @@ describe("ExpansionEditModal", () => {
 
 		await waitFor(() => expect(close).toHaveBeenCalledTimes(1));
 		expect(mocks.save).toHaveBeenCalledWith(5, 7, { ...noDetails, title: "Seefahrer", bggId: null, image: null });
+	});
+
+	it("lets Claude look for the description only and keeps the pictures", async () => {
+		const user = userEvent.setup();
+		mocks.lookup.mockResolvedValue({ ...noDetails, title: "Catan: Seefahrer", description: "Inseln", images: [] });
+		renderWithProviders(
+			<ExpansionEditModal
+				gameId={5}
+				expansion={{ ...expansion, image: "/images/cover/old.webp" }}
+				gameTitle="Catan"
+				bggEnabled={false}
+				claudeEnabled
+				review={{
+					step: 1,
+					total: 1,
+					claude: { ...noDetails, title: "Seefahrer", yearPublished: 1997, bggId: null, images: ["AQID"] },
+				}}
+				close={vi.fn()}
+			/>,
+		);
+
+		await user.click(screen.getByRole("button", { name: "update.refresh.claude" }));
+		expect(screen.getByRole("checkbox", { name: "update.refresh.parts.covers" })).not.toBeChecked();
+		await user.click(screen.getByRole("checkbox", { name: "update.refresh.parts.details" }));
+		await user.click(screen.getByRole("button", { name: "update.refresh.parts.start" }));
+
+		const description = screen.getByRole("group", { name: "new.sources.description" });
+		await waitFor(() => expect(within(description).getByRole("button", { name: "new.sources.claude" })).toBeEnabled());
+		expect(mocks.lookup).toHaveBeenCalledWith("CATAN – Seefahrer", expect.any(String), "Catan", ["description"]);
+		expect(screen.getByText("new.sources.covers-claude")).toBeInTheDocument();
+		expect(
+			within(screen.getByRole("group", { name: "new.sources.details" })).getByRole("button", {
+				name: "new.sources.claude",
+			}),
+		).toBeEnabled();
 	});
 });

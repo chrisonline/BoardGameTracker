@@ -1,3 +1,6 @@
+export const lookupParts = ["details", "description", "covers"] as const;
+export type LookupPart = (typeof lookupParts)[number];
+
 export interface GameDetails {
 	description: string | null;
 	yearPublished: number | null;
@@ -8,6 +11,8 @@ export interface GameDetails {
 	minAge: number | null;
 	rating: number | null;
 	weight: number | null;
+	designers: string[];
+	publishers: string[];
 }
 
 export interface GameLookup extends GameDetails {

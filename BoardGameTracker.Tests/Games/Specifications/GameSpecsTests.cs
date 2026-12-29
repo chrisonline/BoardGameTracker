@@ -80,7 +80,7 @@ public class GameSpecsTests
 
         spec.Evaluate(new[] { banana, apple }).Select(x => x.Title).Should().ContainInOrder("Apple", "Banana");
         spec.AsNoTracking.Should().BeTrue();
-        spec.ShouldIncludeExactly("Expansions", "Categories", "Loans");
+        spec.ShouldIncludeExactly("Expansions", "Expansions.People", "People", "Categories", "Loans");
     }
 
     public static TheoryData<Specification<Game>, Specification<Game>, bool> DetailSpecs => new()
@@ -97,7 +97,7 @@ public class GameSpecsTests
 
         matching.IsSatisfiedBy(game).Should().BeTrue();
         nonMatching.IsSatisfiedBy(game).Should().BeFalse();
-        matching.ShouldIncludeExactly("Categories", "Expansions", "Mechanics", "People", "Loans");
+        matching.ShouldIncludeExactly("Categories", "Expansions", "Expansions.People", "Mechanics", "People", "Loans");
         matching.AsNoTracking.Should().Be(asNoTracking);
     }
 
@@ -162,7 +162,7 @@ public class GameSpecsTests
 
         spec.IsSatisfiedBy(new Game("Five") { Id = 5 }).Should().BeTrue();
         spec.IsSatisfiedBy(new Game("Six") { Id = 6 }).Should().BeFalse();
-        spec.ShouldIncludeExactly(nameof(Game.Expansions));
+        spec.ShouldIncludeExactly("Expansions", "Expansions.People");
         spec.AsNoTracking.Should().BeFalse();
     }
 

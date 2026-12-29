@@ -7467,6 +7467,22 @@
             "format": "double",
             "nullable": true
           },
+          "designers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "publishers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -7543,6 +7559,22 @@
             "minimum": 0,
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "designers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "publishers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           },
           "title": {
@@ -8418,6 +8450,18 @@
             "format": "double",
             "nullable": true
           },
+          "designers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "state": {
             "$ref": "#/components/schemas/GameState"
           },
@@ -8815,6 +8859,18 @@
             "format": "double",
             "nullable": true
           },
+          "designers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "publishers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "images": {
             "type": "array",
             "items": {
@@ -8823,6 +8879,14 @@
           }
         },
         "additionalProperties": false
+      },
+      "GameLookupPart": {
+        "enum": [
+          "details",
+          "description",
+          "covers"
+        ],
+        "type": "string"
       },
       "GameNightDetailDto": {
         "type": "object",
@@ -9884,6 +9948,14 @@
             "maxLength": 10,
             "minLength": 0,
             "type": "string",
+            "nullable": true
+          },
+          "parts": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GameLookupPart"
+            },
             "nullable": true
           }
         },
@@ -11616,6 +11688,22 @@
             "format": "double",
             "nullable": true
           },
+          "designers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "publishers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
           "title": {
             "maxLength": 200,
             "minLength": 1,
@@ -11699,6 +11787,22 @@
             "minimum": 0,
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "designers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "publishers": {
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           },
           "title": {

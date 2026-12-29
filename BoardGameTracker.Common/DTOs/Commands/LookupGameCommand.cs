@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BoardGameTracker.Common.Enums;
 
 namespace BoardGameTracker.Common.DTOs.Commands;
 
@@ -13,4 +14,7 @@ public class LookupGameCommand
 
     [StringLength(10)]
     public string? Language { get; set; }
+
+    [MaxLength(3)]
+    public GameLookupPart[]? Parts { get; set; }
 }

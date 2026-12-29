@@ -73,6 +73,8 @@ const details = {
 	bggId: null,
 	rating: null,
 	weight: null,
+	designers: ["Randy Flynn"],
+	publishers: ["KOSMOS"],
 };
 
 const hits = [
@@ -138,7 +140,7 @@ describe("Game lookup page", () => {
 		const user = await search(" Cascadia ");
 
 		expect(await screen.findByDisplayValue(details.title)).toBeInTheDocument();
-		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia", expect.any(String), undefined);
+		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia", expect.any(String), undefined, undefined);
 		for (const value of [2021, 4, 30, 60, 10]) {
 			expect(screen.getAllByDisplayValue(String(value)).length).toBeGreaterThan(0);
 		}
@@ -213,7 +215,7 @@ describe("Game lookup page", () => {
 		await user.click(await screen.findByRole("button", { name: /Cascadia: Natur/ }));
 
 		expect(await screen.findByText("new.sources.pending")).toBeInTheDocument();
-		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia: Natur", expect.any(String), undefined);
+		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia: Natur", expect.any(String), undefined, undefined);
 		expect(screen.getByDisplayValue("A tile game.")).toBeInTheDocument();
 		answer(details);
 

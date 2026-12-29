@@ -13,6 +13,7 @@ import { BgtSegmentedControl } from "@/components/BgtSegmentedControl/BgtSegment
 import type { Expansion, ExpansionChoice, ExpansionLink, ModalProps } from "@/models";
 import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
 import type { GameLookup } from "@/models/Games/GameLookup";
+import { ClaudeProgress } from "../-components/ClaudeProgress";
 import { ExpansionChecklist } from "../-components/ExpansionChecklist";
 import { useClaudeExpansions } from "../-hooks/useClaudeExpansions";
 import { useExpansionSelectorModal } from "../-hooks/useExpansionSelectorModal";
@@ -128,6 +129,9 @@ export const ExpansionSelectorModal = (props: Props) => {
 							onChange={setSource}
 						/>
 					)}
+					{claude.isLoading && (
+						<ClaudeProgress label={t("expansions.all.claude-searching")} startedAt={claude.startedAt} />
+					)}
 					{source === "bgg" ? (
 						<>
 							{isLinked && <p className="text-sm text-cancel">{t("expansions.all.source-bgg")}</p>}
@@ -146,8 +150,8 @@ export const ExpansionSelectorModal = (props: Props) => {
 									items={bgg.expansions.map((link) => ({
 										key: `bgg:${link.id}`,
 										title: link.value,
+										yearPublished: link.yearPublished,
 										details: [
-											link.yearPublished,
 											link.original !== link.value && link.original,
 											link.manualId !== undefined && t("expansions.all.will-link"),
 										],
@@ -163,17 +167,15 @@ export const ExpansionSelectorModal = (props: Props) => {
 					) : (
 						<>
 							<p className="text-sm text-cancel">{t("expansions.all.source-claude")}</p>
-							{claude.isLoading && (
-								<p role="status" className="text-cancel">
-									{t("new.lookup.searching")}
-								</p>
-							)}
 							{!claude.isLoading && claude.error && <p role="alert">{claude.error}</p>}
 							{!claude.isLoading && !claude.expansions && (
-								<BgtButton type="button" variant="primary" className="self-start" onClick={claude.search}>
-									<SparklesIcon className="size-5" />
-									{t(claude.error ? "common:try-again" : "expansions.all.claude-search")}
-								</BgtButton>
+								<>
+									<p className="text-sm">{t("expansions.all.claude-idle")}</p>
+									<BgtButton type="button" variant="primary" className="self-start" onClick={claude.search}>
+										<SparklesIcon className="size-5" />
+										{t(claude.error ? "common:try-again" : "expansions.all.claude-search")}
+									</BgtButton>
+								</>
 							)}
 							{claude.expansions?.length === 0 && <p className="text-cancel">{t("expansions.all.empty")}</p>}
 							{claudeItems.length > 0 && (
@@ -182,7 +184,8 @@ export const ExpansionSelectorModal = (props: Props) => {
 									items={claudeItems.map(({ found, link, alreadyOwned, key }) => ({
 										key: found.title,
 										title: found.title,
-										details: [found.yearPublished, alreadyOwned && t("expansions.all.owned")],
+										yearPublished: found.yearPublished,
+										details: [alreadyOwned && t("expansions.all.owned")],
 										searchNames: link?.names,
 										image: found.image ? `data:image/webp;base64,${found.image}` : (link?.image ?? null),
 										checked: alreadyOwned || !!toggled.get(key),

@@ -1,5 +1,6 @@
 using BoardGameTracker.Common.DTOs;
 using BoardGameTracker.Common.Entities;
+using BoardGameTracker.Common.Enums;
 
 namespace BoardGameTracker.Common.Extensions;
 
@@ -23,6 +24,8 @@ public static class ExpansionDtoExtensions
             MinAge = expansion.MinAge,
             Rating = expansion.Rating,
             Weight = expansion.Weight,
+            Designers = expansion.People.NamesOf(PersonType.Designer),
+            Publishers = expansion.People.NamesOf(PersonType.Publisher),
             State = expansion.State,
             BuyingPrice = expansion.BuyingPrice?.Amount,
             SoldPrice = expansion.SoldPrice?.Amount,

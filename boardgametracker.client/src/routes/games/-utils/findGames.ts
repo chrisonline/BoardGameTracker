@@ -8,6 +8,7 @@ import {
 	type GameType,
 	NO_STORAGE,
 } from "../-components/GamesFilters";
+import { creditsOf, expansionCredits, matchesCredits } from "./credits";
 import { sortGames } from "./gamesSearch";
 
 export interface FoundGames {
@@ -66,9 +67,18 @@ export const findGames = (
 			? []
 			: game.expansions.filter(
 					(expansion) =>
-						(titled(expansion.title) || titled(game.title)) && inState(expansion.state) && placed(expansion),
+						matchesCredits(expansionCredits(game, expansion), search.designer, search.publisher) &&
+						(titled(expansion.title) || titled(game.title)) &&
+						inState(expansion.state) &&
+						placed(expansion),
 				);
-	const base = candidates.filter((game) => titled(game.title) && inState(game.state) && placed(game));
+	const base = candidates.filter(
+		(game) =>
+			matchesCredits(creditsOf(game.people), search.designer, search.publisher) &&
+			titled(game.title) &&
+			inState(game.state) &&
+			placed(game),
+	);
 	const dimmed = storageGoal(search.storage)
 		? dimmedGames(candidates, base, expansionsOf)
 		: new Map<number, number[]>();

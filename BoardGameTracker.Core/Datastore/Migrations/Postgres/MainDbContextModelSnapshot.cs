@@ -1451,6 +1451,21 @@ namespace BoardGameTracker.Core.Datastore.Migrations.Postgres
                     b.ToTable("StorageLocations");
                 });
 
+            modelBuilder.Entity("ExpansionPerson", b =>
+                {
+                    b.Property<int>("ExpansionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PeopleId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ExpansionId", "PeopleId");
+
+                    b.HasIndex("PeopleId");
+
+                    b.ToTable("ExpansionPerson");
+                });
+
             modelBuilder.Entity("ExpansionSession", b =>
                 {
                     b.Property<int>("ExpansionsId")
@@ -2146,6 +2161,21 @@ namespace BoardGameTracker.Core.Datastore.Migrations.Postgres
                     b.Navigation("Location");
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("ExpansionPerson", b =>
+                {
+                    b.HasOne("BoardGameTracker.Common.Entities.Expansion", null)
+                        .WithMany()
+                        .HasForeignKey("ExpansionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BoardGameTracker.Common.Entities.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PeopleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ExpansionSession", b =>

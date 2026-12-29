@@ -1,4 +1,5 @@
 import { cx } from "class-variance-authority";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "@/assets/icons/x.svg?react";
 import { BgtSimpleSelect } from "@/components/BgtForm/BgtSimpleSelect";
@@ -23,6 +24,8 @@ export interface GamesFilterSearch {
 	view?: "table";
 	q?: string;
 	category?: string;
+	designer?: string;
+	publisher?: string;
 	players?: number;
 	playTime?: number;
 	weight?: WeightBucket;
@@ -80,6 +83,8 @@ export const filterGames = (games: Game[], filters: GameFilterState): Game[] => 
 
 export type ActiveFilterKey =
 	| "category"
+	| "designer"
+	| "publisher"
 	| "players"
 	| "playTime"
 	| "weight"
@@ -107,6 +112,8 @@ export const ActiveFilterChips = ({ search, storageName, onRemove }: ActiveFilte
 
 	const chips: { key: ActiveFilterKey; name?: string; value?: string }[] = [
 		{ key: "category", name: t("games:filters.category"), value: search.category },
+		{ key: "designer", name: t("games:filters.designer"), value: search.designer },
+		{ key: "publisher", name: t("games:filters.publisher"), value: search.publisher },
 		{
 			key: "players",
 			name: t("games:filters.player-count"),
@@ -163,6 +170,8 @@ export const ActiveFilterChips = ({ search, storageName, onRemove }: ActiveFilte
 
 interface Props {
 	categories: string[];
+	designers: string[];
+	publishers: string[];
 	storageItems: BgtSelectItem[];
 	showType: boolean;
 	search: GamesFilterSearch;
@@ -170,7 +179,7 @@ interface Props {
 }
 
 export const GamesFilters = (props: Props) => {
-	const { categories, storageItems, showType, search, onChange } = props;
+	const { categories, designers, publishers, storageItems, showType, search, onChange } = props;
 	const { t, i18n } = useTranslation(["games", "game"]);
 
 	const withAny = (items: BgtSelectItem[]): BgtSelectItem[] => [
@@ -221,10 +230,10 @@ export const GamesFilters = (props: Props) => {
 	);
 
 	return (
-		<div className="flex flex-col 2xl:flex-row gap-2">
+		<div className="flex flex-col gap-2">
 			<fieldset
 				aria-label={t("games:filters.group-game")}
-				className="grid grid-cols-2 md:grid-cols-5 gap-2 min-w-0 2xl:flex-5"
+				className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2 min-w-0"
 			>
 				{select(
 					t("games:filters.category"),
@@ -233,6 +242,22 @@ export const GamesFilters = (props: Props) => {
 					(value) => onChange({ category: value === undefined ? undefined : String(value) }),
 					true,
 				)}
+				{(
+					[
+						["designer", designers],
+						["publisher", publishers],
+					] as const
+				).map(([key, names]) => (
+					<Fragment key={key}>
+						{select(
+							t(`games:filters.${key}`),
+							search[key],
+							withAny(names.map((name) => ({ value: name, label: name }))),
+							(value) => onChange({ [key]: value === undefined ? undefined : String(value) }),
+							true,
+						)}
+					</Fragment>
+				))}
 				{select(t("games:filters.player-count"), search.players, playerItems, (value) =>
 					onChange({ players: value === undefined ? undefined : Number(value) }),
 				)}
@@ -249,10 +274,10 @@ export const GamesFilters = (props: Props) => {
 			<fieldset
 				aria-label={t("games:filters.group-copy")}
 				className={cx(
-					"grid gap-2 min-w-0 2xl:border-l 2xl:border-primary/20 2xl:pl-2",
+					"grid gap-2 min-w-0",
 					showType
-						? "grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] 2xl:flex-[4.5]"
-						: "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)] 2xl:flex-[3.5]",
+						? "grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)]"
+						: "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]",
 				)}
 			>
 				{select(t("games:columns.state"), search.state, stateItems, (value) =>

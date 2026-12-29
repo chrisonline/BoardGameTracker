@@ -14,6 +14,11 @@ export const gameIdParamSchema = z.object({
 	gameId: numericIdSchema,
 });
 
+export const gameExpansionParamSchema = z.object({
+	gameId: numericIdSchema,
+	expansionId: numericIdSchema,
+});
+
 export const sessionIdParamSchema = z.object({
 	sessionId: numericIdSchema,
 });

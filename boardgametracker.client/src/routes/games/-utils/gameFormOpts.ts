@@ -12,6 +12,8 @@ export const gameFormOpts = formOptions({
 		hasCoopMode: false,
 		coopByDefault: false,
 		description: "",
+		designers: "",
+		publishers: "",
 		state: GameState.Wanted as GameState,
 		yearPublished: undefined as number | undefined,
 		maxPlayers: undefined as number | undefined,

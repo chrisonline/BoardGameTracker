@@ -53,7 +53,15 @@
       "bgg-other": "Choose another BGG game",
       "claude": "Search with Claude",
       "no-covers": "No covers found.",
-      "restore-cover": "Keep the previous picture"
+      "restore-cover": "Keep the previous picture",
+      "parts": {
+        "title": "What should Claude look for?",
+        "details": "Game details",
+        "description": "Description",
+        "covers": "Covers",
+        "hint": "Without covers the search usually takes only about 10 seconds, with covers up to a minute.",
+        "start": "Start search"
+      }
     }
   },
   "expansions": {
@@ -92,8 +100,10 @@
       "will-link": "already added, will be linked to BGG",
       "source": "Where does the list come from?",
       "source-bgg": "This list comes from BoardGameGeek.",
-      "source-claude": "Claude searches the web, for example shops and publishers. This helps when BoardGameGeek is missing an expansion and takes about a minute.",
-      "claude-search": "Search with Claude"
+      "source-claude": "Claude searches the web, for example shops and publishers. This helps when BoardGameGeek is missing an expansion.",
+      "claude-search": "Search with Claude",
+      "claude-idle": "The search is not running yet. It starts when you click the button and takes about a minute.",
+      "claude-searching": "Claude is looking for expansions right now. This usually takes about a minute."
     },
     "edit": {
       "title": "Edit expansion",
@@ -109,7 +119,17 @@
       "players": "{{range}} players",
       "time": "{{range}} min",
       "age": "ages {{age}}+"
-    }
+    },
+    "sort": {
+      "label": "Sort order",
+      "year": "Oldest first",
+      "year-desc": "Newest first",
+      "title": "By title"
+    },
+    "to-base-game": "Go to base game",
+    "not-found": "Expansion not found",
+    "not-found-description": "This expansion no longer exists.",
+    "delete-description": "The expansion is deleted from your collection. The base game stays."
   },
   "manuals": {
     "title": "Manuals",
@@ -167,7 +187,14 @@
       },
       "description": {
         "label": "Game description"
-      }
+      },
+      "designers": {
+        "label": "Designers"
+      },
+      "publishers": {
+        "label": "Publishers"
+      },
+      "names-hint": "Separate several with commas"
     },
     "bgg-missing": {
       "description": "Add a BGG API key or a Claude token in Settings → Integrations to search for games.",
@@ -176,11 +203,13 @@
     "lookup": {
       "description": "Enter the title. Adding the publisher or edition helps to find the right version.",
       "placeholder": "e.g. Cascadia, Kosmos",
-      "searching": "Claude is searching the web. This usually takes up to a minute.",
+      "searching": "Claude is searching the web right now. This usually takes up to a minute.",
       "check-title": "Check the details",
       "check": "Claude found these details on the web. Check them before you add the game.",
       "covers": "Choose a picture",
-      "cover": "Picture {{number}}"
+      "cover": "Picture {{number}}",
+      "elapsed": "for {{seconds}} s",
+      "slow": "This is taking longer than usual. Claude is still searching and stops after about three minutes at the latest."
     },
     "background": {
       "label": "Remove white background",
@@ -312,7 +341,13 @@
     "year": "Year published",
     "min-age": "Minimum age",
     "about": "About the game",
-    "your-copy": "Your copy"
+    "your-copy": "Your copy",
+    "designers_one": "Designer",
+    "designers_other": "Designers",
+    "publishers_one": "Publisher",
+    "publishers_other": "Publishers",
+    "more-names_one": "and {{count}} more",
+    "more-names_other": "and {{count}} more"
   },
   "about": {
     "show-more": "Show more",

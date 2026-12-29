@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
-import type { GameLookup } from "@/models/Games/GameLookup";
-import { type CurrentValues, type GameSources, toCurrentValues } from "../-utils/gameSources";
+import type { GameLookup, LookupPart } from "@/models/Games/GameLookup";
+import { type CurrentValues, type GameSources, mergeLookup, toCurrentValues } from "../-utils/gameSources";
 import { useGameLookup } from "./useGameLookup";
 import { useGameSearch } from "./useGameSearch";
 
@@ -14,14 +14,16 @@ interface Options {
 export const useGameRefresh = (game?: CurrentValues, { baseGame, claude }: Options = {}) => {
 	const { i18n } = useTranslation();
 	const { search, isSearching, results, loadDetails, isLoadingDetails, details } = useGameSearch();
-	const { lookup, isPending, result } = useGameLookup();
+	const { lookup, isPending, startedAt } = useGameLookup();
+	const [found, setFound] = useState(claude);
+	const [searchedCovers, setSearchedCovers] = useState(false);
 	const [isPicking, setIsPicking] = useState(false);
 	const current = useMemo(() => game && toCurrentValues(game), [game]);
 
 	const sources: GameSources = {
 		current,
 		bgg: details,
-		claude: result ?? claude,
+		claude: found,
 		claudePending: isPending,
 	};
 
@@ -37,7 +39,18 @@ export const useGameRefresh = (game?: CurrentValues, { baseGame, claude }: Optio
 			setIsPicking(true);
 			search(title.replace(/[^\p{L}\p{N}'’&]+/gu, " ").trim() || title);
 		},
-		askClaude: (title: string) => lookup({ title, language: i18n.language, baseGame }),
+		askClaude: (title: string, parts: LookupPart[]) =>
+			lookup(
+				{ title, language: i18n.language, baseGame, parts },
+				{
+					onSuccess: (result) => {
+						setFound((previous) => mergeLookup(previous, result, parts));
+						setSearchedCovers((searched) => searched || parts.includes("covers"));
+					},
+				},
+			),
+		noCovers: (!!details || searchedCovers) && !details?.images.length && !found?.images.length,
+		claudeStartedAt: startedAt,
 		select: (result: BggSearchResult) => loadBgg(result.bggId),
 		results: isPicking && !isSearching ? results : undefined,
 		isBggBusy: isSearching || isLoadingDetails,

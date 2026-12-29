@@ -9,7 +9,7 @@ import type {
 import type { BggExpansion } from "@/models/Games/BggExpansion";
 import type { BggSearchResult } from "@/models/Games/BggSearchResult";
 import type { ExpansionLookup } from "@/models/Games/ExpansionLookup";
-import type { GameDetails, GameLookup } from "@/models/Games/GameLookup";
+import type { GameDetails, GameLookup, LookupPart } from "@/models/Games/GameLookup";
 import type { ShameStatistics } from "@/models/Games/ShameStatistics";
 import type {
 	BggSearch,
@@ -69,9 +69,14 @@ export const addGameWithBggCall = (search: BggSearch): Promise<Game> => {
 	});
 };
 
-export const lookupGameCall = (title: string, language: string, baseGame?: string): Promise<GameLookup> => {
+export const lookupGameCall = (
+	title: string,
+	language: string,
+	baseGame?: string,
+	parts?: LookupPart[],
+): Promise<GameLookup> => {
 	return axiosInstance
-		.post<GameLookup>(`${domain}/lookup`, { title, language, baseGame }, { timeout: 180000 })
+		.post<GameLookup>(`${domain}/lookup`, { title, language, baseGame, parts }, { timeout: 180000 })
 		.then((response) => response.data);
 };
 

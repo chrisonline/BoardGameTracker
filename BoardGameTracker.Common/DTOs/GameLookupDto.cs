@@ -13,5 +13,7 @@ public class GameLookupDto
     public int? BggId { get; set; }
     public double? Rating { get; set; }
     public double? Weight { get; set; }
+    public List<string> Designers { get; set; } = [];
+    public List<string> Publishers { get; set; } = [];
     public List<string> Images { get; set; } = [];
 }

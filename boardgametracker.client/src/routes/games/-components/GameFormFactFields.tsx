@@ -36,6 +36,19 @@ export const GameFormFactFields = withForm({
 						<BgtInputField field={field} label={t("new.manual.max-players.label")} type="number" disabled={disabled} />
 					)}
 				</form.Field>
+				{(["designers", "publishers"] as const).map((name) => (
+					<form.Field key={name} name={name} validators={zodValidator(CreateGameSchema, name)}>
+						{(field: AnyFieldApi) => (
+							<BgtInputField
+								field={field}
+								label={t(`new.manual.${name}.label`)}
+								placeholder={t("new.manual.names-hint")}
+								type="text"
+								disabled={disabled}
+							/>
+						)}
+					</form.Field>
+				))}
 			</>
 		);
 	},

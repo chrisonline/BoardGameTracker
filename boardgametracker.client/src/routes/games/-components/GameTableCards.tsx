@@ -237,7 +237,13 @@ export const GameTableCards = (props: Props) => {
 														<span className="rounded border border-primary/30 px-1 text-[11px] leading-4 tracking-wider text-stat-title">
 															{t("games:table.expansion-tag")}
 														</span>
-														<span className="truncate">{expansion.title}</span>
+														<Link
+															to="/games/$gameId/expansions/$expansionId"
+															params={{ gameId: game.id, expansionId: expansion.id }}
+															className="truncate underline-offset-2 hover:underline"
+														>
+															{expansion.title}
+														</Link>
 													</span>
 													<Row label={t("games:columns.state")}>
 														<EditableSelectCell

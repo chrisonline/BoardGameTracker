@@ -23,8 +23,10 @@ import { useGameForm } from "../-hooks/useGameForm";
 import { useGameRefresh } from "../-hooks/useGameRefresh";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { toCoverFiles } from "../-utils/coverFiles";
+import { creditsOf } from "../-utils/credits";
 import { gameFormOpts } from "../-utils/gameFormOpts";
 import type { GameSources } from "../-utils/gameSources";
+import { joinNames } from "../-utils/names";
 import { CoverBackgroundSwitch } from "./CoverBackgroundSwitch";
 import { CoverPicker } from "./CoverPicker";
 import { GameFormBasicFields } from "./GameFormBasicFields";
@@ -53,7 +55,8 @@ export const GameForm = (props: Props) => {
 	const { settings } = useGameForm();
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
-	const refresh = useGameRefresh(game);
+	const current = useMemo(() => game && { ...game, ...creditsOf(game.people) }, [game]);
+	const refresh = useGameRefresh(current);
 	const sources = game ? refresh.sources : props.sources;
 	const bgg = sources?.bgg;
 	const claude = sources?.claude;
@@ -66,7 +69,7 @@ export const GameForm = (props: Props) => {
 	const [restoreCount, setRestoreCount] = useState(0);
 	const coverCount = bggCovers.length + claudeCovers.length;
 	const prefill = bgg ?? claude;
-	const details = game ?? prefill;
+	const details = current ?? prefill;
 
 	useEffect(() => {
 		if (!game && bggCovers.length === 0 && claudeCovers.length > 0) {
@@ -88,6 +91,8 @@ export const GameForm = (props: Props) => {
 			hasCoopMode: game?.hasCoopMode ?? false,
 			coopByDefault: game?.coopByDefault ?? false,
 			description: details?.description ?? "",
+			designers: joinNames(details?.designers ?? []),
+			publishers: joinNames(details?.publishers ?? []),
 			state: game?.state ?? GameState.Owned,
 			yearPublished: details?.yearPublished ?? undefined,
 			maxPlayers: details?.maxPlayers ?? undefined,
@@ -156,6 +161,7 @@ export const GameForm = (props: Props) => {
 											bggId={bggId}
 											bggEnabled={settings?.bggStatus?.isConfigured ?? false}
 											claudeEnabled={settings?.gameLookupEnabled ?? false}
+											hasCover={poster !== null && !!(poster || game.image)}
 											disabled={disabled}
 										/>
 									)}

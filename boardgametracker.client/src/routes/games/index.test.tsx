@@ -31,7 +31,7 @@ vi.mock("@tanstack/react-router", () => ({
 		return { ...config, useSearch: () => mocks.search };
 	},
 	useNavigate: () => mocks.navigate,
-	Link: ({ children }: { children: React.ReactNode }) => <a href="/">{children}</a>,
+	Link: ({ children, to }: { children: React.ReactNode; to?: string }) => <a href={to ?? "/"}>{children}</a>,
 }));
 
 vi.mock("@/hooks/usePermissions", () => ({
@@ -403,17 +403,13 @@ describe("Games storage", () => {
 		expect(lastSearch()).toEqual({ storage: "1:10", type: "any" });
 	});
 
-	it("opens a quick view for an expansion card", async () => {
+	it("links an expansion card to its own page", () => {
 		mocks.search = { storage: "1:10", type: "any" };
 		mocks.games = [{ ...game(1, null), storedAtLocationId: 1, expansions: [expansion(5, 10)] }];
 		renderTable();
 
-		const card = screen.getByRole("button", { name: /Expansion 5/ });
+		expect(screen.getByRole("link", { name: /Expansion 5/ })).toHaveAttribute("href", "/games/1/expansions/5");
 		expect(screen.queryByText("Game 1")).not.toBeInTheDocument();
-
-		await userEvent.click(card);
-
-		expect(await screen.findByRole("dialog", { name: /Expansion 5/ })).toBeInTheDocument();
 	});
 
 	it("moves the selected games to a storage location", async () => {

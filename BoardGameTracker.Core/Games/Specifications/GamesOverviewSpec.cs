@@ -9,6 +9,8 @@ public sealed class GamesOverviewSpec : Specification<Game>
     {
         Query
             .Include(x => x.Expansions)
+            .ThenInclude(x => x.People)
+            .Include(x => x.People)
             .Include(x => x.Categories)
             .Include(x => x.Loans)
             .OrderBy(x => x.Title)

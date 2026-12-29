@@ -13,6 +13,7 @@ using BoardGameTracker.Core.Common;
 using BoardGameTracker.Core.Datastore.Interfaces;
 using BoardGameTracker.Core.Games.Factories;
 using BoardGameTracker.Core.Games.Interfaces;
+using BoardGameTracker.Core.Games.Lookup;
 using BoardGameTracker.Core.Games.Specifications;
 using BoardGameTracker.Core.Images.Interfaces;
 using BoardGameTracker.Core.Manuals.Interfaces;
@@ -197,6 +198,11 @@ public class GameService : IGameService
                 await AddBggDetailsAsync(game, command.BggId.Value);
             }
 
+            if (command.NamesPeople())
+            {
+                await _gameFactory.SetPeopleAsync(game, command.Designers, command.Publishers);
+            }
+
             await _gameRepository.CreateAsync(game);
             await _unitOfWork.SaveChangesAsync();
         }
@@ -309,6 +315,12 @@ public class GameService : IGameService
                 await AddBggDetailsAsync(game, command.BggId.Value);
             }
 
+            if (command.NamesPeople())
+            {
+                await _gameRepository.SingleOrDefaultAsync(new GameByIdWithBggLinksSpec(game.Id));
+                await _gameFactory.SetPeopleAsync(game, command.Designers, command.Publishers);
+            }
+
             await _unitOfWork.SaveChangesAsync();
         }
         catch (Exception)
@@ -404,6 +416,11 @@ public class GameService : IGameService
                     manual.UpdateDetails(GameFactory.ReadDetails(item));
                 }
 
+                if (manual.People.Count == 0)
+                {
+                    await _gameFactory.SetPeopleAsync(manual, BggCredits.Designers(item), BggCredits.Publishers(item, []));
+                }
+
                 if (manual.Image == null)
                 {
                     manual.UpdateImage(await _imageService.DownloadImage(item.Image ?? string.Empty, item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
@@ -467,6 +484,11 @@ public class GameService : IGameService
         game.AddExpansion(expansion);
         try
         {
+            if (command.NamesPeople())
+            {
+                await _gameFactory.SetPeopleAsync(expansion, command.Designers, command.Publishers);
+            }
+
             await _unitOfWork.SaveChangesAsync();
         }
         catch (Exception)
@@ -560,6 +582,11 @@ public class GameService : IGameService
         {
             expansion.UpdateBggId(command.BggId);
             expansion.UpdateDetails(command.ToDetails());
+            if (command.NamesPeople())
+            {
+                await _gameFactory.SetPeopleAsync(expansion, command.Designers, command.Publishers);
+            }
+
             expansion.UpdateTitle(command.Title.Trim());
             expansion.UpdateImage(command.Image);
             await _unitOfWork.SaveChangesAsync();

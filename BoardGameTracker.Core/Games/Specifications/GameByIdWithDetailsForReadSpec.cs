@@ -11,6 +11,7 @@ public sealed class GameByIdWithDetailsForReadSpec : SingleResultSpecification<G
             .Where(x => x.Id == id)
             .Include(x => x.Categories)
             .Include(x => x.Expansions)
+            .ThenInclude(x => x.People)
             .Include(x => x.Mechanics)
             .Include(x => x.People)
             .Include(x => x.Loans)

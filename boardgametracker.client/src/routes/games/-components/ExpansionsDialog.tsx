@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Package from "@/assets/icons/package.svg?react";
@@ -25,8 +26,11 @@ import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { placeLabel, type StoragePlace } from "@/utils/storage";
 import { useGameLookup } from "../-hooks/useGameLookup";
 import { ExpansionEditModal } from "../-modals/ExpansionEditModal";
+import { type ExpansionSort, sortExpansions } from "../-utils/expansionSort";
+import { ClaudeProgress } from "./ClaudeProgress";
 import { ExpansionFacts } from "./ExpansionFacts";
 import { ExpansionReview } from "./ExpansionReview";
+import { ExpansionSortSelect } from "./ExpansionSortSelect";
 import { PriceInput } from "./PriceInput";
 
 interface Props {
@@ -70,8 +74,9 @@ export const ExpansionsDialog = (props: Props) => {
 	const { nodes, locations } = useStorageData();
 	const [title, setTitle] = useState("");
 	const [saving, setSaving] = useState(false);
+	const [sort, setSort] = useState<ExpansionSort>("year");
 	const [editing, setEditing] = useState<Expansion>();
-	const { lookup, isPending: searching, result: found, reset } = useGameLookup();
+	const { lookup, isPending: searching, startedAt, result: found, reset } = useGameLookup();
 	const busy = saving || searching;
 
 	const finishReview = () => {
@@ -117,99 +122,112 @@ export const ExpansionsDialog = (props: Props) => {
 					{expansions.length === 0 ? (
 						<div className="py-8 text-center text-sm text-white/50">{t("expansions.none")}</div>
 					) : (
-						<ul className="flex flex-col gap-2 lg:max-h-[55vh] lg:overflow-y-auto lg:pr-1">
-							{expansions.map((expansion) => (
-								<li
-									key={expansion.id}
-									className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-lg border border-primary/10 bg-primary/5 p-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_9rem_7.5rem_auto]"
-								>
-									<BgtAvatar image={expansion.image} title={expansion.title} size="large" />
-									<div className="min-w-0">
-										<BgtText color="white" className="truncate">
-											{expansion.title}
-										</BgtText>
-										<ExpansionFacts expansion={expansion} />
-										{expansion.bggId === null && (
-											<BgtText size="1" color="gray">
-												{t("expansions.manual.badge")}
-											</BgtText>
-										)}
-									</div>
-									{canWrite ? (
-										<div className="col-span-3 col-start-1 row-start-2 grid grid-cols-2 gap-2 sm:col-span-2 sm:col-start-3 sm:row-start-1 sm:grid-cols-[9rem_7.5rem]">
-											<BgtSimpleSelect
-												items={stateItems}
-												value={expansion.state}
-												aria-label={`${t("state.label")}: ${expansion.title}`}
-												onValueChange={(state) => onUpdateExpansion({ ...expansion, state: state as GameState })}
-											/>
-											<PriceInput
-												value={expansion.buyingPrice}
-												onCommit={(buyingPrice) => onUpdateExpansion({ ...expansion, buyingPrice })}
-												ariaLabel={`${t("price.label")}: ${expansion.title}`}
-												placeholder={t("price.placeholder")}
-												currency={currency}
-											/>
-											{expansion.state === GameState.Sold && (
-												<div className="col-span-2 col-start-1 sm:col-start-2 sm:col-span-1">
-													<PriceInput
-														value={expansion.soldPrice}
-														onCommit={(soldPrice) => onUpdateExpansion({ ...expansion, soldPrice })}
-														ariaLabel={`${t("update.sold-price.label")}: ${expansion.title}`}
-														placeholder={t("update.sold-price.label")}
-														currency={currency}
-														prefix={t("state.sold")}
-													/>
-												</div>
-											)}
-										</div>
-									) : (
-										<dl className="col-span-2 col-start-2 row-start-2 flex flex-wrap gap-x-4 gap-y-1 text-sm sm:col-span-2 sm:col-start-3 sm:row-start-1 sm:justify-end">
-											<div className="flex gap-1">
-												<dt className="sr-only">{t("state.label")}</dt>
-												<dd className="text-white/80">{t(getItemStateTranslationKey(expansion.state, false))}</dd>
-											</div>
-											<div className="flex gap-1">
-												<dt className="sr-only">{t("price.label")}</dt>
-												<dd className="font-bold tabular-nums text-card-value">
-													{expansion.buyingPrice == null ? "-" : formatPrice(expansion.buyingPrice)}
-												</dd>
-											</div>
-											{expansion.state === GameState.Sold && expansion.soldPrice != null && (
-												<div className="flex gap-1">
-													<dt className="text-white/60">{t("update.sold-price.label")}</dt>
-													<dd className="font-bold tabular-nums text-card-value">{formatPrice(expansion.soldPrice)}</dd>
-												</div>
-											)}
-										</dl>
-									)}
-									<div
-										className={
-											canWrite
-												? "col-span-3 col-start-1 min-w-0 sm:col-span-4 sm:col-start-2"
-												: "col-span-2 col-start-2 min-w-0 sm:col-span-4"
-										}
+						<div className="flex min-w-0 flex-col gap-3">
+							{expansions.length > 1 && (
+								<div className="w-full sm:w-56">
+									<ExpansionSortSelect value={sort} onChange={setSort} />
+								</div>
+							)}
+							<ul className="flex flex-col gap-2 lg:max-h-[55vh] lg:overflow-y-auto lg:pr-1">
+								{sortExpansions(expansions, sort).map((expansion) => (
+									<li
+										key={expansion.id}
+										className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 rounded-lg border border-primary/10 bg-primary/5 p-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_9rem_7.5rem_auto]"
 									>
-										<ExpansionStorageField expansion={expansion} baseTitle={gameTitle} canWrite={canWrite} />
-									</div>
-									{canWrite && (
-										<div className="col-start-3 row-start-1 flex gap-1 sm:col-start-5">
-											<BgtIconButton
-												icon={<Pencil />}
-												onClick={() => setEditing(expansion)}
-												aria-label={`${t("expansions.edit.title")}: ${expansion.title}`}
-											/>
-											<BgtIconButton
-												icon={<Trash />}
-												intent="danger"
-												onClick={() => onDeleteExpansion(expansion.id)}
-												aria-label={`${t("common:delete.button")}: ${expansion.title}`}
-											/>
+										<BgtAvatar image={expansion.image} title={expansion.title} size="large" />
+										<div className="min-w-0">
+											<Link
+												to="/games/$gameId/expansions/$expansionId"
+												params={{ gameId, expansionId: expansion.id }}
+												className="block truncate underline-offset-4 hover:text-primary-text hover:underline"
+											>
+												{expansion.title}
+											</Link>
+											<ExpansionFacts expansion={expansion} />
+											{expansion.bggId === null && (
+												<BgtText size="1" color="gray">
+													{t("expansions.manual.badge")}
+												</BgtText>
+											)}
 										</div>
-									)}
-								</li>
-							))}
-						</ul>
+										{canWrite ? (
+											<div className="col-span-3 col-start-1 row-start-2 grid grid-cols-2 gap-2 sm:col-span-2 sm:col-start-3 sm:row-start-1 sm:grid-cols-[9rem_7.5rem]">
+												<BgtSimpleSelect
+													items={stateItems}
+													value={expansion.state}
+													aria-label={`${t("state.label")}: ${expansion.title}`}
+													onValueChange={(state) => onUpdateExpansion({ ...expansion, state: state as GameState })}
+												/>
+												<PriceInput
+													value={expansion.buyingPrice}
+													onCommit={(buyingPrice) => onUpdateExpansion({ ...expansion, buyingPrice })}
+													ariaLabel={`${t("price.label")}: ${expansion.title}`}
+													placeholder={t("price.placeholder")}
+													currency={currency}
+												/>
+												{expansion.state === GameState.Sold && (
+													<div className="col-span-2 col-start-1 sm:col-start-2 sm:col-span-1">
+														<PriceInput
+															value={expansion.soldPrice}
+															onCommit={(soldPrice) => onUpdateExpansion({ ...expansion, soldPrice })}
+															ariaLabel={`${t("update.sold-price.label")}: ${expansion.title}`}
+															placeholder={t("update.sold-price.label")}
+															currency={currency}
+															prefix={t("state.sold")}
+														/>
+													</div>
+												)}
+											</div>
+										) : (
+											<dl className="col-span-2 col-start-2 row-start-2 flex flex-wrap gap-x-4 gap-y-1 text-sm sm:col-span-2 sm:col-start-3 sm:row-start-1 sm:justify-end">
+												<div className="flex gap-1">
+													<dt className="sr-only">{t("state.label")}</dt>
+													<dd className="text-white/80">{t(getItemStateTranslationKey(expansion.state, false))}</dd>
+												</div>
+												<div className="flex gap-1">
+													<dt className="sr-only">{t("price.label")}</dt>
+													<dd className="font-bold tabular-nums text-card-value">
+														{expansion.buyingPrice == null ? "-" : formatPrice(expansion.buyingPrice)}
+													</dd>
+												</div>
+												{expansion.state === GameState.Sold && expansion.soldPrice != null && (
+													<div className="flex gap-1">
+														<dt className="text-white/60">{t("update.sold-price.label")}</dt>
+														<dd className="font-bold tabular-nums text-card-value">
+															{formatPrice(expansion.soldPrice)}
+														</dd>
+													</div>
+												)}
+											</dl>
+										)}
+										<div
+											className={
+												canWrite
+													? "col-span-3 col-start-1 min-w-0 sm:col-span-4 sm:col-start-2"
+													: "col-span-2 col-start-2 min-w-0 sm:col-span-4"
+											}
+										>
+											<ExpansionStorageField expansion={expansion} baseTitle={gameTitle} canWrite={canWrite} />
+										</div>
+										{canWrite && (
+											<div className="col-start-3 row-start-1 flex gap-1 sm:col-start-5">
+												<BgtIconButton
+													icon={<Pencil />}
+													onClick={() => setEditing(expansion)}
+													aria-label={`${t("expansions.edit.title")}: ${expansion.title}`}
+												/>
+												<BgtIconButton
+													icon={<Trash />}
+													intent="danger"
+													onClick={() => onDeleteExpansion(expansion.id)}
+													aria-label={`${t("common:delete.button")}: ${expansion.title}`}
+												/>
+											</div>
+										)}
+									</li>
+								))}
+							</ul>
+						</div>
 					)}
 					<aside className="flex flex-col gap-4">
 						<dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 rounded-lg border border-primary/20 bg-primary/10 p-3 text-sm">
@@ -252,11 +270,7 @@ export const ExpansionsDialog = (props: Props) => {
 										{t("expansions.lookup.search")}
 									</BgtButton>
 								)}
-								{searching && (
-									<p role="status" className="text-sm text-cancel">
-										{t("new.lookup.searching")}
-									</p>
-								)}
+								{searching && <ClaudeProgress startedAt={startedAt} />}
 							</form>
 						)}
 					</aside>

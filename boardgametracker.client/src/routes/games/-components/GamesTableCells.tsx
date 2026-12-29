@@ -118,7 +118,19 @@ export const TitleCell = ({ row: { original: row } }: CellContext<GameRow, unkno
 	const { priceMap, dimmed, toggleGame } = useGamesTable();
 	const { game } = row;
 	if (row.kind === "expansion") {
-		return subRowTitle(row, t("games:table.expansion-tag"), row.expansion.image, row.expansion.title);
+		return subRowTitle(
+			row,
+			t("games:table.expansion-tag"),
+			row.expansion.image,
+			row.expansion.title,
+			<Link
+				to="/games/$gameId/expansions/$expansionId"
+				params={{ gameId: game.id, expansionId: row.expansion.id }}
+				className="font-medium underline-offset-2 hover:text-primary-text hover:underline"
+			>
+				{row.expansion.title}
+			</Link>,
+		);
 	}
 	if (row.kind === "base") {
 		return subRowTitle(row, t("games:table.base-tag"), game.image, game.title);

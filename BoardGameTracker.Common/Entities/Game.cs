@@ -2,6 +2,7 @@
 using BoardGameTracker.Common.Entities.Helpers;
 using BoardGameTracker.Common.Enums;
 using BoardGameTracker.Common.Exceptions;
+using BoardGameTracker.Common.Extensions;
 
 namespace BoardGameTracker.Common.Entities;
 
@@ -64,6 +65,11 @@ public class Game : BaseGame
         {
             People.Add(person);
         }
+    }
+
+    public void SetPeople(PersonType type, IReadOnlyCollection<Person> people)
+    {
+        People.ReplaceOfType(type, people);
     }
 
     public void SetBggLinks(IReadOnlyCollection<GameCategory> categories, IReadOnlyCollection<GameMechanic> mechanics, IReadOnlyCollection<Person> people)

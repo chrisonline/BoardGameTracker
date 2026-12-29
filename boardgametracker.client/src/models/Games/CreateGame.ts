@@ -1,5 +1,5 @@
 import { z } from "zod";
-
+import { splitNames } from "@/routes/games/-utils/names";
 import { LANGUAGE_NONE } from "@/utils/languageUtils";
 import { localDateSchema } from "@/utils/localDate";
 import { GameState } from "./GameState";
@@ -12,6 +12,11 @@ const positiveInteger = (message: string) =>
 		.nullable()
 		.optional()
 		.transform((value) => value ?? null);
+
+const names = z
+	.string()
+	.optional()
+	.transform((value) => (value === undefined ? null : splitNames(value)));
 
 export const CreateGameSchema = z.object({
 	title: z
@@ -37,6 +42,8 @@ export const CreateGameSchema = z.object({
 		.optional()
 		.transform((value) => value || null),
 	description: z.string().optional(),
+	designers: names,
+	publishers: names,
 	minPlayers: positiveInteger("game:validation.positive-number"),
 	maxPlayers: positiveInteger("game:validation.positive-number"),
 	minPlayTime: positiveInteger("game:validation.positive-number"),

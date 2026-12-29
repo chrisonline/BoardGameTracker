@@ -18,6 +18,8 @@ public class ExpansionDto
     public int? MinAge { get; set; }
     public double? Rating { get; set; }
     public double? Weight { get; set; }
+    public List<string> Designers { get; set; } = [];
+    public List<string> Publishers { get; set; } = [];
     public GameState State { get; set; }
     public decimal? BuyingPrice { get; set; }
     public decimal? SoldPrice { get; set; }

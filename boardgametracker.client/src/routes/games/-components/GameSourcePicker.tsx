@@ -7,6 +7,7 @@ import { gameFormOpts } from "../-utils/gameFormOpts";
 import {
 	type ChoicePart,
 	choiceParts,
+	creditFields,
 	defaultSource,
 	detailFields,
 	type GameSource,
@@ -15,6 +16,8 @@ import {
 	hasPart,
 	statFields,
 } from "../-utils/gameSources";
+import { joinNames } from "../-utils/names";
+import { ClaudeProgress } from "./ClaudeProgress";
 
 export const GameSourcePicker = withForm({
 	...gameFormOpts,
@@ -42,6 +45,10 @@ export const GameSourcePicker = withForm({
 				} else {
 					for (const field of detailFields) {
 						form.setFieldValue(field, values[field] ?? current?.[field] ?? undefined);
+					}
+					for (const field of creditFields) {
+						const names = values[field].length > 0 ? values[field] : (current?.[field] ?? []);
+						form.setFieldValue(field, joinNames(names));
 					}
 					if (current && source !== "claude") {
 						for (const field of statFields) {
@@ -74,11 +81,7 @@ export const GameSourcePicker = withForm({
 		if (!bgg && !(current && claude)) return null;
 
 		if (!current && !claude) {
-			return claudePending ? (
-				<p role="status" className="text-cancel">
-					{t("new.sources.pending")}
-				</p>
-			) : null;
+			return claudePending ? <ClaudeProgress label={t("new.sources.pending")} /> : null;
 		}
 
 		return (

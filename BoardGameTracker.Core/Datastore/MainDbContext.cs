@@ -316,6 +316,10 @@ public class MainDbContext : IdentityDbContext<ApplicationUser>, IDataProtection
             .HasMany(x => x.People)
             .WithMany(x => x.Games);
 
+        builder.Entity<Expansion>()
+            .HasMany(x => x.People)
+            .WithMany();
+
         builder.Entity<GameCategory>()
             .HasIndex(x => x.Name)
             .IsUnique();

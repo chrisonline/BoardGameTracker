@@ -20,12 +20,12 @@ export const useClaudeExpansions = ({ gameId, gameTitle }: Props) => {
 	const { i18n } = useTranslation();
 	const invalidator = useQueryInvalidator();
 	const { successToast, errorToast } = useToasts();
-	const [started, setStarted] = useState(false);
+	const [startedAt, setStartedAt] = useState(0);
 
 	const query = useQuery({
 		queryKey: ["expansion-lookup", gameTitle, i18n.language],
 		queryFn: () => lookupExpansionsCall(gameTitle, i18n.language),
-		enabled: started,
+		enabled: startedAt > 0,
 		staleTime: Number.POSITIVE_INFINITY,
 		retry: false,
 	});
@@ -49,7 +49,11 @@ export const useClaudeExpansions = ({ gameId, gameTitle }: Props) => {
 		expansions: query.data,
 		isLoading: query.isFetching,
 		error: query.error ? apiErrorMessage(query.error, "error:game-lookup.failed") : null,
-		search: () => (started ? query.refetch() : setStarted(true)),
+		search: () => {
+			setStartedAt(Date.now());
+			if (startedAt > 0) query.refetch();
+		},
+		startedAt,
 		addExpansions: addMutation.mutateAsync,
 		isAdding: addMutation.isPending,
 	};

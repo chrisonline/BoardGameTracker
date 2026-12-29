@@ -1,9 +1,13 @@
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { BoxOrientation, type Expansion, GameState, StorageLayout } from "@/models";
 import { noDetails } from "@/routes/games/-utils/gameSources";
 import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/test-utils";
 import { ExpansionsDialog } from "./ExpansionsDialog";
 
+vi.mock("@tanstack/react-router", () => ({
+	Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+}));
 vi.mock("@/hooks/useStorage", () => ({
 	useStorageData: () => ({
 		nodes: [
@@ -251,7 +255,7 @@ describe("ExpansionsDialog", () => {
 			const { user, onAddManualExpansion } = await search();
 
 			expect(await screen.findByDisplayValue(found.title)).toBeInTheDocument();
-			expect(mocks.lookup).toHaveBeenCalledWith("Pearlbrook", expect.any(String), "Everdell");
+			expect(mocks.lookup).toHaveBeenCalledWith("Pearlbrook", expect.any(String), "Everdell", undefined);
 			expect(screen.getAllByRole("button", { name: "new.lookup.cover" })).toHaveLength(2);
 			const add = screen.getByRole("button", { name: "expansions.manual.add" });
 			await waitFor(() => expect(add).toBeEnabled());

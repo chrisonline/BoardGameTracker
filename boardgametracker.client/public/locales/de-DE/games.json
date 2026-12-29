@@ -63,6 +63,8 @@
   },
   "filters": {
     "category": "Kategorie",
+    "designer": "Autor",
+    "publisher": "Verlag",
     "player-count": "Spieler",
     "play-time": "Spielzeit",
     "weight": "Komplexität",
@@ -197,8 +199,7 @@
   },
   "expansion-card": "Erweiterung · {{title}}",
   "quick-view": {
-    "expansion-of": "Erweiterung von",
-    "open": "{{title}} öffnen"
+    "expansion-of": "Erweiterung von"
   },
   "count-expansions_one": "{{count}} Erweiterung",
   "count-expansions_other": "{{count}} Erweiterungen"

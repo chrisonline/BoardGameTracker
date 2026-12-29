@@ -9,6 +9,7 @@ public sealed class GameWithExpansionsSpec : SingleResultSpecification<Game>
     {
         Query
             .Where(x => x.Id == id)
-            .Include(x => x.Expansions);
+            .Include(x => x.Expansions)
+            .ThenInclude(x => x.People);
     }
 }

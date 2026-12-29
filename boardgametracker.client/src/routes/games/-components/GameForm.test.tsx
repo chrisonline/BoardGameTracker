@@ -425,6 +425,8 @@ describe("GameForm refresh", () => {
 		bggId: 13,
 		rating: 7.1,
 		weight: 2.3,
+		designers: ["Klaus Teuber"],
+		publishers: ["KOSMOS"],
 		images: ["AQID"],
 	};
 	const fromClaude = { ...fromBgg, title: "Die Siedler", description: "Von Claude", bggId: null, images: ["BAUG"] };
@@ -468,6 +470,10 @@ describe("GameForm refresh", () => {
 		await user.click(button("remove"));
 		await user.click(button("update.refresh.bgg"));
 		await user.click(button("update.refresh.claude"));
+		expect(screen.getByRole("checkbox", { name: "update.refresh.parts.covers" })).toBeChecked();
+		const text = screen.getByRole("checkbox", { name: "update.refresh.parts.description" });
+		if (text.getAttribute("aria-checked") !== "true") await user.click(text);
+		await user.click(button("update.refresh.parts.start"));
 		await screen.findByText("new.sources.covers-bgg");
 		await screen.findByText("new.sources.covers-claude");
 
@@ -480,6 +486,8 @@ describe("GameForm refresh", () => {
 		expect(await save(user, onClick)).toMatchObject({
 			title: "Catan",
 			description: "Von Claude",
+			designers: ["Klaus Teuber"],
+			publishers: ["KOSMOS"],
 			yearPublished: 1996,
 			minAge: 10,
 			rating: 7.1,

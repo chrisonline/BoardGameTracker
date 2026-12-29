@@ -87,7 +87,8 @@ public partial class BggLookupService : IBggLookupService
         }
 
         var ratings = item.Statistics?.Ratings;
-        var images = await _imageFinder.LoadAsync(CoverUrls(item, language), cancellationToken);
+        var editions = EditionsIn(item, language);
+        var images = await _imageFinder.LoadAsync(CoverUrls(item, editions), cancellationToken);
         var (minPlayers, maxPlayers) = GameLookupValues.Range(item.MinPlayers, item.MaxPlayers);
         var (minPlayTime, maxPlayTime) = GameLookupValues.Range(item.MinPlayingTime, item.MaxPlayingTime);
         return new GameLookupDto
@@ -103,6 +104,8 @@ public partial class BggLookupService : IBggLookupService
             MinAge = GameLookupValues.Between(item.MinAge, 1, 120),
             Rating = ratings?.Average is > 0 and <= 10 ? ratings.Average : null,
             Weight = ratings?.AverageWeight is > 0 and <= 5 ? ratings.AverageWeight : null,
+            Designers = BggCredits.Designers(item),
+            Publishers = BggCredits.Publishers(item, editions),
             Images = images.Select(Convert.ToBase64String).ToList()
         };
     }
@@ -139,18 +142,23 @@ public partial class BggLookupService : IBggLookupService
         }).ToList();
     }
 
-    private static List<string> CoverUrls(ThingResponse.Item item, string? language)
+    private static List<ThingResponse.BoardGameVersion> EditionsIn(ThingResponse.Item item, string? language)
     {
         var code = (language ?? string.Empty).Split('-', '_')[0];
-        var editions = (item.Versions ?? []).OfType<ThingResponse.BoardGameVersion>().ToList();
-        var translated = LanguageNames.TryGetValue(code, out var name)
-            ? editions
+        return LanguageNames.TryGetValue(code, out var name)
+            ? (item.Versions ?? [])
+                .OfType<ThingResponse.BoardGameVersion>()
                 .Where(edition => (edition.Links ?? []).Any(link => link.Type == LanguageLink && link.Value == name))
                 .OrderBy(edition => edition.Links.Count(link => link.Type == LanguageLink))
                 .ThenByDescending(edition => edition.YearPublished)
-                .Select(edition => edition.Image)
+                .ToList()
             : [];
-        return translated
+    }
+
+    private static List<string> CoverUrls(ThingResponse.Item item, IEnumerable<ThingResponse.BoardGameVersion> editions)
+    {
+        return editions
+            .Select(edition => edition.Image)
             .Take(ProductImageFinder.MaxImages - 1)
             .Append(item.Image)
             .Where(url => !string.IsNullOrWhiteSpace(url))

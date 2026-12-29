@@ -53,7 +53,15 @@
       "bgg-other": "Ander BGG-spel kiezen",
       "claude": "Zoeken met Claude",
       "no-covers": "Geen covers gevonden.",
-      "restore-cover": "Vorige afbeelding behouden"
+      "restore-cover": "Vorige afbeelding behouden",
+      "parts": {
+        "title": "Wat moet Claude zoeken?",
+        "details": "Spelgegevens",
+        "description": "Beschrijving",
+        "covers": "Covers",
+        "hint": "Zonder covers duurt het zoeken meestal maar zo'n 10 seconden, met covers tot een minuut.",
+        "start": "Zoeken starten"
+      }
     }
   },
   "expansions": {
@@ -92,8 +100,10 @@
       "will-link": "al toegevoegd, wordt aan BGG gekoppeld",
       "source": "Waar komt de lijst vandaan?",
       "source-bgg": "Deze lijst komt van BoardGameGeek.",
-      "source-claude": "Claude zoekt op internet, bijvoorbeeld bij winkels en uitgevers. Dat helpt als er bij BoardGameGeek een uitbreiding ontbreekt en duurt ongeveer een minuut.",
-      "claude-search": "Zoeken met Claude"
+      "source-claude": "Claude zoekt op internet, bijvoorbeeld bij winkels en uitgevers. Dat helpt als er bij BoardGameGeek een uitbreiding ontbreekt.",
+      "claude-search": "Zoeken met Claude",
+      "claude-idle": "Het zoeken is nog niet gestart. Het begint als je op de knop klikt en duurt ongeveer een minuut.",
+      "claude-searching": "Claude zoekt nu naar uitbreidingen. Dat duurt meestal ongeveer een minuut."
     },
     "edit": {
       "title": "Uitbreiding bewerken",
@@ -109,7 +119,17 @@
       "players": "{{range}} spelers",
       "time": "{{range}} min",
       "age": "vanaf {{age}} jaar"
-    }
+    },
+    "sort": {
+      "label": "Sortering",
+      "year": "Oudste eerst",
+      "year-desc": "Nieuwste eerst",
+      "title": "Op titel"
+    },
+    "to-base-game": "Naar het basisspel",
+    "not-found": "Uitbreiding niet gevonden",
+    "not-found-description": "Deze uitbreiding bestaat niet meer.",
+    "delete-description": "De uitbreiding wordt uit je collectie verwijderd. Het basisspel blijft."
   },
   "manuals": {
     "title": "Handleidingen",
@@ -167,7 +187,14 @@
       },
       "description": {
         "label": "Spelbeschrijving"
-      }
+      },
+      "designers": {
+        "label": "Auteurs"
+      },
+      "publishers": {
+        "label": "Uitgevers"
+      },
+      "names-hint": "Scheid meerdere met komma's"
     },
     "bgg-missing": {
       "description": "Voeg een BGG-API-sleutel of een Claude-token toe via Instellingen → Integraties om spellen te zoeken.",
@@ -176,11 +203,13 @@
     "lookup": {
       "description": "Vul de titel in. De uitgever of editie helpt om de juiste versie te vinden.",
       "placeholder": "bijv. Cascadia, Kosmos",
-      "searching": "Claude zoekt op internet. Dit duurt meestal hoogstens een minuut.",
+      "searching": "Claude zoekt nu op internet. Dat duurt meestal hooguit een minuut.",
       "check-title": "Gegevens controleren",
       "check": "Claude heeft deze gegevens op internet gevonden. Controleer ze voordat je het spel toevoegt.",
       "covers": "Kies een afbeelding",
-      "cover": "Afbeelding {{number}}"
+      "cover": "Afbeelding {{number}}",
+      "elapsed": "al {{seconds}} s",
+      "slow": "Dit duurt langer dan normaal. Claude zoekt nog en stopt uiterlijk na ongeveer drie minuten."
     },
     "background": {
       "label": "Witte achtergrond verwijderen",
@@ -312,7 +341,13 @@
     "year": "Jaar van uitgave",
     "min-age": "Minimumleeftijd",
     "about": "Over het spel",
-    "your-copy": "Jouw exemplaar"
+    "your-copy": "Jouw exemplaar",
+    "designers_one": "Auteur",
+    "designers_other": "Auteurs",
+    "publishers_one": "Uitgever",
+    "publishers_other": "Uitgevers",
+    "more-names_one": "en nog {{count}}",
+    "more-names_other": "en nog {{count}}"
   },
   "about": {
     "show-more": "Meer tonen",

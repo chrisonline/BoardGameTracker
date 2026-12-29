@@ -3,13 +3,16 @@ import { useTranslation } from "react-i18next";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import { BgtSimpleCheckbox, BgtSimpleInputField } from "@/components/BgtForm";
 import { BgtText } from "@/components/BgtText/BgtText";
+import { type ExpansionSort, sortExpansions } from "../-utils/expansionSort";
 import { titleWords } from "../-utils/expansionTitles";
+import { ExpansionSortSelect } from "./ExpansionSortSelect";
 
 const MIN_ITEMS_FOR_SEARCH = 6;
 
 export interface ChecklistItem {
 	key: string;
 	title: string;
+	yearPublished: number | null;
 	details?: (string | number | null | undefined | false)[];
 	searchNames?: string[];
 	image: string | null;
@@ -27,7 +30,8 @@ export const ExpansionChecklist = ({ items, onToggle, disabled }: Props) => {
 	const { t } = useTranslation("game");
 	const [filter, setFilter] = useState("");
 	const wanted = titleWords(filter).split(" ");
-	const visible = items.filter((item) => {
+	const [sort, setSort] = useState<ExpansionSort>("year");
+	const visible = sortExpansions(items, sort).filter((item) => {
 		const names = [item.title, ...(item.searchNames ?? [])].map(titleWords);
 		return names.some((name) => wanted.every((word) => name.includes(word)));
 	});
@@ -52,10 +56,11 @@ export const ExpansionChecklist = ({ items, onToggle, disabled }: Props) => {
 					</BgtText>
 				</div>
 			)}
+			{items.length > 1 && <ExpansionSortSelect value={sort} onChange={setSort} />}
 			{visible.length === 0 && <p className="text-cancel">{t("expansions.all.no-match")}</p>}
 			<ul className="flex flex-col gap-2 max-h-[50vh] overflow-y-auto">
 				{visible.map((item) => {
-					const details = (item.details ?? []).filter(Boolean).join(" · ");
+					const details = [item.yearPublished, ...(item.details ?? [])].filter(Boolean).join(" · ");
 					const detailsId = `expansion-${item.key}-details`;
 					return (
 						<li key={item.key} className="flex items-center gap-3">

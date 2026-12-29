@@ -6084,6 +6084,8 @@ export interface components {
             rating?: number | null;
             /** Format: double */
             weight?: number | null;
+            designers?: string[] | null;
+            publishers?: string[] | null;
             title: string;
             image?: string | null;
         };
@@ -6105,6 +6107,8 @@ export interface components {
             rating?: number | null;
             /** Format: double */
             weight?: number | null;
+            designers?: string[] | null;
+            publishers?: string[] | null;
             title: string;
             image?: string | null;
             shopUrl?: string | null;
@@ -6383,6 +6387,8 @@ export interface components {
             rating: number | null;
             /** Format: double */
             weight: number | null;
+            designers: string[];
+            publishers: string[];
             state: components["schemas"]["GameState"];
             /** Format: double */
             buyingPrice: number | null;
@@ -6519,8 +6525,12 @@ export interface components {
             rating: number | null;
             /** Format: double */
             weight: number | null;
+            designers: string[];
+            publishers: string[];
             images: string[];
         };
+        /** @enum {string} */
+        GameLookupPart: "details" | "description" | "covers";
         GameNightDetailDto: {
             gameNight: components["schemas"]["GameNightDto"];
             sessions: components["schemas"]["SessionDto"][];
@@ -6885,6 +6895,7 @@ export interface components {
             title: string;
             baseGame?: string | null;
             language?: string | null;
+            parts?: components["schemas"]["GameLookupPart"][] | null;
         };
         ManualDto: {
             /** Format: int32 */
@@ -7492,6 +7503,8 @@ export interface components {
             rating?: number | null;
             /** Format: double */
             weight?: number | null;
+            designers?: string[] | null;
+            publishers?: string[] | null;
             title: string;
             image?: string | null;
             /** Format: int32 */
@@ -7515,6 +7528,8 @@ export interface components {
             rating?: number | null;
             /** Format: double */
             weight?: number | null;
+            designers?: string[] | null;
+            publishers?: string[] | null;
             title: string;
             image?: string | null;
             shopUrl?: string | null;

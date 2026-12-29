@@ -63,6 +63,8 @@
   },
   "filters": {
     "category": "Categorie",
+    "designer": "Auteur",
+    "publisher": "Uitgever",
     "player-count": "Spelers",
     "play-time": "Speelduur",
     "weight": "Complexiteit",
@@ -197,8 +199,7 @@
   },
   "expansion-card": "Expansion · {{title}}",
   "quick-view": {
-    "expansion-of": "Expansion of",
-    "open": "Open {{title}}"
+    "expansion-of": "Expansion of"
   },
   "count-expansions_one": "{{count}} expansion",
   "count-expansions_other": "{{count}} expansions"
