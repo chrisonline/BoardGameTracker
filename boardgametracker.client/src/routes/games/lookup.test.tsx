@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 	lookup: vi.fn(),
 	saveGame: vi.fn(),
 	upload: vi.fn(),
+	cutOut: vi.fn(),
 	enabled: true,
 }));
 
@@ -38,7 +39,7 @@ vi.mock("@/services/queries/settings", () => ({
 }));
 
 vi.mock("@/services/gameService", () => ({ lookupGameCall: mocks.lookup, saveGameCall: mocks.saveGame }));
-vi.mock("@/services/imageService", () => ({ uploadImageCall: mocks.upload }));
+vi.mock("@/services/imageService", () => ({ uploadImageCall: mocks.upload, cutOutImageCall: mocks.cutOut }));
 
 vi.mock("@/utils/i18n", () => ({ default: { t: (key: string) => key } }));
 
@@ -78,13 +79,14 @@ describe("Game lookup page", () => {
 		mocks.lookup.mockResolvedValue(details);
 		mocks.saveGame.mockResolvedValue({ id: 7 });
 		mocks.upload.mockResolvedValue("/images/cover/a.webp");
+		mocks.cutOut.mockResolvedValue({ image: null });
 	});
 
 	it("fills the form with the details and saves the chosen cover", async () => {
 		const user = await search(" Cascadia ");
 
 		expect(await screen.findByDisplayValue(details.title)).toBeInTheDocument();
-		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia", expect.any(String));
+		expect(mocks.lookup).toHaveBeenCalledWith("Cascadia", expect.any(String), undefined);
 		for (const value of [2021, 4, 30, 60, 10]) {
 			expect(screen.getAllByDisplayValue(String(value)).length).toBeGreaterThan(0);
 		}
@@ -95,6 +97,7 @@ describe("Game lookup page", () => {
 		expect(covers[0]).toHaveAttribute("aria-pressed", "true");
 		await user.click(covers[1]);
 		expect(covers[1]).toHaveAttribute("aria-pressed", "true");
+		expect(await screen.findByText("new.background.unchanged")).toBeInTheDocument();
 		await user.click(screen.getByRole("button", { name: /new.save/ }));
 
 		await waitFor(() => expect(mocks.saveGame).toHaveBeenCalledTimes(1));

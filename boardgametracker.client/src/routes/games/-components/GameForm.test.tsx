@@ -10,7 +10,12 @@ const mocks = vi.hoisted(() => ({
 	navigate: vi.fn(),
 	watchConfigured: false,
 	assignStorage: vi.fn(),
+	upload: vi.fn(),
+	cutOut: vi.fn(),
+	load: vi.fn(),
 }));
+
+vi.mock("@/services/imageService", () => ({ cutOutImageCall: mocks.cutOut, loadImageCall: mocks.load }));
 
 vi.mock("@/hooks/useStorage", () => ({
 	useStorageActions: () => ({ assignStorage: mocks.assignStorage, isPending: false }),
@@ -54,7 +59,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("../-hooks/useGameForm", () => ({
-	useGameForm: () => ({ settings: { currency: "€" }, uploadImage: vi.fn(), isLoading: false }),
+	useGameForm: () => ({ settings: { currency: "€" }, uploadImage: mocks.upload, isLoading: false }),
 }));
 
 const createGame = (overrides: Partial<Game> = {}): Game => ({
@@ -238,6 +243,96 @@ describe("GameForm", () => {
 		);
 
 		expect(screen.getByRole("combobox", { name: "state.label" })).toHaveTextContent(/state.owned/);
+	});
+});
+
+describe("GameForm cover background", () => {
+	const cover = new File(["photo"], "box.jpg", { type: "image/jpeg" });
+	const toggle = () => screen.getByRole("switch", { name: "new.background.label" });
+	const save = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: "Save" }));
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		mocks.upload.mockResolvedValue("/images/cover/new.webp");
+		mocks.cutOut.mockResolvedValue({ image: "AQID" });
+		mocks.load.mockResolvedValue(cover);
+	});
+
+	const addPicture = async (user: ReturnType<typeof userEvent.setup>) => {
+		await user.upload(document.querySelector("input[type=file]") as HTMLInputElement, cover);
+	};
+
+	it("cuts out a new picture on its own and saves that version", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm(createGame({ image: undefined }));
+		expect(screen.queryByRole("switch", { name: "new.background.label" })).not.toBeInTheDocument();
+
+		await addPicture(user);
+		expect(toggle()).toBeChecked();
+		await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+		await save(user);
+
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		expect(mocks.cutOut).toHaveBeenCalledWith(cover);
+		expect(mocks.upload.mock.calls[0][0].file.name).toBe("cover.png");
+	});
+
+	it("saves the original picture when the switch is off", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm(createGame({ image: undefined }));
+
+		await addPicture(user);
+		await user.click(toggle());
+		await save(user);
+
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		expect(mocks.upload.mock.calls[0][0].file).toBe(cover);
+	});
+
+	it("keeps the original picture and says so when the cut-out fails", async () => {
+		mocks.cutOut.mockRejectedValue(new Error("down"));
+		const user = userEvent.setup();
+		const { onClick } = renderForm(createGame({ image: undefined }));
+
+		await addPicture(user);
+		expect(await screen.findByText("new.background.failed")).toBeInTheDocument();
+		await save(user);
+
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		expect(mocks.upload.mock.calls[0][0].file).toBe(cover);
+	});
+
+	it("leaves the picture of an existing game alone until asked", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm();
+		expect(toggle()).not.toBeChecked();
+		await save(user);
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		expect(mocks.cutOut).not.toHaveBeenCalled();
+		expect(onClick.mock.calls[0][0].image).toBe("catan.jpg");
+
+		await user.click(toggle());
+		await waitFor(() => expect(mocks.cutOut).toHaveBeenCalledWith(cover));
+		await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+		await save(user);
+
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(2));
+		expect(mocks.load).toHaveBeenCalledWith("catan.jpg");
+		expect(onClick.mock.calls[1][0].image).toBe("/images/cover/new.webp");
+	});
+
+	it("removes the picture for good after it was cut out", async () => {
+		const user = userEvent.setup();
+		const { onClick } = renderForm();
+		await user.click(toggle());
+		await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+
+		await user.click(screen.getByRole("button", { name: "remove" }));
+		expect(screen.queryByRole("switch", { name: "new.background.label" })).not.toBeInTheDocument();
+		await save(user);
+
+		await waitFor(() => expect(onClick).toHaveBeenCalledTimes(1));
+		expect(onClick.mock.calls[0][0].image).toBeNull();
 	});
 });
 

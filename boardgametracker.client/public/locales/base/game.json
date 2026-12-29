@@ -67,7 +67,12 @@
       "expansions": "Expansions owned",
       "together": "Together"
     },
-    "base-stored": "Base game stored in {{path}}"
+    "base-stored": "Base game stored in {{path}}",
+    "lookup": {
+      "description": "Enter the name. Claude can find the full title and a picture for it.",
+      "search": "Search with Claude",
+      "check": "Check the title and the picture before you add the expansion."
+    }
   },
   "manuals": {
     "title": "Manuals",
@@ -145,6 +150,12 @@
       "check": "Claude found these details on the web. Check them before you add the game.",
       "covers": "Choose a picture",
       "cover": "Picture {{number}}"
+    },
+    "background": {
+      "label": "Remove white background",
+      "pending": "Removing the background…",
+      "unchanged": "No white background found, the picture stays as it is.",
+      "failed": "The background could not be removed, the picture stays as it is."
     }
   },
   "price": {

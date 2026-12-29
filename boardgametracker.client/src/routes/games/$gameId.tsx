@@ -268,6 +268,7 @@ function RouteComponent() {
 								close={expansionsDialog.hide}
 								canWrite={canWrite}
 								bggEnabled={bggEnabled}
+								lookupEnabled={settings.gameLookupEnabled}
 								onAddExpansion={actions.handleAddExpansion}
 								onAddManualExpansion={addManualExpansion}
 								onDeleteExpansion={actions.handleDeleteExpansion}

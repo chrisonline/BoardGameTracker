@@ -55,8 +55,24 @@ public class GameLookupServiceTests
         using var input = JsonDocument.Parse(request!.Input);
         input.RootElement.GetProperty("game").GetString().Should().Be("Cascadia \"Kosmos\"");
         input.RootElement.GetProperty("language").GetString().Should().Be("de-de");
+        input.RootElement.GetProperty("baseGame").ValueKind.Should().Be(JsonValueKind.Null);
         using var schema = JsonDocument.Parse(request.JsonSchema);
         schema.RootElement.GetProperty("type").GetString().Should().Be("object");
+    }
+
+    [Fact]
+    public async Task LookupAsync_ShouldNameTheBaseGame_ForAnExpansion()
+    {
+        ClaudeCliRequest? request = null;
+        _claudeCliMock.Setup(x => x.RunAsync(It.IsAny<ClaudeCliRequest>(), It.IsAny<CancellationToken>()))
+            .Callback((ClaudeCliRequest sent, CancellationToken _) => request = sent)
+            .ReturnsAsync(Ok("""{"found":true,"title":"Everdell: Pearlbrook","pageUrls":[]}"""));
+
+        await _service.LookupAsync(new LookupGameCommand { Title = "Pearlbrook", BaseGame = " Everdell " }, TestContext.Current.CancellationToken);
+
+        using var input = JsonDocument.Parse(request!.Input);
+        input.RootElement.GetProperty("game").GetString().Should().Be("Pearlbrook");
+        input.RootElement.GetProperty("baseGame").GetString().Should().Be("Everdell");
     }
 
     [Fact]

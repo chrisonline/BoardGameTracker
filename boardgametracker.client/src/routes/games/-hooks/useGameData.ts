@@ -127,9 +127,9 @@ export const useGameData = (props: UseGameDataProps) => {
 		}
 	};
 
-	const addManualExpansion = async (title: string) => {
+	const addManualExpansion = async (title: string, image: string | null) => {
 		try {
-			await addManualExpansionCall(gameId, title);
+			await addManualExpansionCall(gameId, title, image);
 			await invalidator.invalidateGame(gameId);
 			successToast("expansions:manual.successfull");
 			return true;

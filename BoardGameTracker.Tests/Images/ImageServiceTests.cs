@@ -561,10 +561,64 @@ public class ImageServiceTests : IDisposable
     }
 
     [Fact]
-    public void EncodeCover_ShouldResizeAndEncodeAsWebp_WithoutSaving()
+    public void EncodeCover_ShouldKeepTheWholePicture_WithoutSaving()
     {
-        AssertResizedWebp(_imageService.EncodeCover(CreateTestImageBytes()));
+        using var cover = SKBitmap.Decode(_imageService.EncodeCover(CreateBitmapBytes(3000, 1500)));
+
+        (cover.Width, cover.Height).Should().Be((1024, 512));
         VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CutOutAsync_ShouldFitTheWholeBoxIntoATransparentSquare()
+    {
+        var cutOut = await _imageService.CutOutAsync(Upload(BoxOnWhite()));
+
+        using var bitmap = SKBitmap.Decode(cutOut);
+        (bitmap.Width, bitmap.Height).Should().Be((512, 512));
+        bitmap.GetPixel(256, 10).Alpha.Should().Be(0);
+        bitmap.GetPixel(256, 256).Should().Be(new SKColor(200, 30, 30));
+        bitmap.GetPixel(6, 256).Alpha.Should().Be(255);
+        bitmap.GetPixel(505, 256).Alpha.Should().Be(255);
+        VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CutOutAsync_ShouldReturnNull_WhenThereIsNoWhiteBackgroundOrNoFile()
+    {
+        (await _imageService.CutOutAsync(Upload(CreateFilledBytes(300, 300, SKColors.DarkGreen)))).Should().BeNull();
+        (await _imageService.CutOutAsync(Upload(CreateFilledBytes(300, 300, SKColors.White)))).Should().BeNull();
+        (await _imageService.CutOutAsync(null)).Should().BeNull();
+        VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task CutOutAsync_ShouldRejectFilesThatAreNoUsablePicture()
+    {
+        (await FluentActions.Awaiting(() => _imageService.CutOutAsync(Upload([1, 2, 3]))).Should().ThrowAsync<ValidationException>())
+            .WithMessage(Constants.Errors.ImageUnsupportedFormat);
+        (await FluentActions.Awaiting(() => _imageService.CutOutAsync(Upload(CreateBitmapBytes(10000, 6000)))).Should().ThrowAsync<ValidationException>())
+            .WithMessage(Constants.Errors.ImageTooLarge);
+        VerifyNoOtherCalls();
+    }
+
+    private static FormFile Upload(byte[] content) => new(new MemoryStream(content), 0, content.Length, "file", "cover.png");
+
+    private static byte[] CreateFilledBytes(int width, int height, SKColor color)
+    {
+        using var bitmap = new SKBitmap(width, height);
+        bitmap.Erase(color);
+        return bitmap.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+    }
+
+    private static byte[] BoxOnWhite()
+    {
+        using var bitmap = new SKBitmap(800, 600);
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = new SKColor(200, 30, 30) };
+        canvas.Clear(SKColors.White);
+        canvas.DrawRect(100, 200, 600, 200, paint);
+        return bitmap.Encode(SKEncodedImageFormat.Png, 100).ToArray();
     }
 
     [Fact]

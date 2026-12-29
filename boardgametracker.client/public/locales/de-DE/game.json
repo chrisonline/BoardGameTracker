@@ -67,7 +67,12 @@
       "expansions": "Eigene Erweiterungen",
       "together": "Zusammen"
     },
-    "base-stored": "Grundspiel liegt in {{path}}"
+    "base-stored": "Grundspiel liegt in {{path}}",
+    "lookup": {
+      "description": "Gib den Namen ein. Claude kann den vollen Titel und ein Bild dazu finden.",
+      "search": "Mit Claude suchen",
+      "check": "Prüfe Titel und Bild, bevor du die Erweiterung hinzufügst."
+    }
   },
   "manuals": {
     "title": "Anleitungen",
@@ -145,6 +150,12 @@
       "check": "Diese Angaben hat Claude im Internet gefunden. Prüfe sie, bevor du das Spiel hinzufügst.",
       "covers": "Bild auswählen",
       "cover": "Bild {{number}}"
+    },
+    "background": {
+      "label": "Weißen Hintergrund entfernen",
+      "pending": "Hintergrund wird entfernt …",
+      "unchanged": "Kein weißer Hintergrund gefunden, das Bild bleibt, wie es ist.",
+      "failed": "Der Hintergrund konnte nicht entfernt werden, das Bild bleibt, wie es ist."
     }
   },
   "price": {

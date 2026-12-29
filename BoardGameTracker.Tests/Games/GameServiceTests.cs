@@ -1925,9 +1925,10 @@ public class GameServiceTests
             .ReturnsAsync(game);
         _unitOfWorkMock.Setup(x => x.SaveChangesAsync(default)).ReturnsAsync(1);
 
-        var result = await _gameService.AddManualExpansion(gameId, "  Kickstarter promo pack ");
+        var result = await _gameService.AddManualExpansion(gameId, new CreateExpansionCommand { Title = "  Kickstarter promo pack ", Image = "/images/cover/promo.webp" });
 
         result.Title.Should().Be("Kickstarter promo pack");
+        result.Image.Should().Be("/images/cover/promo.webp");
         result.BggId.Should().BeNull();
         game.Expansions.Should().ContainSingle().Which.Should().BeSameAs(result);
 
@@ -1947,12 +1948,13 @@ public class GameServiceTests
             .Setup(x => x.SingleOrDefaultAsync(It.Is<GameWithExpansionsSpec>(s => Targets(s, gameId)), CancellationToken.None))
             .ReturnsAsync(game);
 
-        var act = () => _gameService.AddManualExpansion(gameId, "promo PACK");
+        var act = () => _gameService.AddManualExpansion(gameId, new CreateExpansionCommand { Title = "promo PACK", Image = "/images/cover/promo.webp" });
 
         await act.Should().ThrowAsync<DomainException>().WithMessage(BoardGameTracker.Common.Constants.Errors.ExpansionAlreadyExists);
 
         _gameRepositoryMock.Verify(x => x.SingleOrDefaultAsync(It.Is<GameWithExpansionsSpec>(s => Targets(s, gameId)), CancellationToken.None), Times.Once);
         _loggerMock.VerifyLog(LogLevel.Debug, $"Adding manual expansion promo PACK to game {gameId}");
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync("/images/cover/promo.webp"), Times.Once);
         VerifyNoOtherCalls();
     }
 
@@ -1963,12 +1965,13 @@ public class GameServiceTests
             .Setup(x => x.SingleOrDefaultAsync(It.Is<GameWithExpansionsSpec>(s => Targets(s, 99)), CancellationToken.None))
             .ReturnsAsync((Game?)null);
 
-        var act = () => _gameService.AddManualExpansion(99, "Promo");
+        var act = () => _gameService.AddManualExpansion(99, new CreateExpansionCommand { Title = "Promo", Image = "/images/cover/promo.webp" });
 
         await act.Should().ThrowAsync<EntityNotFoundException>();
 
         _gameRepositoryMock.Verify(x => x.SingleOrDefaultAsync(It.Is<GameWithExpansionsSpec>(s => Targets(s, 99)), CancellationToken.None), Times.Once);
         _loggerMock.VerifyLog(LogLevel.Debug, $"Adding manual expansion Promo to game 99");
+        _imageServiceMock.Verify(x => x.DeleteImageIfUnusedAsync("/images/cover/promo.webp"), Times.Once);
         VerifyNoOtherCalls();
     }
 

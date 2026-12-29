@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { BoxOrientation, type Expansion, GameState, StorageLayout } from "@/models";
-import { renderWithTheme, screen, userEvent, waitFor, within } from "@/test/test-utils";
+import { renderWithProviders, screen, userEvent, waitFor, within } from "@/test/test-utils";
 import { ExpansionsDialog } from "./ExpansionsDialog";
 
 vi.mock("@/hooks/useStorage", () => ({
@@ -22,6 +22,13 @@ vi.mock("@/hooks/useStorage", () => ({
 	}),
 	useStorageActions: () => ({ assignStorage: vi.fn(), isPending: false }),
 }));
+
+const mocks = vi.hoisted(() => ({ lookup: vi.fn(), cutOut: vi.fn(), upload: vi.fn() }));
+
+vi.mock("@/services/gameService", () => ({ lookupGameCall: mocks.lookup }));
+vi.mock("@/services/imageService", () => ({ cutOutImageCall: mocks.cutOut }));
+vi.mock("../-hooks/useGameForm", () => ({ useGameForm: () => ({ uploadImage: mocks.upload }) }));
+vi.mock("@/utils/i18n", () => ({ default: { t: (key: string) => key } }));
 
 vi.mock("@/components/BgtStorage/StoragePicker", () => ({ StoragePicker: () => null }));
 
@@ -57,12 +64,13 @@ const renderDialog = (overrides: Partial<Parameters<typeof ExpansionsDialog>[0]>
 		close: vi.fn(),
 		canWrite: true,
 		bggEnabled: true,
+		lookupEnabled: false,
 		onAddExpansion: vi.fn(),
 		onAddManualExpansion: vi.fn(() => Promise.resolve(true)),
 		onDeleteExpansion: vi.fn(),
 		...overrides,
 	};
-	renderWithTheme(<ExpansionsDialog {...props} />);
+	renderWithProviders(<ExpansionsDialog {...props} />);
 	return props;
 };
 
@@ -127,7 +135,7 @@ describe("ExpansionsDialog", () => {
 		await user.type(input, "  Spirecrest  ");
 		await user.click(screen.getByRole("button", { name: "expansions.manual.add" }));
 
-		expect(onAddManualExpansion).toHaveBeenCalledWith("Spirecrest");
+		expect(onAddManualExpansion).toHaveBeenCalledWith("Spirecrest", null);
 		await waitFor(() => expect(input).toHaveValue(""));
 	});
 
@@ -214,5 +222,51 @@ describe("ExpansionsDialog", () => {
 		expect(screen.queryByRole("switch")).not.toBeInTheDocument();
 		expect(screen.getByText("storage:place.with-base")).toBeInTheDocument();
 		expect(screen.getByText("Home › Kallax")).toBeInTheDocument();
+	});
+
+	describe("with the Claude lookup", () => {
+		const found = { title: "Everdell: Pearlbrook", images: ["AQID", "BAUG"] };
+
+		const search = async () => {
+			const user = userEvent.setup();
+			const props = renderDialog({ lookupEnabled: true });
+			await user.type(screen.getByRole("textbox", { name: "expansions.manual.placeholder" }), " Pearlbrook ");
+			await user.click(screen.getByRole("button", { name: "expansions.lookup.search" }));
+			return { user, ...props };
+		};
+
+		it("is only offered when it is set up", () => {
+			renderDialog();
+
+			expect(screen.queryByRole("button", { name: "expansions.lookup.search" })).not.toBeInTheDocument();
+		});
+
+		it("searches within the game and adds the checked title with the cut-out cover", async () => {
+			mocks.lookup.mockResolvedValue(found);
+			mocks.cutOut.mockResolvedValue({ image: "AQID" });
+			mocks.upload.mockResolvedValue("/images/cover/pearlbrook.webp");
+			const { user, onAddManualExpansion } = await search();
+
+			expect(await screen.findByDisplayValue(found.title)).toBeInTheDocument();
+			expect(mocks.lookup).toHaveBeenCalledWith("Pearlbrook", expect.any(String), "Everdell");
+			expect(screen.getAllByRole("button", { name: "new.lookup.cover" })).toHaveLength(2);
+			const add = screen.getByRole("button", { name: "expansions.manual.add" });
+			await waitFor(() => expect(add).toBeEnabled());
+			await user.click(add);
+
+			await waitFor(() =>
+				expect(onAddManualExpansion).toHaveBeenCalledWith(found.title, "/images/cover/pearlbrook.webp"),
+			);
+			expect(mocks.upload.mock.calls[0][0].file.name).toBe("cover.png");
+			expect(await screen.findByRole("button", { name: "expansions.lookup.search" })).toBeInTheDocument();
+		});
+
+		it("keeps the name after a failed search so it can still be added", async () => {
+			mocks.lookup.mockRejectedValue(new Error("down"));
+			await search();
+
+			await waitFor(() => expect(screen.getByRole("button", { name: "expansions.manual.add" })).toBeEnabled());
+			expect(screen.getByRole("textbox", { name: "expansions.manual.placeholder" })).toHaveValue(" Pearlbrook ");
+		});
 	});
 });

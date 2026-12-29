@@ -81,7 +81,6 @@ export const BgtAvatar = (props: Props) => {
 			{showImage && (
 				<img
 					className={cx(avatarClasses, "bg-white/5")}
-					style={title ? { backgroundColor: StringToHsl(colorKey ?? title) } : undefined}
 					src={image}
 					alt={title || ""}
 					loading="lazy"

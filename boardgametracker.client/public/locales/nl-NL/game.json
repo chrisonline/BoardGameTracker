@@ -67,7 +67,12 @@
       "expansions": "Expansions owned",
       "together": "Together"
     },
-    "base-stored": "Base game stored in {{path}}"
+    "base-stored": "Base game stored in {{path}}",
+    "lookup": {
+      "description": "Vul de naam in. Claude kan de volledige titel en een afbeelding vinden.",
+      "search": "Zoeken met Claude",
+      "check": "Controleer de titel en de afbeelding voordat je de uitbreiding toevoegt."
+    }
   },
   "manuals": {
     "title": "Handleidingen",
@@ -145,6 +150,12 @@
       "check": "Claude heeft deze gegevens op internet gevonden. Controleer ze voordat je het spel toevoegt.",
       "covers": "Kies een afbeelding",
       "cover": "Afbeelding {{number}}"
+    },
+    "background": {
+      "label": "Witte achtergrond verwijderen",
+      "pending": "Achtergrond wordt verwijderd…",
+      "unchanged": "Geen witte achtergrond gevonden, de afbeelding blijft zoals ze is.",
+      "failed": "De achtergrond kon niet worden verwijderd, de afbeelding blijft zoals ze is."
     }
   },
   "price": {

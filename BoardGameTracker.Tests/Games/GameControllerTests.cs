@@ -396,15 +396,16 @@ public class GameControllerTests
     public async Task AddManualExpansion_ShouldReturnCreatedWithTheExpansion()
     {
         var expansion = new Expansion("Promo pack", null, 3) { Id = 8 };
-        _gameServiceMock.Setup(x => x.AddManualExpansion(3, "Promo pack")).ReturnsAsync(expansion);
+        var command = new CreateExpansionCommand { Title = "Promo pack" };
+        _gameServiceMock.Setup(x => x.AddManualExpansion(3, command)).ReturnsAsync(expansion);
 
-        var result = await _controller.AddManualExpansion(3, new CreateExpansionCommand { Title = "Promo pack" });
+        var result = await _controller.AddManualExpansion(3, command);
 
         var dto = result.Should().BeOfType<CreatedResult>().Which.Value.Should().BeOfType<ExpansionDto>().Subject;
         dto.Id.Should().Be(8);
         dto.Title.Should().Be("Promo pack");
         dto.BggId.Should().BeNull();
-        _gameServiceMock.Verify(x => x.AddManualExpansion(3, "Promo pack"), Times.Once);
+        _gameServiceMock.Verify(x => x.AddManualExpansion(3, command), Times.Once);
         VerifyNoOtherCalls();
     }
 

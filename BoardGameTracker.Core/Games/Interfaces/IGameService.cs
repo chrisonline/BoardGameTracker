@@ -19,7 +19,7 @@ public interface IGameService
     Task<Game> UpdateGame(UpdateGameCommand command);
     Task<ExpansionData[]> SearchExpansionsForGame(int id);
     Task<List<Expansion>> UpdateGameExpansions(int gameId, int[] expansionIds);
-    Task<Expansion> AddManualExpansion(int gameId, string title);
+    Task<Expansion> AddManualExpansion(int gameId, CreateExpansionCommand command);
     Task<List<Expansion>> GetGameExpansions(int gameId, List<int> expansionIds);
     Task<Expansion> UpdateExpansion(int gameId, int expansionId, UpdateExpansionCommand command);
     Task DeleteExpansion(int gameId, int expansionId);

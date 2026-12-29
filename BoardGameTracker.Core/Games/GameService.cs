@@ -365,23 +365,35 @@ public class GameService : IGameService
         return game.Expansions.ToList();
     }
 
-    public async Task<Expansion> AddManualExpansion(int gameId, string title)
+    public async Task<Expansion> AddManualExpansion(int gameId, CreateExpansionCommand command)
     {
-        _logger.LogDebug("Adding manual expansion {Title} to game {GameId}", title, gameId);
+        _logger.LogDebug("Adding manual expansion {Title} to game {GameId}", command.Title, gameId);
         var game = await _gameRepository.SingleOrDefaultAsync(new GameWithExpansionsSpec(gameId));
         if (game == null)
         {
+            await _imageService.DeleteImageIfUnusedAsync(command.Image);
             throw new EntityNotFoundException(nameof(Game), gameId);
         }
 
-        var expansion = new Expansion(title.Trim(), null, game.Id);
+        var expansion = new Expansion(command.Title.Trim(), null, game.Id);
+        expansion.UpdateImage(command.Image);
         if (game.Expansions.Any(x => x.Matches(expansion)))
         {
+            await _imageService.DeleteImageIfUnusedAsync(command.Image);
             throw new DomainException(BoardGameTracker.Common.Constants.Errors.ExpansionAlreadyExists);
         }
 
         game.AddExpansion(expansion);
-        await _unitOfWork.SaveChangesAsync();
+        try
+        {
+            await _unitOfWork.SaveChangesAsync();
+        }
+        catch (Exception)
+        {
+            await _imageService.DeleteImageIfUnusedAsync(command.Image);
+            throw;
+        }
+
         return expansion;
     }
 

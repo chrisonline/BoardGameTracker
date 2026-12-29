@@ -67,7 +67,12 @@
       "expansions": "Expansions owned",
       "together": "Together"
     },
-    "base-stored": "Base game stored in {{path}}"
+    "base-stored": "Base game stored in {{path}}",
+    "lookup": {
+      "description": "Escribe el nombre. Claude puede encontrar el título completo y una imagen.",
+      "search": "Buscar con Claude",
+      "check": "Revisa el título y la imagen antes de añadir la expansión."
+    }
   },
   "manuals": {
     "title": "Manuales",
@@ -145,6 +150,12 @@
       "check": "Claude ha encontrado estos datos en internet. Revísalos antes de añadir el juego.",
       "covers": "Elige una imagen",
       "cover": "Imagen {{number}}"
+    },
+    "background": {
+      "label": "Quitar el fondo blanco",
+      "pending": "Quitando el fondo…",
+      "unchanged": "No se ha encontrado un fondo blanco; la imagen se queda como está.",
+      "failed": "No se ha podido quitar el fondo; la imagen se queda como está."
     }
   },
   "price": {

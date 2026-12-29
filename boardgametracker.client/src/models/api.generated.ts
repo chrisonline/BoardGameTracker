@@ -2594,6 +2594,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/image/cutout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        File: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CutOutImageDto"];
+                        "application/json": components["schemas"]["CutOutImageDto"];
+                        "text/json": components["schemas"]["CutOutImageDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/integrations/status": {
         parameters: {
             query?: never;
@@ -5798,6 +5842,7 @@ export interface components {
         };
         CreateExpansionCommand: {
             title: string;
+            image?: string | null;
         };
         CreateGameCommand: {
             title: string;
@@ -5940,6 +5985,9 @@ export interface components {
             /** Format: int32 */
             bggId: number | null;
             reason: string;
+        };
+        CutOutImageDto: {
+            image: string | null;
         };
         DashboardGameDto: {
             /** Format: int32 */
@@ -6547,6 +6595,7 @@ export interface components {
         };
         LookupGameCommand: {
             title: string;
+            baseGame?: string | null;
             language?: string | null;
         };
         ManualDto: {

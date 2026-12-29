@@ -3022,6 +3022,55 @@
         }
       }
     },
+    "/api/image/cutout": {
+      "post": {
+        "tags": [
+          "Image"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "File": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "File": {
+                  "style": "form"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/CutOutImageDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CutOutImageDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CutOutImageDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/settings/integrations/status": {
       "get": {
         "tags": [
@@ -7007,6 +7056,10 @@
             "maxLength": 200,
             "minLength": 1,
             "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -7511,6 +7564,16 @@
           },
           "reason": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CutOutImageDto": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -9245,6 +9308,12 @@
             "maxLength": 300,
             "minLength": 0,
             "type": "string"
+          },
+          "baseGame": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "nullable": true
           },
           "language": {
             "maxLength": 10,

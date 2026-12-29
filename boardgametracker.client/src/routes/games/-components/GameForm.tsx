@@ -22,6 +22,7 @@ import { useBack } from "../../-hooks/useBack";
 import { useGameForm } from "../-hooks/useGameForm";
 import { useImageUpload } from "../-hooks/useImageUpload";
 import { gameFormOpts } from "../-utils/gameFormOpts";
+import { CoverBackgroundSwitch } from "./CoverBackgroundSwitch";
 import { CoverPicker } from "./CoverPicker";
 import { GameFormBasicFields } from "./GameFormBasicFields";
 import { GameFormCoopFields } from "./GameFormCoopFields";
@@ -48,7 +49,7 @@ export const GameForm = (props: Props) => {
 	const { settings } = useGameForm();
 	const { t } = useTranslation(["game", "common"]);
 	const goBack = useBack(backTo);
-	const { poster, setPoster, uploadPoster } = useImageUpload(game?.image, covers[0]);
+	const { original, poster, setPoster, uploadPoster, background } = useImageUpload(game?.image, covers[0]);
 	const details = game ?? prefill;
 	const { assignStorage } = useStorageActions();
 	const currentPlace = game ? placeOf(game) : null;
@@ -86,7 +87,7 @@ export const GameForm = (props: Props) => {
 				...value,
 				coopByDefault: value.hasCoopMode && value.coopByDefault,
 			});
-			validatedData.image = await uploadPoster(poster);
+			validatedData.image = await uploadPoster();
 			const saved = await onClick(validatedData);
 			const place = canStore(validatedData.state) ? value.storage : null;
 			if (keyOf(place) === keyOf(currentPlace)) return;
@@ -121,8 +122,9 @@ export const GameForm = (props: Props) => {
 							</div>
 
 							{covers.length > 1 && (
-								<CoverPicker covers={covers} selected={poster} onSelect={setPoster} disabled={disabled} />
+								<CoverPicker covers={covers} selected={original} onSelect={setPoster} disabled={disabled} />
 							)}
+							{background && <CoverBackgroundSwitch background={background} disabled={disabled} />}
 
 							<div className="grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-3">
 								<GameFormPlayerFields
@@ -159,7 +161,12 @@ export const GameForm = (props: Props) => {
 									<BgtButton variant="cancel" type="button" className="flex-none" onClick={goBack} disabled={disabled}>
 										{t("common:cancel")}
 									</BgtButton>
-									<BgtButton type="submit" className="flex-1" variant="primary" disabled={disabled}>
+									<BgtButton
+										type="submit"
+										className="flex-1"
+										variant="primary"
+										disabled={disabled || background?.isPending}
+									>
 										{buttonText}
 									</BgtButton>
 								</div>

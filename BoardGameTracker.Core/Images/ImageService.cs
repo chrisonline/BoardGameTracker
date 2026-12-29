@@ -22,6 +22,8 @@ public class ImageService : IImageService
     public const long MaxUploadRequestBytes = MaxUploadBytes + 1024 * 1024;
     private const long MaxUploadPixels = 50_000_000;
     private const int WebpQuality = 80;
+    private const int CoverSize = 1024;
+    private const int CoverQuality = 90;
     private static readonly SKSamplingOptions Sampling = new(SKFilterMode.Linear, SKMipmapMode.Linear);
 
     private readonly IDiskProvider _diskProvider;
@@ -125,13 +127,7 @@ public class ImageService : IImageService
             throw new ValidationException(Constants.Errors.ImageTooLarge);
         }
 
-        using var buffered = new MemoryStream();
-        await using (var uploadStream = file.OpenReadStream())
-        {
-            await uploadStream.CopyToAsync(buffered);
-        }
-
-        using var data = SKData.CreateCopy(buffered.ToArray());
+        using var data = await ReadUploadAsync(file);
         using var codec = SKCodec.Create(data);
         if (codec == null)
         {
@@ -184,13 +180,39 @@ public class ImageService : IImageService
 
         try
         {
-            using var webp = ResizeToWebp(codec);
-            return webp.ToArray();
+            using var cover = DecodeWhole(codec);
+            using var image = SKImage.FromBitmap(cover);
+            using var encoded = image.Encode(SKEncodedImageFormat.Webp, CoverQuality);
+            return encoded.ToArray();
         }
         catch (ValidationException)
         {
             return null;
         }
+    }
+
+    public async Task<byte[]?> CutOutAsync(IFormFile? file)
+    {
+        if (file == null || file.Length == 0)
+        {
+            return null;
+        }
+
+        if (file.Length > MaxUploadBytes)
+        {
+            throw new ValidationException(Constants.Errors.ImageTooLarge);
+        }
+
+        using var data = await ReadUploadAsync(file);
+        using var codec = SKCodec.Create(data) ?? throw new ValidationException(Constants.Errors.ImageUnsupportedFormat);
+        if ((long)codec.Info.Width * codec.Info.Height > MaxUploadPixels)
+        {
+            throw new ValidationException(Constants.Errors.ImageTooLarge);
+        }
+
+        using var cover = DecodeWhole(codec);
+        using var cutOut = CoverBackgroundRemover.Remove(cover);
+        return cutOut == null ? null : FitIntoSquare(cutOut);
     }
 
     public async Task<string?> CopyProfileImage(string image)
@@ -251,6 +273,56 @@ public class ImageService : IImageService
         _diskProvider.ClearFolder(PathHelper.FullProfileImagePath);
     }
 
+    private static async Task<SKData> ReadUploadAsync(IFormFile file)
+    {
+        using var buffered = new MemoryStream();
+        await using var uploadStream = file.OpenReadStream();
+        await uploadStream.CopyToAsync(buffered);
+        return SKData.CreateCopy(buffered.ToArray());
+    }
+
+    private static SKBitmap DecodeWhole(SKCodec codec)
+    {
+        var decodeSize = codec.GetScaledDimensions(Math.Min(1f, (float)CoverSize / Math.Max(codec.Info.Width, codec.Info.Height)));
+        using var source = SKBitmap.Decode(codec, new SKImageInfo(decodeSize.Width, decodeSize.Height, SKColorType.Rgba8888, SKAlphaType.Premul))
+            ?? throw new ValidationException(Constants.Errors.ImageUnsupportedFormat);
+        using var sourceImage = SKImage.FromBitmap(source);
+        var sideways = IsSideways(codec.EncodedOrigin);
+        var width = sideways ? source.Height : source.Width;
+        var height = sideways ? source.Width : source.Height;
+        var scale = Math.Min(1f, (float)CoverSize / Math.Max(width, height));
+        var whole = new SKBitmap(new SKImageInfo(
+            Math.Max(1, (int)Math.Round(width * scale)),
+            Math.Max(1, (int)Math.Round(height * scale)),
+            SKColorType.Rgba8888,
+            SKAlphaType.Premul));
+        using var canvas = new SKCanvas(whole);
+        canvas.Clear(SKColors.Transparent);
+        canvas.Scale((float)whole.Width / width, (float)whole.Height / height);
+        ApplyOrigin(canvas, codec.EncodedOrigin, source.Width, source.Height);
+        canvas.DrawImage(sourceImage, 0, 0, Sampling);
+        return whole;
+    }
+
+    private static byte[] FitIntoSquare(SKBitmap bitmap)
+    {
+        var scale = (float)ImageSize / Math.Max(bitmap.Width, bitmap.Height);
+        var width = bitmap.Width * scale;
+        var height = bitmap.Height * scale;
+        using var image = SKImage.FromBitmap(bitmap);
+        using var surface = SKSurface.Create(new SKImageInfo(ImageSize, ImageSize, SKColorType.Rgba8888, SKAlphaType.Premul));
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.DrawImage(image, SKRect.Create((ImageSize - width) / 2, (ImageSize - height) / 2, width, height), Sampling);
+        using var fitted = surface.Snapshot();
+        using var encoded = fitted.Encode(SKEncodedImageFormat.Png, 100);
+        return encoded.ToArray();
+    }
+
+    private static bool IsSideways(SKEncodedOrigin origin)
+    {
+        return origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+    }
+
     private static MemoryStream ResizeToWebp(SKCodec codec)
     {
         var scale = Math.Min(1f, (float)ImageSize / Math.Min(codec.Info.Width, codec.Info.Height));
@@ -260,7 +332,7 @@ public class ImageService : IImageService
         using var sourceImage = SKImage.FromBitmap(source);
 
         var origin = codec.EncodedOrigin;
-        var sideways = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var sideways = IsSideways(origin);
         var orientedWidth = sideways ? source.Height : source.Width;
         var orientedHeight = sideways ? source.Width : source.Height;
         var side = Math.Min(orientedWidth, orientedHeight);

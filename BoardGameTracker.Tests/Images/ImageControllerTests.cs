@@ -51,4 +51,18 @@ public class ImageControllerTests
         VerifyNoOtherCalls();
     }
 
+    [Theory]
+    [InlineData(new byte[] { 1, 2, 3 }, "AQID")]
+    [InlineData(null, null)]
+    public async Task CutOutImage_ShouldReturnTheCutOutWithoutSaving(byte[]? image, string? expected)
+    {
+        var formFile = new FormFile(Stream.Null, 0, 0, "file", "test.jpg");
+        _imageServiceMock.Setup(x => x.CutOutAsync(formFile)).ReturnsAsync(image);
+
+        var result = await _controller.CutOutImage(new CutOutImageCommand { File = formFile });
+
+        result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeEquivalentTo(new { Image = expected });
+        _imageServiceMock.Verify(x => x.CutOutAsync(formFile), Times.Once);
+        VerifyNoOtherCalls();
+    }
 }

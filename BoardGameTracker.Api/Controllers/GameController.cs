@@ -222,7 +222,7 @@ public class GameController : ControllerBase
     [ProducesResponseType<ExpansionDto>(StatusCodes.Status201Created)]
     public async Task<IActionResult> AddManualExpansion(int id, [FromBody] CreateExpansionCommand command)
     {
-        var expansion = await _gameService.AddManualExpansion(id, command.Title);
+        var expansion = await _gameService.AddManualExpansion(id, command);
         return Created((string?)null, expansion.ToDto());
     }
 

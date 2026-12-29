@@ -1,4 +1,5 @@
 using BoardGameTracker.Common;
+using BoardGameTracker.Common.DTOs;
 using BoardGameTracker.Common.DTOs.Commands;
 using BoardGameTracker.Core.Images.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -26,5 +27,15 @@ public class ImageController : ControllerBase
     {
         var name = await _imageService.SaveImage(command.File, command.Type);
         return Ok(name);
+    }
+
+    [HttpPost]
+    [Route("cutout")]
+    [Authorize(Roles = Constants.AuthRoles.UserOrAdmin)]
+    [ProducesResponseType<CutOutImageDto>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> CutOutImage([FromForm] CutOutImageCommand command)
+    {
+        var image = await _imageService.CutOutAsync(command.File);
+        return Ok(new CutOutImageDto { Image = image == null ? null : Convert.ToBase64String(image) });
     }
 }

@@ -1,6 +1,7 @@
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Package from "@/assets/icons/package.svg?react";
+import SparklesIcon from "@/assets/icons/sparkles.svg?react";
 import Trash from "@/assets/icons/trash.svg?react";
 import { BgtAvatar } from "@/components/BgtAvatar/BgtAvatar";
 import BgtButton from "@/components/BgtButton/BgtButton";
@@ -20,6 +21,8 @@ import { useStorageData } from "@/hooks/useStorage";
 import { type Expansion, GameState } from "@/models";
 import { getItemStateTranslationKey } from "@/utils/ItemStateUtils";
 import { placeLabel, type StoragePlace } from "@/utils/storage";
+import { useGameLookup } from "../-hooks/useGameLookup";
+import { ExpansionReview } from "./ExpansionReview";
 import { PriceInput } from "./PriceInput";
 
 interface Props {
@@ -31,9 +34,10 @@ interface Props {
 	close: () => void;
 	canWrite: boolean;
 	bggEnabled: boolean;
+	lookupEnabled: boolean;
 	currency?: string;
 	onAddExpansion: () => void;
-	onAddManualExpansion: (title: string) => Promise<boolean>;
+	onAddManualExpansion: (title: string, image: string | null) => Promise<boolean>;
 	onDeleteExpansion: (expansionId: number) => void;
 	onUpdateExpansion: (expansion: Expansion) => void;
 }
@@ -48,17 +52,25 @@ export const ExpansionsDialog = (props: Props) => {
 		close,
 		canWrite,
 		bggEnabled,
+		lookupEnabled,
 		currency,
 		onAddExpansion,
 		onAddManualExpansion,
 		onDeleteExpansion,
 		onUpdateExpansion,
 	} = props;
-	const { t } = useTranslation(["game", "common"]);
+	const { t, i18n } = useTranslation(["game", "common"]);
 	const { price } = useNumberFormat();
 	const { nodes, locations } = useStorageData();
 	const [title, setTitle] = useState("");
 	const [saving, setSaving] = useState(false);
+	const { lookup, isPending: searching, result: found, reset } = useGameLookup();
+	const busy = saving || searching;
+
+	const finishReview = () => {
+		reset();
+		setTitle("");
+	};
 
 	const stateItems = Object.values(GameState).map((value) => ({
 		value,
@@ -75,7 +87,7 @@ export const ExpansionsDialog = (props: Props) => {
 		if (!trimmed) return;
 		setSaving(true);
 		try {
-			if (await onAddManualExpansion(trimmed)) {
+			if (await onAddManualExpansion(trimmed, null)) {
 				setTitle("");
 			}
 		} finally {
@@ -197,10 +209,11 @@ export const ExpansionsDialog = (props: Props) => {
 								{formatPrice((gamePrice ?? 0) + ownedExpansionsPrice)}
 							</dd>
 						</dl>
-						{canWrite && (
+						{canWrite && found && <ExpansionReview found={found} onAdd={onAddManualExpansion} onClose={finishReview} />}
+						{canWrite && !found && (
 							<form onSubmit={submitManual} className="flex flex-col gap-2">
 								<BgtText size="2" color="gray">
-									{t("expansions.manual.description")}
+									{t(lookupEnabled ? "expansions.lookup.description" : "expansions.manual.description")}
 								</BgtText>
 								<div className="flex items-end gap-2">
 									<BgtSimpleInputField
@@ -209,12 +222,28 @@ export const ExpansionsDialog = (props: Props) => {
 										placeholder={t("expansions.manual.placeholder")}
 										ariaLabel={t("expansions.manual.placeholder")}
 										onChange={(event) => setTitle(event.target.value)}
-										disabled={saving}
+										disabled={busy}
 									/>
-									<BgtButton type="submit" variant="primary" disabled={saving || !title.trim()}>
+									<BgtButton type="submit" variant="primary" disabled={busy || !title.trim()}>
 										{t("expansions.manual.add")}
 									</BgtButton>
 								</div>
+								{lookupEnabled && (
+									<BgtButton
+										type="button"
+										variant="primary"
+										disabled={busy || !title.trim()}
+										onClick={() => lookup({ title: title.trim(), language: i18n.language, baseGame: gameTitle })}
+									>
+										<SparklesIcon className="size-5" />
+										{t("expansions.lookup.search")}
+									</BgtButton>
+								)}
+								{searching && (
+									<p role="status" className="text-sm text-cancel">
+										{t("new.lookup.searching")}
+									</p>
+								)}
 							</form>
 						)}
 					</aside>

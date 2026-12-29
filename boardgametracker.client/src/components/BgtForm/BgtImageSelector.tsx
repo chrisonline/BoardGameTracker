@@ -1,13 +1,5 @@
 import { cx } from "class-variance-authority";
-import {
-	type ChangeEvent,
-	type Dispatch,
-	type DragEvent,
-	type SetStateAction,
-	useEffect,
-	useMemo,
-	useState,
-} from "react";
+import { type ChangeEvent, type DragEvent, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import TrashIcon from "@/assets/icons/trash.svg?react";
 import { BgtIconButton } from "../BgtIconButton/BgtIconButton";
@@ -15,7 +7,7 @@ import { BgtFallbackImage } from "../BgtImage/BgtFallbackImage";
 
 interface Props {
 	image: File | undefined | null;
-	setImage: Dispatch<SetStateAction<File | undefined | null>>;
+	setImage: (image: File | undefined | null) => void;
 	defaultImage?: string | null;
 	title?: string;
 }

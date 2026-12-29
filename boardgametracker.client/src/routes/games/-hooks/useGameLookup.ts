@@ -7,7 +7,8 @@ export const useGameLookup = () => {
 	const { errorToast } = useToasts();
 
 	const lookupMutation = useMutation({
-		mutationFn: ({ title, language }: { title: string; language: string }) => lookupGameCall(title, language),
+		mutationFn: ({ title, language, baseGame }: { title: string; language: string; baseGame?: string }) =>
+			lookupGameCall(title, language, baseGame),
 		onError: (error) => {
 			errorToast(apiErrorMessage(error, "error:game-lookup.failed"));
 		},
@@ -17,5 +18,6 @@ export const useGameLookup = () => {
 		lookup: lookupMutation.mutate,
 		isPending: lookupMutation.isPending,
 		result: lookupMutation.data,
+		reset: lookupMutation.reset,
 	};
 };

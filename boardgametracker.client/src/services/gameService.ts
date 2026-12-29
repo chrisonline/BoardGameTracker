@@ -45,9 +45,9 @@ export const addGameWithBggCall = (search: BggSearch): Promise<Game> => {
 	});
 };
 
-export const lookupGameCall = (title: string, language: string): Promise<GameLookup> => {
+export const lookupGameCall = (title: string, language: string, baseGame?: string): Promise<GameLookup> => {
 	return axiosInstance
-		.post<GameLookup>(`${domain}/lookup`, { title, language }, { timeout: 180000 })
+		.post<GameLookup>(`${domain}/lookup`, { title, language, baseGame }, { timeout: 180000 })
 		.then((response) => response.data);
 };
 
@@ -126,9 +126,9 @@ export const importGamesCall = (games: ImportGame[]): Promise<boolean> => {
 		});
 };
 
-export const addManualExpansionCall = (gameId: number, title: string): Promise<Expansion> => {
+export const addManualExpansionCall = (gameId: number, title: string, image: string | null): Promise<Expansion> => {
 	return axiosInstance
-		.post<Expansion>(`${domain}/${gameId}/expansions/manual`, { title })
+		.post<Expansion>(`${domain}/${gameId}/expansions/manual`, { title, image })
 		.then((response) => response.data);
 };
 
